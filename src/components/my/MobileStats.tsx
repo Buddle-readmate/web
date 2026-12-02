@@ -2,7 +2,7 @@ import { useState } from 'react'
 import icBookOpen from '@/assets/icons/ic-book-open.svg'
 import MaskIcon from '@/components/shared/MaskIcon'
 import MonthlyBars from '@/components/my/MonthlyBars'
-import type { getMyStats } from '@/components/my/myStats'
+import type { getMyStats } from '@/utils/my'
 import { GrassLegend, ReadingGrassGrid } from '@/components/my/ReadingGrass'
 import type { YearStats } from '@/types/my'
 

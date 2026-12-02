@@ -5,6 +5,7 @@ import icBubbleTailLeft from '@/assets/icons/ic-bubble-tail-left.svg'
 import icChevronRight16 from '@/assets/icons/ic-chevron-right-16.svg'
 import ThoughtInput, { type ThoughtTarget } from '@/components/room/ThoughtInput'
 import ThoughtList from '@/components/room/ThoughtList'
+import NotFound from '@/components/shared/NotFound'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useRoom, useRoomStories } from '@/hooks/useRoom'
 import { getThoughtsMock } from '@/mocks/rooms'
@@ -22,26 +23,6 @@ function StoryDetailPage() {
   }
 
   return <StoryDetailRoom key={room.id} room={room} storyId={Number(storyId)} />
-}
-
-type NotFoundProps = {
-  message: string
-  to: string
-  label: string
-}
-
-function NotFound({ message, to, label }: NotFoundProps) {
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-page px-6 text-center">
-      <p className="text-m-head-m text-text-secondary lg:text-w-head-m">{message}</p>
-      <Link
-        to={to}
-        className="flex h-12 items-center rounded-2xl bg-action-green px-7 text-m-label-m text-text-contrast lg:text-w-label-m"
-      >
-        {label}
-      </Link>
-    </main>
-  )
 }
 
 type StoryDetailRoomProps = {

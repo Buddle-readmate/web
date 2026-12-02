@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import HomeHeader from '@/components/home/HomeHeader'
+import AppHeader from '@/components/shared/AppHeader'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import MobileStats from '@/components/my/MobileStats'
-import { applyAddedRecords, getMyStats } from '@/components/my/myStats'
+import { applyAddedRecords, getMyStats } from '@/utils/my'
 import ProfileEditSheet from '@/components/my/ProfileEditSheet'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
@@ -41,7 +41,7 @@ function MyPage() {
     <div>
       <div className="mx-auto max-w-[1440px]">
         {/* TODO: 알림 여부는 알림 API 연동 시 공통 상태로 */}
-        <HomeHeader
+        <AppHeader
           hasUnreadNotification={false}
           onOpenNotifications={() => navigate('/?panel=notifications')}
         />

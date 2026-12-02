@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import icBubbleTailLeft from '@/assets/icons/ic-bubble-tail-left.svg'
 import icChevronRight16 from '@/assets/icons/ic-chevron-right-16.svg'
 import ThoughtInput, { type ThoughtTarget } from '@/components/room/ThoughtInput'
 import ThoughtList from '@/components/room/ThoughtList'
+import { useGoBack } from '@/hooks/useGoBack'
 import { useRoom, useRoomStories } from '@/hooks/useRoom'
 import { getThoughtsMock } from '@/mocks/rooms'
 import { mergeThoughts, storyKey, useThoughtStore } from '@/stores/thoughtStore'
@@ -74,7 +75,8 @@ type StoryDetailViewProps = {
  * - 내 생각을 남기기 전에는 친구들 생각을 흐리게 가림 (웹은 눌러서 먼저 보기 가능)
  */
 function StoryDetailView({ room, story, stories }: StoryDetailViewProps) {
-  const navigate = useNavigate()
+  // 주소로 바로 들어와 앱 안 이전 기록이 없으면 방으로
+  const goBack = useGoBack(`/rooms/${room.id}`)
   const location = useLocation()
   const key = storyKey(room.id, story.id)
   const addedThoughts = useThoughtStore((state) => state.addedThoughts[key])
@@ -116,13 +118,6 @@ function StoryDetailView({ room, story, stories }: StoryDetailViewProps) {
   const isHidden = !hasReplied && !isPeeked && thoughts.length > 0
   const author = membersById.get(story.authorId)
   const otherMembers = room.members.filter((member) => member.id !== room.myId)
-
-  const goBack = () => {
-    // 주소로 바로 들어와 앱 안 이전 기록이 없으면 방으로
-    const historyIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0
-    if (historyIndex > 0) navigate(-1)
-    else navigate(`/rooms/${room.id}`)
-  }
 
   const toggleLike = (thought: Thought) => {
     setLike(key, thought.id, !thought.likedBy.includes(room.myId))

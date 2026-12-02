@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-draft.png'
-import HomeHeader from '@/components/home/HomeHeader'
+import AppHeader from '@/components/shared/AppHeader'
 import DayRecordPanel from '@/components/record/DayRecordPanel'
 import MonthSummary from '@/components/record/MonthSummary'
 import ReadingCalendar from '@/components/record/ReadingCalendar'
@@ -71,7 +71,7 @@ function CalendarPage() {
     <div>
       <div className="mx-auto max-w-[1440px]">
         {/* TODO: 알림 여부는 알림 API 연동 시 공통 상태로 */}
-        <HomeHeader
+        <AppHeader
           hasUnreadNotification={false}
           onOpenNotifications={() => navigate('/?panel=notifications')}
         />

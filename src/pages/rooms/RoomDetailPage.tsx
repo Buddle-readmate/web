@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import icMembers from '@/assets/icons/ic-members.svg'
 import icPlus from '@/assets/icons/ic-plus.svg'
@@ -18,6 +18,7 @@ import StoryCreateSheet from '@/components/room/StoryCreateSheet'
 import StoryToolbar from '@/components/room/StoryToolbar'
 import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
+import NotFound from '@/components/shared/NotFound'
 import SheetModal from '@/components/shared/SheetModal'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
@@ -45,19 +46,7 @@ function RoomDetailPage() {
   if (isClosed) return <Navigate to="/rooms" replace />
 
   if (!room) {
-    return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-page px-6 text-center">
-        <p className="text-m-head-m text-text-secondary lg:text-w-head-m">
-          교환독서방을 찾을 수 없어요
-        </p>
-        <Link
-          to="/rooms"
-          className="flex h-12 items-center rounded-2xl bg-action-green px-7 text-m-label-m text-text-contrast lg:text-w-label-m"
-        >
-          교환독서 목록으로
-        </Link>
-      </main>
-    )
+    return <NotFound message="교환독서방을 찾을 수 없어요" to="/rooms" label="교환독서 목록으로" />
   }
 
   // 방이 바뀌면 상태(펼친 구간 등)를 새로 시작

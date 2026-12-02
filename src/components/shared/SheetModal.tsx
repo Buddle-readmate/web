@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import icClose from '@/assets/icons/ic-close.svg'
+import { useModal } from '@/hooks/useModal'
 
 type SheetModalProps = {
   title: string
@@ -16,25 +17,8 @@ type SheetModalProps = {
  */
 function SheetModal({ title, description, onClose, children }: SheetModalProps) {
   const titleId = useId()
-  const onCloseRef = useRef(onClose)
-
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
-
-  // 열려 있는 동안 뒤 화면 스크롤 막기 + ESC로 닫기
-  useEffect(() => {
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = overflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+  // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
+  const { dialogRef, trapFocus } = useModal(onClose)
 
   return (
     <div
@@ -42,11 +26,14 @@ function SheetModal({ title, description, onClose, children }: SheetModalProps) 
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        onKeyDown={trapFocus}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[calc(100dvh-24px)] w-full flex-col gap-5 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:gap-6 lg:rounded-2xl lg:bg-gray-50 lg:p-8 lg:shadow-modal"
+        className="flex max-h-[calc(100dvh-24px)] w-full flex-col outline-none gap-5 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:gap-6 lg:rounded-2xl lg:bg-gray-50 lg:p-8 lg:shadow-modal"
       >
         <div className="flex justify-center lg:hidden">
           <span className="h-1 w-[84px] rounded-xl bg-[rgb(200_200_184/0.41)]" />

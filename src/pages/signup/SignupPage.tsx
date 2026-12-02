@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import PolicyView from '@/components/policy/PolicyView'
 import Button from '@/components/shared/Button'
 import NicknameInput from '@/components/signup/NicknameInput'
@@ -10,6 +10,7 @@ import StepIndicator from '@/components/signup/StepIndicator'
 import StepTitle from '@/components/signup/StepTitle'
 import TermsAgreement from '@/components/signup/TermsAgreement'
 import { POLICIES } from '@/constants/policies'
+import { useGoBack } from '@/hooks/useGoBack'
 import { usePolicyParam } from '@/hooks/usePolicyParam'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -26,7 +27,8 @@ const parseStep = (value: string | null) => {
 
 function SignupPage() {
   const navigate = useNavigate()
-  const location = useLocation()
+  // 주소를 직접 입력해서 들어와 앱 안 이전 기록이 없으면 온보딩 로그인 화면으로
+  const goBack = useGoBack('/onboarding?step=login')
   // 단계를 주소(?step=)에 남겨서 휴대폰·브라우저 뒤로가기로 이전 단계로 돌아갈 수 있게 함
   const [searchParams, setSearchParams] = useSearchParams()
   const step = parseStep(searchParams.get('step'))
@@ -55,15 +57,6 @@ function SignupPage() {
   if (firstIncompleteStep !== -1 && step > firstIncompleteStep) {
     const search = firstIncompleteStep === STEP.TERMS ? '' : `?step=${firstIncompleteStep}`
     return <Navigate to={`/signup${search}`} replace />
-  }
-
-  const goBack = () => {
-    // 주소를 직접 입력해서 들어와 이전 기록이 없으면 온보딩 로그인 화면으로
-    if (location.key === 'default') {
-      navigate('/onboarding?step=login', { replace: true })
-      return
-    }
-    navigate(-1)
   }
 
   // TODO: 백엔드 회원가입 API 나오면 프로필 단계에서 가입 요청 후 완료로 이동

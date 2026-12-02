@@ -19,6 +19,7 @@ import StoryToolbar from '@/components/room/StoryToolbar'
 import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
 import SheetModal from '@/components/shared/SheetModal'
+import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useRoom, useRoomStories } from '@/hooks/useRoom'
 import { MY_SHELF_BOOKS_MOCK } from '@/mocks/rooms'
@@ -69,6 +70,8 @@ type RoomDetailViewProps = {
 
 function RoomDetailView({ room }: RoomDetailViewProps) {
   const navigate = useNavigate()
+  // 주소로 바로 들어와 앱 안 이전 기록이 없으면 목록으로
+  const goBack = useGoBack('/rooms')
   const [searchParams, setSearchParams] = useSearchParams()
   // 이야기 생성은 ?sheet=story 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
@@ -126,14 +129,6 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
       ? { start: 1, end: room.totalPages }
       : room.pageRanges.find((range) => range.start === selectedStart)
   const hasStories = stories.length > 0
-
-  const goBack = () => {
-    // 주소로 바로 들어와 앱 안 이전 기록이 없으면 목록으로
-    // (탭·구간 변경은 replace라 location.key로는 판단 못 해서 router 기록 순번(idx)으로 확인)
-    const historyIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0
-    if (historyIndex > 0) navigate(-1)
-    else navigate('/rooms')
-  }
 
   const changeTab = (next: 'stories' | 'members') => {
     if (next === tab) return

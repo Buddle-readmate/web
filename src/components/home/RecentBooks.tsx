@@ -91,6 +91,34 @@ function SpineDecoration({ type }: { type: (typeof SPINES)[number]['decoration']
   return <span className="absolute top-0 bottom-0 left-0 w-[6.5px] bg-book-green-dark" />
 }
 
+/** 책장 끝 책등 장식 일러스트 (128×192, scale < 1이면 왼쪽 아래 기준으로 통째로 줄임) */
+function ShelfSpines({ scale = 1 }: { scale?: number }) {
+  return (
+    <div
+      className="absolute bottom-0 left-0 h-48 w-32 origin-bottom-left"
+      style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+    >
+      {SPINES.map((spine) => (
+        <span
+          key={spine.title}
+          className={`absolute origin-bottom-right overflow-hidden rounded-t-lg pt-4 text-w-body-m font-medium [text-orientation:sideways] [writing-mode:vertical-rl] ${spine.className}`}
+          style={{
+            left: spine.left,
+            bottom: spine.bottom,
+            width: spine.width,
+            height: spine.height,
+            transform: spine.tilt ? `rotate(${spine.tilt}deg)` : undefined,
+            lineHeight: `${spine.width}px`,
+          }}
+        >
+          <SpineDecoration type={spine.decoration} />
+          <span className="relative block truncate">{spine.title}</span>
+        </span>
+      ))}
+    </div>
+  )
+}
+
 type RecentBooksProps = {
   books: RecentBook[]
   className?: string
@@ -158,10 +186,13 @@ function RecentBooks({ books, className = '' }: RecentBooksProps) {
             >
               {books.length === 0 ? (
                 <>
-                  <BookCover className="h-48 w-32 shrink-0 rounded-t-xl border-x-[1.5px] border-t-[1.5px] border-border-strong shadow-weak" />
+                  {/* 읽은 책이 없으면 책등 장식만 (피그마 홈_교환독서X 691:11393) */}
+                  <div aria-hidden className="relative h-48 w-32 shrink-0 overflow-hidden">
+                    <ShelfSpines />
+                  </div>
                   <div className="flex h-48 flex-1 flex-col justify-end gap-1 py-6">
-                    <p className="text-w-label-l text-text-default">아직 읽은 책이 없어요</p>
-                    <p className="text-w-body-m text-text-secondary">
+                    <p className="text-w-head-m text-text-secondary">아직 읽은 책이 없어요</p>
+                    <p className="text-w-body-l font-medium text-text-weak">
                       책을 검색하고 나의 독서를 기록해보세요
                     </p>
                   </div>
@@ -178,28 +209,7 @@ function RecentBooks({ books, className = '' }: RecentBooksProps) {
                   ))}
                   {/* 책등 장식 (표지 목록 맨 끝, 128×192 일러스트를 통째로 줄임) */}
                   <div aria-hidden className="relative shrink-0 overflow-hidden" style={coverSize}>
-                    <div
-                      className="absolute bottom-0 left-0 h-48 w-32 origin-bottom-left"
-                      style={shelfScale < 1 ? { transform: `scale(${shelfScale})` } : undefined}
-                    >
-                      {SPINES.map((spine) => (
-                        <span
-                          key={spine.title}
-                          className={`absolute origin-bottom-right overflow-hidden rounded-t-lg pt-4 text-w-body-m font-medium [text-orientation:sideways] [writing-mode:vertical-rl] ${spine.className}`}
-                          style={{
-                            left: spine.left,
-                            bottom: spine.bottom,
-                            width: spine.width,
-                            height: spine.height,
-                            transform: spine.tilt ? `rotate(${spine.tilt}deg)` : undefined,
-                            lineHeight: `${spine.width}px`,
-                          }}
-                        >
-                          <SpineDecoration type={spine.decoration} />
-                          <span className="relative block truncate">{spine.title}</span>
-                        </span>
-                      ))}
-                    </div>
+                    <ShelfSpines scale={shelfScale} />
                   </div>
                 </>
               )}

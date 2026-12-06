@@ -1,4 +1,4 @@
-import { PROFILE_OPTIONS, type ProfileId } from '@/components/signup/signupOptions'
+import { PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
 
 type ProfileSelectorProps = {
   nickname: string

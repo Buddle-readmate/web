@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-draft.png'
 import AppHeader from '@/components/shared/AppHeader'
+import NotificationModal from '@/components/home/NotificationModal'
 import DayRecordPanel from '@/components/record/DayRecordPanel'
 import MonthSummary from '@/components/record/MonthSummary'
 import ReadingCalendar from '@/components/record/ReadingCalendar'
 import RecordAddSheet from '@/components/record/RecordAddSheet'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { CALENDAR_RECORDS_MOCK, EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
+import { HOME_MOCK } from '@/mocks/home'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
 import type { NewReadingRecord } from '@/types/calendar'
 import { getRecordPages, getTodayKey, parseDateKey, toDateKey } from '@/utils/calendar'
 
 function CalendarPage() {
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const todayKey = getTodayKey()
   const today = parseDateKey(todayKey)
@@ -28,6 +29,8 @@ function CalendarPage() {
   const [selectedKey, setSelectedKey] = useState(todayKey)
   // 기록 추가는 ?sheet=add-record 로 캘린더 위에 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
+  // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
+  const panel = useOverlayParam('panel')
   const [isFutureToastVisible, setIsFutureToastVisible] = useState(false)
   const toastTimerRef = useRef<number | undefined>(undefined)
 
@@ -70,10 +73,10 @@ function CalendarPage() {
   return (
     <div>
       <div className="mx-auto max-w-[1440px]">
-        {/* TODO: 알림 여부는 알림 API 연동 시 공통 상태로 */}
+        {/* TODO: 알림 API 연동 시 공통 상태로 (지금은 홈과 같은 더미 데이터) */}
         <AppHeader
-          hasUnreadNotification={false}
-          onOpenNotifications={() => navigate('/?panel=notifications')}
+          hasUnreadNotification={HOME_MOCK.hasUnreadNotification}
+          onOpenNotifications={() => panel.open('notifications')}
         />
 
         <main className="flex flex-col gap-6 px-6 pt-6 pb-6 lg:gap-8 lg:px-10 lg:pt-9 lg:pb-9 desktop:px-[100px]">
@@ -140,6 +143,10 @@ function CalendarPage() {
           onSave={handleSave}
           onClose={sheet.close}
         />
+      )}
+
+      {panel.value === 'notifications' && (
+        <NotificationModal notifications={HOME_MOCK.notifications} onClose={panel.close} />
       )}
     </div>
   )

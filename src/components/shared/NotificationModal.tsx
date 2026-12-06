@@ -1,4 +1,4 @@
-import NotificationItem from '@/components/home/NotificationItem'
+import NotificationItem from '@/components/shared/NotificationItem'
 import ResponsiveModal from '@/components/shared/ResponsiveModal'
 import type { HomeNotification } from '@/types/home'
 

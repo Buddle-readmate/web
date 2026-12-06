@@ -1,4 +1,4 @@
-import { NICKNAME_MAX, NICKNAME_MIN } from '@/components/signup/signupOptions'
+import { NICKNAME_MAX, NICKNAME_MIN } from '@/constants/profile'
 
 type NicknameInputProps = {
   value: string

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '@/components/shared/Button'
 import SheetModal from '@/components/shared/SheetModal'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
-import { NICKNAME_MAX } from '@/components/signup/signupOptions'
+import { NICKNAME_MAX } from '@/constants/profile'
 
 type ProfileEditSheetProps = {
   nickname: string

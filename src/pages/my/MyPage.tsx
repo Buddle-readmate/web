@@ -4,6 +4,7 @@ import AppHeader from '@/components/shared/AppHeader'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import MobileStats from '@/components/my/MobileStats'
 import { applyAddedRecords, getMyStats } from '@/utils/my'
+import NotificationModal from '@/components/home/NotificationModal'
 import ProfileEditSheet from '@/components/my/ProfileEditSheet'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
@@ -11,7 +12,9 @@ import YearSelectButton from '@/components/my/YearSelectButton'
 import YearSelectSheet from '@/components/my/YearSelectSheet'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
+import { HOME_MOCK } from '@/mocks/home'
 import { MY_PAGE_MOCK, MY_PAGE_MOCK_EMPTY } from '@/mocks/my'
+import { useAuthStore } from '@/stores/authStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
 
 function MyPage() {
@@ -28,6 +31,9 @@ function MyPage() {
   const [year, setYear] = useState(data.years[0].year)
   // 프로필 편집·연도 선택은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
+  // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
+  const panel = useOverlayParam('panel')
+  const logout = useAuthStore((state) => state.logout)
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -36,14 +42,18 @@ function MyPage() {
   const openYear = () => sheet.open('year')
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
+  const handleLogout = () => {
+    logout()
+    navigate('/onboarding?step=login', { replace: true })
+  }
 
   return (
     <div>
       <div className="mx-auto max-w-[1440px]">
-        {/* TODO: 알림 여부는 알림 API 연동 시 공통 상태로 */}
+        {/* TODO: 알림 API 연동 시 공통 상태로 (지금은 홈과 같은 더미 데이터) */}
         <AppHeader
-          hasUnreadNotification={false}
-          onOpenNotifications={() => navigate('/?panel=notifications')}
+          hasUnreadNotification={HOME_MOCK.hasUnreadNotification}
+          onOpenNotifications={() => panel.open('notifications')}
         />
 
         {/* 모바일 */}
@@ -70,6 +80,7 @@ function MyPage() {
           <SettingsList
             yearlyGoal={data.yearlyGoal}
             onGoalClick={openProfile}
+            onLogout={handleLogout}
             className="rounded-3xl bg-surface-gray-light px-5 py-1"
           />
         </main>
@@ -96,7 +107,11 @@ function MyPage() {
                   프로필 편집
                 </button>
               </div>
-              <SettingsList yearlyGoal={data.yearlyGoal} onGoalClick={openProfile} />
+              <SettingsList
+                yearlyGoal={data.yearlyGoal}
+                onGoalClick={openProfile}
+                onLogout={handleLogout}
+              />
             </aside>
 
             <WebStatsCard
@@ -134,6 +149,10 @@ function MyPage() {
           }}
           onClose={sheet.close}
         />
+      )}
+
+      {panel.value === 'notifications' && (
+        <NotificationModal notifications={HOME_MOCK.notifications} onClose={panel.close} />
       )}
     </div>
   )

@@ -6,6 +6,16 @@ export type SearchBook = {
   coverUrl: string
 }
 
+/** 검색 상세에서 보여주는 책 정보 (publishedAt: 'YYYY-MM-DD') */
+export type SearchBookDetail = SearchBook & {
+  category: string
+  publishedAt: string
+  publisher: string
+  isbn: string
+  pageCount: number
+  description: string
+}
+
 /** 최근 검색어 (searchedAt: 검색한 시각, ms) */
 export type RecentSearch = {
   query: string

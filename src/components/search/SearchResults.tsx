@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import HighlightText from '@/components/search/HighlightText'
 import type { SearchBook, SearchTab } from '@/types/search'
@@ -80,25 +81,26 @@ function SearchResults({ query, books }: SearchResultsProps) {
             </button>
           </div>
         ) : (
-          // TODO: 검색 상세 화면 구현 후 각 책을 상세로 연결
           <ul className="grid grid-cols-[repeat(auto-fill,128px)] gap-6">
             {visibleBooks.map((book) => (
-              <li key={book.id} className="flex flex-col gap-2">
-                <img
-                  src={book.coverUrl}
-                  alt=""
-                  width={128}
-                  height={192}
-                  className="h-48 w-32 rounded-lg border-[1.5px] border-border-strong object-cover shadow-weak"
-                />
-                <div className="flex flex-col px-0.5">
-                  <p className="text-w-label-l [overflow-wrap:anywhere] text-text-default">
-                    <HighlightText text={book.title} query={query} />
-                  </p>
-                  <p className="text-w-body-m [overflow-wrap:anywhere] text-text-weak">
-                    <HighlightText text={book.author} query={query} />
-                  </p>
-                </div>
+              <li key={book.id}>
+                <Link to={`/books/${book.id}`} className="flex flex-col gap-2">
+                  <img
+                    src={book.coverUrl}
+                    alt=""
+                    width={128}
+                    height={192}
+                    className="h-48 w-32 rounded-lg border-[1.5px] border-border-strong object-cover shadow-weak"
+                  />
+                  <div className="flex flex-col px-0.5">
+                    <p className="text-w-label-l [overflow-wrap:anywhere] text-text-default">
+                      <HighlightText text={book.title} query={query} />
+                    </p>
+                    <p className="text-w-body-m [overflow-wrap:anywhere] text-text-weak">
+                      <HighlightText text={book.author} query={query} />
+                    </p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>

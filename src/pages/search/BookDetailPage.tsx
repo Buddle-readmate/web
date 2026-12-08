@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import AddToShelfModal from '@/components/book/AddToShelfModal'
@@ -8,11 +8,11 @@ import ShelfAddedToast from '@/components/book/ShelfAddedToast'
 import NotFound from '@/components/shared/NotFound'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
+import { useTimedVisible } from '@/hooks/useTimedVisible'
 import { SEARCH_BOOKS_MOCK } from '@/mocks/search'
 import { useShelfStore } from '@/stores/shelfStore'
-import type { ShelfBook } from '@/types/shelf'
-
-const TOAST_DURATION = 4000
+import { SHELF_TOAST_DURATION } from '@/constants/shelf'
+import type { ReadingInfo } from '@/types/shelf'
 
 /** 검색 상세: 책 정보 + 내 책장에 추가 / 교환독서방 만들기 */
 function BookDetailPage() {
@@ -21,24 +21,28 @@ function BookDetailPage() {
   const goBack = useGoBack('/search')
   const modal = useOverlayParam('modal')
   const book = SEARCH_BOOKS_MOCK.find((item) => String(item.id) === bookId)
-  const isOnShelf = useShelfStore((state) => state.books.some((item) => item.bookId === book?.id))
+  const isOnShelf = useShelfStore((state) =>
+    state.books.some((item) => item.searchBookId === book?.id),
+  )
   const addBook = useShelfStore((state) => state.addBook)
   // TODO: 좋아요 API·기획 확정 전까지 화면 안에서만 켜고 끔
   const [isLiked, setIsLiked] = useState(false)
-  const [isToastVisible, setIsToastVisible] = useState(false)
-  const toastTimerRef = useRef<number | undefined>(undefined)
-
-  useEffect(() => () => window.clearTimeout(toastTimerRef.current), [])
+  const toast = useTimedVisible(SHELF_TOAST_DURATION)
 
   if (!book)
     return <NotFound message="책을 찾을 수 없어요" to="/search" label="검색으로 돌아가기" />
 
-  const handleAdd = (shelfBook: Pick<ShelfBook, 'status' | 'startDate' | 'endDate'>) => {
-    addBook({ bookId: book.id, ...shelfBook })
+  const handleAdd = (info: ReadingInfo) => {
+    addBook({
+      searchBookId: book.id,
+      title: book.title,
+      author: book.author,
+      coverUrl: book.coverUrl,
+      pageCount: book.pageCount,
+      ...info,
+    })
     modal.close()
-    setIsToastVisible(true)
-    window.clearTimeout(toastTimerRef.current)
-    toastTimerRef.current = window.setTimeout(() => setIsToastVisible(false), TOAST_DURATION)
+    toast.show()
   }
 
   return (
@@ -81,7 +85,7 @@ function BookDetailPage() {
       {modal.value === 'add-shelf' && !isOnShelf && (
         <AddToShelfModal onAdd={handleAdd} onClose={modal.close} />
       )}
-      {isToastVisible && <ShelfAddedToast />}
+      {toast.isVisible && <ShelfAddedToast />}
     </div>
   )
 }

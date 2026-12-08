@@ -6,3 +6,6 @@ export const READ_STATUS_OPTIONS: { value: ReadStatus; label: string }[] = [
   { value: 'reading', label: '읽는 중' },
   { value: 'done', label: '완독' },
 ]
+
+/** '책장에 새로운 책을 추가했어요' 안내가 떠 있는 시간 (ms) */
+export const SHELF_TOAST_DURATION = 4000

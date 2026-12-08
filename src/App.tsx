@@ -12,6 +12,8 @@ import RoomListPage from '@/pages/rooms/RoomListPage'
 import StoryDetailPage from '@/pages/rooms/StoryDetailPage'
 import BookDetailPage from '@/pages/search/BookDetailPage'
 import SearchPage from '@/pages/search/SearchPage'
+import ShelfBooksPage from '@/pages/shelf/ShelfBooksPage'
+import ShelfListPage from '@/pages/shelf/ShelfListPage'
 import ShelfPage from '@/pages/shelf/ShelfPage'
 import SignupPage from '@/pages/signup/SignupPage'
 
@@ -25,6 +27,8 @@ function App() {
         <Route path="/privacy" element={<PolicyPage policyId="privacy" />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/books/:bookId" element={<BookDetailPage />} />
+        <Route path="/shelf/books" element={<ShelfBooksPage />} />
+        <Route path="/shelf/list" element={<ShelfListPage />} />
         {/* 하단 탭바가 있는 메인 탭 화면 */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />

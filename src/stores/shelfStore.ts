@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { SHELF_BOOKS_MOCK } from '@/mocks/shelf'
 import type { ShelfBook } from '@/types/shelf'
 
 type ShelfState = {
@@ -12,7 +13,7 @@ type ShelfState = {
 export const useShelfStore = create<ShelfState>()(
   persist(
     (set) => ({
-      books: [],
+      books: SHELF_BOOKS_MOCK,
       addBook: (book) =>
         set((state) => {
           const addedAt = Date.now()
@@ -22,6 +23,6 @@ export const useShelfStore = create<ShelfState>()(
           }
         }),
     }),
-    { name: 'buddle-shelf', storage: createJSONStorage(() => sessionStorage) },
+    { name: 'buddle-shelf-v2', storage: createJSONStorage(() => sessionStorage) },
   ),
 )

@@ -21,4 +21,11 @@ export type ShelfBook = ReadingInfo & {
   coverUrl?: string
   pageCount: number
   addedAt: number
+  /** 좋아요 표시한 책 (표지 오른쪽 위 하트) */
+  isLiked?: boolean
+  /** 이 책으로 참여 중인 교환독서방 (표지 아래 '교환독서' 띠) */
+  roomId?: number
 }
+
+/** 책장 오른쪽 목록 필터 */
+export type ShelfListFilter = 'all' | 'reading' | 'want'

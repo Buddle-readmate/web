@@ -7,6 +7,8 @@ import { searchBooks } from '@/utils/search'
 type SearchResultsProps = {
   query: string
   books: SearchBook[]
+  /** 결과 없음 화면의 '책 직접 추가하기' */
+  onDirectAdd: () => void
 }
 
 const TABS: { value: SearchTab; label: string }[] = [
@@ -16,7 +18,7 @@ const TABS: { value: SearchTab; label: string }[] = [
 ]
 
 /** 검색 결과: 전체 · 책 · 작가 탭 + 표지 목록 (결과가 없으면 안내) */
-function SearchResults({ query, books }: SearchResultsProps) {
+function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
   const [tab, setTab] = useState<SearchTab>('all')
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const results = searchBooks(books, query)
@@ -72,9 +74,9 @@ function SearchResults({ query, books }: SearchResultsProps) {
                 책 제목이나 저자 이름을 다시 확인해 주세요
               </p>
             </div>
-            {/* TODO: 책 직접 추가 화면 구현 후 연결 */}
             <button
               type="button"
+              onClick={onDirectAdd}
               className="flex h-12 w-[172px] items-center justify-center rounded-2xl bg-action-green text-w-label-l text-text-contrast"
             >
               책 직접 추가하기

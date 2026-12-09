@@ -17,7 +17,7 @@ function ShelfDetailTabs({ current, onChange, panelId }: ShelfDetailTabsProps) {
     <div
       role="tablist"
       aria-label="독서 기록"
-      className="flex gap-3 border-b-[3px] border-border-strong"
+      className="flex gap-6 border-b-[3px] border-border-strong"
     >
       {TABS.map((tab) => {
         const isActive = tab.value === current
@@ -29,7 +29,7 @@ function ShelfDetailTabs({ current, onChange, panelId }: ShelfDetailTabsProps) {
             aria-selected={isActive}
             aria-controls={panelId}
             onClick={() => onChange(tab.value)}
-            className={`-mb-[3px] h-[53px] border-b-[3px] px-1.5 text-w-head-m ${isActive ? 'border-surface-inverse text-text-default' : 'border-transparent text-text-weak'}`}
+            className={`-mb-[3px] h-[53px] border-b-[3px] px-2 text-w-head-m ${isActive ? 'border-surface-inverse text-text-default' : 'border-transparent text-text-weak'}`}
           >
             {tab.label}
           </button>

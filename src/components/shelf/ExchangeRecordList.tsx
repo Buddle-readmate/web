@@ -6,7 +6,7 @@ import type { ShelfExchangeRecord } from '@/types/shelf'
 function ExchangeRecordList({ records }: { records: ShelfExchangeRecord[] }) {
   if (records.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-5 py-[72px] text-center">
+      <div className="flex flex-col items-center gap-5 py-[76px] text-center">
         <div className="flex flex-col items-center gap-3">
           {/* TODO: 안내 그림 시안이 아직 회색 자리표시라 같은 크기의 빈 칸으로 둠 */}
           <span aria-hidden className="size-[79px] bg-border-strong" />
@@ -19,7 +19,7 @@ function ExchangeRecordList({ records }: { records: ShelfExchangeRecord[] }) {
         </div>
         <Link
           to="/rooms/new"
-          className="flex h-12 items-center justify-center rounded-2xl bg-action-green px-5 text-w-label-l text-text-contrast"
+          className="flex h-12 w-[156px] items-center justify-center rounded-2xl bg-action-green text-w-label-m text-text-contrast"
         >
           교환독서방 만들기
         </Link>

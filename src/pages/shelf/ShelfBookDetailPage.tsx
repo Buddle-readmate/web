@@ -67,7 +67,7 @@ function ShelfBookDetailPage() {
         <main className="flex flex-col gap-10 pt-6 lg:flex-row lg:gap-20">
           <section
             aria-labelledby="shelf-book-title"
-            className="flex w-[280px] shrink-0 flex-col gap-6"
+            className="flex w-[280px] shrink-0 flex-col gap-5"
           >
             {book.coverUrl ? (
               <img
@@ -100,7 +100,7 @@ function ShelfBookDetailPage() {
                 <ExchangeRecordList records={exchangeRecords} />
               ) : (
                 <div className="flex flex-col gap-16">
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4">
                     <ReadingProgressCard book={book} onRecord={() => modal.open('record')} />
                     <div className="flex gap-3">
                       <button

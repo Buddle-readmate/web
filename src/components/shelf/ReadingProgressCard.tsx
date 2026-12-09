@@ -39,9 +39,10 @@ function ReadingProgressCard({ book, onRecord }: ReadingProgressCardProps) {
           <button
             type="button"
             onClick={onRecord}
-            className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-action-green px-8 text-w-label-l text-text-contrast"
+            className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-action-green text-w-label-l xl:w-[267px] text-text-contrast"
           >
-            <img src={icBookRecord} alt="" className="h-6 w-[27px]" />
+            {/* 시안 아이콘 칸은 24px, 그림(27px)은 칸 밖으로 3px 넘침 */}
+            <img src={icBookRecord} alt="" className="-mr-[3px] h-6 w-[27px] max-w-none" />
             오늘 읽은 페이지 기록
           </button>
         )}

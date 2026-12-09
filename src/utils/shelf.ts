@@ -1,5 +1,5 @@
 import { SHELF_LIST_FILTERS } from '@/constants/shelf'
-import type { ReadStatus, ShelfBook, ShelfListFilter } from '@/types/shelf'
+import type { ReadStatus, ShelfBook, ShelfBookAction, ShelfListFilter } from '@/types/shelf'
 
 // 책등 크기 (피그마 W/Shelf/Item 책장_메인 기준, 폭 × 높이)
 const SPINE_SIZES = [
@@ -132,3 +132,6 @@ export function getListBooks(books: ShelfBook[], filter: ShelfListFilter) {
 export function isShelfListFilter(value: string | null): value is ShelfListFilter {
   return SHELF_LIST_FILTERS.some((filter) => filter.value === value)
 }
+
+export const isShelfBookAction = (value: string | null | undefined): value is ShelfBookAction =>
+  value === 'record' || value === 'status' || value === 'edit' || value === 'delete'

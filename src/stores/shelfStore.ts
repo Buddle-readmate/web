@@ -6,6 +6,8 @@ import type { ShelfBook } from '@/types/shelf'
 type ShelfState = {
   books: ShelfBook[]
   addBook: (book: Omit<ShelfBook, 'id' | 'addedAt'>) => void
+  updateBook: (id: string, patch: Partial<Omit<ShelfBook, 'id'>>) => void
+  removeBook: (id: string) => void
 }
 
 // TODO: 책장 API 연동 전까지 내 책장에 추가한 책을 임시 보관
@@ -22,6 +24,11 @@ export const useShelfStore = create<ShelfState>()(
             books: [{ ...book, id, addedAt }, ...state.books.filter((item) => item.id !== id)],
           }
         }),
+      updateBook: (id, patch) =>
+        set((state) => ({
+          books: state.books.map((book) => (book.id === id ? { ...book, ...patch } : book)),
+        })),
+      removeBook: (id) => set((state) => ({ books: state.books.filter((book) => book.id !== id) })),
     }),
     { name: 'buddle-shelf-v2', storage: createJSONStorage(() => sessionStorage) },
   ),

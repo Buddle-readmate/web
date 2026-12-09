@@ -1,5 +1,5 @@
 import { SEARCH_BOOKS_MOCK } from '@/mocks/search'
-import type { ReadingInfo, ShelfBook } from '@/types/shelf'
+import type { ReadingInfo, ShelfBook, ShelfExchangeRecord } from '@/types/shelf'
 
 // TODO: 책장 API 연동 전까지 책장 첫 화면 더미 데이터
 
@@ -7,7 +7,7 @@ import type { ReadingInfo, ShelfBook } from '@/types/shelf'
 function fromSearch(
   searchBookId: number,
   info: ReadingInfo,
-  extra: Pick<ShelfBook, 'isLiked' | 'roomId'> = {},
+  extra: Pick<ShelfBook, 'isLiked' | 'roomId' | 'currentPage'> = {},
 ): ShelfBook {
   const book = SEARCH_BOOKS_MOCK.find((item) => item.id === searchBookId)!
   return {
@@ -56,11 +56,15 @@ const FINISHED: [string, string, number, string][] = [
 ]
 
 export const SHELF_BOOKS_MOCK: ShelfBook[] = [
-  fromSearch(8, { status: 'reading', startDate: '2026-11-28' }, { isLiked: true, roomId: 1 }),
-  fromSearch(1, { status: 'reading', startDate: '2026-11-21' }),
-  fromSearch(3, { status: 'reading', startDate: '2026-11-10' }),
-  fromSearch(5, { status: 'reading', startDate: '2026-10-30' }),
-  fromSearch(4, { status: 'reading', startDate: '2026-10-11' }, { isLiked: true, roomId: 2 }),
+  fromSearch(
+    8,
+    { status: 'reading', startDate: '2026-11-28' },
+    { isLiked: true, roomId: 1, currentPage: 64 },
+  ),
+  fromSearch(1, { status: 'reading', startDate: '2026-11-21' }, { roomId: 2, currentPage: 180 }),
+  fromSearch(3, { status: 'reading', startDate: '2026-11-10' }, { currentPage: 120 }),
+  fromSearch(5, { status: 'reading', startDate: '2026-10-30' }, { currentPage: 240 }),
+  fromSearch(4, { status: 'reading', startDate: '2026-10-11' }, { isLiked: true, currentPage: 30 }),
   fromSearch(2, { status: 'want' }),
   fromSearch(6, { status: 'want' }),
   fromSearch(7, { status: 'want' }),
@@ -75,3 +79,30 @@ export const SHELF_BOOKS_MOCK: ShelfBook[] = [
     addedAt: Date.parse(endDate),
   })),
 ]
+
+// 책장 상세 '교환독서' 탭 더미 (책장 책 id → 내가 남긴 생각). 수요일 데미안 클럽(방 2) 이야기 기준
+export const SHELF_EXCHANGE_MOCK: Record<string, ShelfExchangeRecord[]> = {
+  'search-1': [
+    {
+      id: 1,
+      content:
+        '나는 오히려 그 선택이 가장 용감한 순간이라고 생각했어. 알을 깨고 나오려면 결국 혼자 결정해야 하니까.',
+      createdAt: '2026.11.29',
+      roomId: 2,
+      roomName: '수요일 데미안 클럽',
+      storyId: 2,
+      page: 267,
+      question: '주인공이 말한 내용에 대해 어떻게 생각했나요?',
+    },
+    {
+      id: 2,
+      content: '데미안이 싱클레어에게 한 말이 지금의 나한테 하는 말 같았어.',
+      createdAt: '2026.11.24',
+      roomId: 2,
+      roomName: '수요일 데미안 클럽',
+      storyId: 5,
+      page: 212,
+      question: '주인공이 말한 내용에 대해 어떻게 생각했나요?',
+    },
+  ],
+}

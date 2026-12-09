@@ -1,0 +1,100 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import icMore from '@/assets/icons/ic-more.svg'
+
+export type ShelfMenuItem = {
+  label: string
+  icon: string
+  onSelect: () => void
+}
+
+type ShelfMenuProps = {
+  items: ShelfMenuItem[]
+  /** 더보기 버튼 모양 (표지 카드: 20px 아이콘만 / 책장 상세: 56px 회색 버튼) */
+  variant: 'icon' | 'button'
+  label: string
+}
+
+/** ⋮ 버튼 → 책 정보 수정 · 독서 상태 변경 · 책장에서 삭제 같은 메뉴 (피그마 W/Menu/bookedit) */
+function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const menuId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  // 열려 있는 동안 바깥 클릭·ESC로 닫기
+  useEffect(() => {
+    if (!isOpen) return
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setIsOpen(false)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen])
+
+  // 고른 동작이 창을 띄우면 닫은 뒤 ⋮ 버튼으로 포커스가 돌아오도록 먼저 옮겨둠
+  const choose = (action: () => void) => {
+    buttonRef.current?.focus()
+    setIsOpen(false)
+    action()
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      onBlur={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setIsOpen(false)
+      }}
+      className="relative shrink-0"
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={label}
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        onClick={() => setIsOpen((open) => !open)}
+        className={
+          variant === 'button'
+            ? 'flex size-14 items-center justify-center rounded-2xl bg-action-white'
+            : 'flex'
+        }
+      >
+        <img src={icMore} alt="" className={variant === 'button' ? 'size-6' : 'size-5'} />
+      </button>
+
+      {isOpen && (
+        <ul
+          id={menuId}
+          className={`absolute z-30 flex w-max min-w-[172px] flex-col rounded-2xl border border-border-strong bg-surface-white px-3 py-1 shadow-strong ${variant === 'button' ? 'top-[calc(100%+8px)] right-0' : 'top-[calc(100%+4px)] left-0'}`}
+        >
+          {items.map((item, index) => (
+            <li
+              key={item.label}
+              className={index > 0 ? 'border-t-[1.5px] border-border-default' : ''}
+            >
+              <button
+                type="button"
+                onClick={() => choose(item.onSelect)}
+                className="flex w-full items-center gap-2 py-3 text-w-label-m whitespace-nowrap text-text-secondary"
+              >
+                <img src={item.icon} alt="" className="size-5" />
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default ShelfMenu

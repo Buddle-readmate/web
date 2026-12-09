@@ -25,7 +25,25 @@ export type ShelfBook = ReadingInfo & {
   isLiked?: boolean
   /** 이 책으로 참여 중인 교환독서방 (표지 아래 '교환독서' 띠) */
   roomId?: number
+  /** 지금까지 읽은 마지막 쪽 (기록이 없으면 0) */
+  currentPage?: number
+}
+
+/** 책장 상세 '교환독서' 탭: 이 책으로 교환독서방에 남긴 내 생각 */
+export type ShelfExchangeRecord = {
+  id: number
+  content: string
+  /** 'YYYY.MM.DD' */
+  createdAt: string
+  roomId: number
+  roomName: string
+  storyId: number
+  page: number
+  question: string
 }
 
 /** 책장 오른쪽 목록 필터 */
 export type ShelfListFilter = 'all' | 'reading' | 'want'
+
+/** 책 한 권에 띄우는 모달: 독서 기록 · 독서 상태 변경 · 책 정보 수정 · 삭제 확인 */
+export type ShelfBookAction = 'record' | 'status' | 'edit' | 'delete'

@@ -1,16 +1,19 @@
+import { Link } from 'react-router-dom'
 import type { ShelfBook } from '@/types/shelf'
 import { getSpineStyle, TILTED_SPINE_SLOT } from '@/utils/shelf'
 
-/** 책장에 꽂힌 책 한 권의 책등 (세로 제목). 기울어진 책은 왼쪽 책에 기댄 모양 */
+/** 책장에 꽂힌 책 한 권의 책등 (세로 제목). 기울어진 책은 왼쪽 책에 기댄 모양. 누르면 책장 상세 */
 function BookSpine({ book }: { book: ShelfBook }) {
   const style = getSpineStyle(book.id)
+  // 누르면 책장 상세로
   const spine = (
-    <span
+    <Link
+      to={`/shelf/${book.id}`}
       className={`block overflow-hidden rounded-t-lg pt-4 text-w-body-m font-medium [text-orientation:sideways] [writing-mode:vertical-rl] ${style.colorClassName}`}
       style={{ width: style.width, height: style.height, lineHeight: `${style.width}px` }}
     >
       <span className="block truncate">{book.title}</span>
-    </span>
+    </Link>
   )
 
   if (!style.tilted) return <li className="shrink-0">{spine}</li>

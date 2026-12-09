@@ -6,6 +6,7 @@ import Bookshelf from '@/components/shelf/Bookshelf'
 import ShelfChips from '@/components/shelf/ShelfChips'
 import ShelfCoverCard from '@/components/shelf/ShelfCoverCard'
 import ShelfListEmpty from '@/components/shelf/ShelfListEmpty'
+import ShelfMenuModalHost from '@/components/shelf/ShelfMenuModalHost'
 import ShelfTitle from '@/components/shelf/ShelfTitle'
 import { SHELF_LIST_FILTERS } from '@/constants/shelf'
 import { useShelfStore } from '@/stores/shelfStore'
@@ -91,6 +92,7 @@ function ShelfPage() {
           </ul>
         )}
       </section>
+      <ShelfMenuModalHost />
     </div>
   )
 }

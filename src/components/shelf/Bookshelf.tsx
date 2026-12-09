@@ -41,7 +41,6 @@ function Bookshelf({ books, maxRows }: BookshelfProps) {
         rows.map((row, index) => (
           <div key={index} className="flex flex-col">
             <div className="flex h-48 items-end">
-              {/* TODO: 책등을 누르면 책장 상세로 이동 (책장 상세 작업 때 연결) */}
               <ul className="flex items-end" aria-label={`책장 ${index + 1}번째 칸`}>
                 {row.map((book) => (
                   <BookSpine key={book.id} book={book} />

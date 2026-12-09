@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { SearchBookDetail } from '@/types/search'
-import { formatDotDate } from '@/utils/book'
+import BookMetaList from './BookMetaList'
 
 type BookInfoProps = {
   book: SearchBookDetail
@@ -10,14 +10,6 @@ type BookInfoProps = {
 
 /** 책 상세 위쪽: 표지 + 제목·저자 + 책 정보 + 버튼 */
 function BookInfo({ book, actions }: BookInfoProps) {
-  const meta = [
-    { label: '카테고리', value: book.category },
-    { label: '출간일', value: formatDotDate(book.publishedAt) },
-    { label: '출판사', value: book.publisher },
-    { label: 'ISBN', value: book.isbn },
-    { label: '페이지', value: `${book.pageCount}p` },
-  ]
-
   return (
     <section aria-labelledby="book-title" className="flex flex-col gap-10 lg:flex-row lg:gap-20">
       <img
@@ -38,14 +30,7 @@ function BookInfo({ book, actions }: BookInfoProps) {
             </h1>
             <p className="text-w-label-l text-text-weak">{book.author}</p>
           </div>
-          <dl className="grid grid-cols-1 gap-y-4 text-w-body-l font-medium sm:grid-cols-2">
-            {meta.map(({ label, value }) => (
-              <div key={label} className="flex items-center">
-                <dt className="w-20 shrink-0 text-text-weak">{label}</dt>
-                <dd className="text-text-secondary">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <BookMetaList book={book} />
         </div>
         {actions}
       </div>

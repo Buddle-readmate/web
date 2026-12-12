@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import AppHeader from '@/components/shared/AppHeader'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
+import LogoutConfirmSheet from '@/components/my/LogoutConfirmSheet'
 import MobileStats from '@/components/my/MobileStats'
 import { applyAddedRecords, getMyStats } from '@/utils/my'
 import NotificationModal from '@/components/shared/NotificationModal'
+import NotificationSettingsSheet from '@/components/my/NotificationSettingsSheet'
 import ProfileEditSheet from '@/components/my/ProfileEditSheet'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
@@ -16,6 +18,7 @@ import { HOME_MOCK } from '@/mocks/home'
 import { MY_PAGE_MOCK, MY_PAGE_MOCK_EMPTY } from '@/mocks/my'
 import { useAuthStore } from '@/stores/authStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
+import type { NotificationSettings } from '@/types/my'
 
 function MyPage() {
   const navigate = useNavigate()
@@ -29,7 +32,15 @@ function MyPage() {
   const data = applyAddedRecords(baseData, addedRecords, EXCHANGE_BOOKS_MOCK)
   // TODO: 연도별 통계 API 연동 (지금은 연도별 더미 데이터)
   const [year, setYear] = useState(data.years[0].year)
-  // 프로필 편집·연도 선택은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
+  // TODO: 알림 설정 API 연동 (지금은 화면 안에서만 저장)
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
+    newStory: true,
+    reply: 'mine',
+  })
+  const notificationSummary = `${notificationSettings.newStory ? '새 이야기 · ' : ''}${
+    notificationSettings.reply === 'mine' ? '내 이야기 답글' : '전체 답글'
+  }`
+  // 프로필 편집·연도 선택·알림 설정·로그아웃 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
   const panel = useOverlayParam('panel')
@@ -40,6 +51,8 @@ function MyPage() {
 
   const openProfile = () => sheet.open('profile')
   const openYear = () => sheet.open('year')
+  const openNotificationSettings = () => sheet.open('notification-settings')
+  const openLogout = () => sheet.open('logout')
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
   const handleLogout = () => {
@@ -79,8 +92,10 @@ function MyPage() {
 
           <SettingsList
             yearlyGoal={data.yearlyGoal}
+            notificationSummary={notificationSummary}
+            onNotificationClick={openNotificationSettings}
             onGoalClick={openProfile}
-            onLogout={handleLogout}
+            onLogout={openLogout}
             className="rounded-3xl bg-surface-gray-light px-5 py-1"
           />
         </main>
@@ -109,8 +124,10 @@ function MyPage() {
               </div>
               <SettingsList
                 yearlyGoal={data.yearlyGoal}
+                notificationSummary={notificationSummary}
+                onNotificationClick={openNotificationSettings}
                 onGoalClick={openProfile}
-                onLogout={handleLogout}
+                onLogout={openLogout}
               />
             </aside>
 
@@ -149,6 +166,20 @@ function MyPage() {
           }}
           onClose={sheet.close}
         />
+      )}
+
+      {sheet.value === 'notification-settings' && (
+        <NotificationSettingsSheet
+          settings={notificationSettings}
+          onSave={(settings) => {
+            setNotificationSettings(settings)
+            sheet.close()
+          }}
+          onClose={sheet.close}
+        />
+      )}
+      {sheet.value === 'logout' && (
+        <LogoutConfirmSheet onConfirm={handleLogout} onClose={sheet.close} />
       )}
 
       {panel.value === 'notifications' && (

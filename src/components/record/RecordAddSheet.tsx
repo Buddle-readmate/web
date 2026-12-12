@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import icClose from '@/assets/icons/ic-close.svg'
 import icCoverCheck from '@/assets/icons/ic-cover-check.svg'
 import Button from '@/components/shared/Button'
+import { useModal } from '@/hooks/useModal'
 import type { ExchangeBook, NewReadingRecord } from '@/types/calendar'
 import { formatDateLabel, getTodayKey } from '@/utils/calendar'
 
@@ -46,29 +47,13 @@ function PageInput({ label, value, onChange }: PageInputProps) {
  */
 function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps) {
   const titleId = useId()
-  const onCloseRef = useRef(onClose)
   const [bookId, setBookId] = useState(books[0]?.id)
   const [startPage, setStartPage] = useState('')
   const [endPage, setEndPage] = useState('')
   const [memo, setMemo] = useState('')
 
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
-
-  // 열려 있는 동안 뒤 화면 스크롤 막기 + ESC로 닫기
-  useEffect(() => {
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = overflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+  // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
+  const { dialogRef, trapFocus } = useModal(onClose)
 
   const book = books.find((item) => item.id === bookId)
   const start = Number(startPage)
@@ -102,11 +87,14 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        onKeyDown={trapFocus}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[calc(100dvh-24px)] w-full flex-col gap-5 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:gap-6 lg:rounded-2xl lg:p-8 lg:shadow-[0_24px_60px_0_rgb(51_51_46/0.18)]"
+        className="flex max-h-[calc(100dvh-24px)] w-full flex-col outline-none gap-5 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:gap-6 lg:rounded-2xl lg:p-8 lg:shadow-[0_24px_60px_0_rgb(51_51_46/0.18)]"
       >
         <div className="flex justify-center lg:hidden">
           <span className="h-1 w-[84px] rounded-xl bg-[rgb(200_200_184/0.41)]" />

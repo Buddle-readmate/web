@@ -1,5 +1,5 @@
 import MonthlyBars from '@/components/my/MonthlyBars'
-import type { getMyStats } from '@/components/my/myStats'
+import type { getMyStats } from '@/utils/my'
 import { GrassLegend, ReadingGrassGrid } from '@/components/my/ReadingGrass'
 import YearSelectButton from '@/components/my/YearSelectButton'
 import type { YearStats } from '@/types/my'

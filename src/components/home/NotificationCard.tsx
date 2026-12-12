@@ -1,5 +1,5 @@
 import icRight from '@/assets/icons/ic-right.svg'
-import NotificationItem from '@/components/home/NotificationItem'
+import NotificationItem from '@/components/shared/NotificationItem'
 import type { HomeNotification } from '@/types/home'
 
 type NotificationCardProps = {

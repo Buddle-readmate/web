@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router-dom'
 import ExchangeSection from '@/components/home/ExchangeSection'
-import HomeHeader from '@/components/home/HomeHeader'
+import AppHeader from '@/components/shared/AppHeader'
 import NotificationCard from '@/components/home/NotificationCard'
-import NotificationModal from '@/components/home/NotificationModal'
+import NotificationModal from '@/components/shared/NotificationModal'
 import ReadingStreakCard from '@/components/home/ReadingStreakCard'
 import RecentBooks from '@/components/home/RecentBooks'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
@@ -20,7 +20,7 @@ function HomePage() {
   return (
     <div>
       <div className="mx-auto max-w-[1440px]">
-        <HomeHeader
+        <AppHeader
           hasUnreadNotification={data.hasUnreadNotification}
           onOpenNotifications={openNotifications}
         />

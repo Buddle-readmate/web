@@ -25,7 +25,7 @@ function ReadingStreakCard({ nickname, streak, className = '' }: ReadingStreakCa
   const navigate = useNavigate()
   const cells = getMonthCells(streak.year, streak.month)
   const stats = [
-    { value: streak.days, mobile: '일간,', web: '일에 걸쳐서,' },
+    { value: streak.days, mobile: '일간,', web: '일 동안' },
     { value: streak.pages, mobile: '쪽,', web: '쪽의 분량을 읽고,' },
     { value: streak.thoughts, mobile: '개 생각', web: '개의 생각을 공유했어요.' },
   ]

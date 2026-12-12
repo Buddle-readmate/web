@@ -3,16 +3,17 @@ import icRight from '@/assets/icons/ic-right.svg'
 type SettingsListProps = {
   yearlyGoal: number
   onGoalClick: () => void
+  onLogout: () => void
   className?: string
 }
 
-// TODO: 알림 설정 화면·로그아웃 확인 시안 나오면 연결
+// TODO: 알림 설정 화면 시안 나오면 연결 (로그아웃 확인 창이 시안에 생기면 그때 추가)
 /** 알림 설정 · 독서 목표 · 로그아웃 (모바일: 둥근 카드 / 웹: 프로필 카드 아래 목록) */
-function SettingsList({ yearlyGoal, onGoalClick, className = '' }: SettingsListProps) {
+function SettingsList({ yearlyGoal, onGoalClick, onLogout, className = '' }: SettingsListProps) {
   const rows = [
     { label: '알림 설정', value: '새 이야기 · 답글', onClick: undefined, weak: false },
     { label: '독서 목표', value: `연 ${yearlyGoal}권`, onClick: onGoalClick, weak: false },
-    { label: '로그아웃', value: '', onClick: undefined, weak: true },
+    { label: '로그아웃', value: '', onClick: onLogout, weak: true },
   ]
 
   return (

@@ -4,17 +4,18 @@ import icBell from '@/assets/icons/ic-bell.svg'
 import icSearch from '@/assets/icons/ic-search.svg'
 import logoBuddle from '@/assets/icons/logo-buddle.svg'
 
-type HomeHeaderProps = {
+type AppHeaderProps = {
   hasUnreadNotification: boolean
   onOpenNotifications: () => void
   profileImageUrl?: string
 }
 
-function HomeHeader({
+/** 탭 화면 공용 상단 헤더 (로고 / 검색 · 알림 · 내 프로필) - 홈·캘린더·마이에서 사용 */
+function AppHeader({
   hasUnreadNotification,
   onOpenNotifications,
   profileImageUrl,
-}: HomeHeaderProps) {
+}: AppHeaderProps) {
   const navigate = useNavigate()
 
   return (
@@ -49,4 +50,4 @@ function HomeHeader({
   )
 }
 
-export default HomeHeader
+export default AppHeader

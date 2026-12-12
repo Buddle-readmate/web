@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import icBack from '@/assets/icons/ic-back.svg'
 import icClose from '@/assets/icons/ic-close.svg'
+import { useModal } from '@/hooks/useModal'
 
 type ResponsiveModalProps = {
   title: string
@@ -26,25 +27,8 @@ function ResponsiveModal({
   webPosition = 'top',
 }: ResponsiveModalProps) {
   const titleId = useId()
-  const onCloseRef = useRef(onClose)
-
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
-
-  // 열려 있는 동안 뒤 화면 스크롤 막기 + ESC로 닫기
-  useEffect(() => {
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = overflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+  // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
+  const { dialogRef, trapFocus } = useModal(onClose)
 
   return (
     <div
@@ -52,11 +36,14 @@ function ResponsiveModal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        onKeyDown={trapFocus}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className={`flex min-h-0 flex-1 flex-col lg:max-h-[calc(100dvh-64px)] lg:w-[554px] lg:flex-none lg:gap-9 lg:rounded-3xl lg:bg-surface-page lg:px-9 lg:pt-9 lg:pb-8 lg:shadow-weak ${webHeightClassName}`}
+        className={`flex min-h-0 flex-1 flex-col outline-none lg:max-h-[calc(100dvh-64px)] lg:w-[554px] lg:flex-none lg:gap-9 lg:rounded-3xl lg:bg-surface-page lg:px-9 lg:pt-9 lg:pb-8 lg:shadow-weak ${webHeightClassName}`}
       >
         {/* 모바일: 뒤로가기 + 제목 / 웹: 제목 + 닫기 */}
         <header className="flex h-14 shrink-0 items-center gap-2 px-6 lg:h-auto lg:justify-between lg:gap-0 lg:px-0">

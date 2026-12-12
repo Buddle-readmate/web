@@ -17,9 +17,10 @@ function LogoutConfirmSheet({ onConfirm, onClose }: LogoutConfirmSheetProps) {
         </>
       }
       onClose={onClose}
+      centered
     >
-      {/* 모바일: 두 버튼 반반 / 웹: 오른쪽에 취소·로그아웃 (프로필 편집과 같은 버튼) */}
-      <div className="flex gap-3 lg:justify-end lg:pt-3">
+      {/* 모바일: 두 버튼 반반 / 웹: 가운데에 취소·로그아웃 (프로필 편집과 같은 버튼) */}
+      <div className="flex justify-center gap-3 lg:pt-3">
         <button
           type="button"
           onClick={onClose}

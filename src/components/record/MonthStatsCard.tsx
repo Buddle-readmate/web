@@ -53,7 +53,7 @@ function MonthStatsCard({
   return (
     <section
       aria-label={`${month}월 독서 통계`}
-      className={`relative flex flex-col gap-6 rounded-[20px] bg-surface-brown px-6 pt-7 pb-12 ${className}`}
+      className={`relative flex flex-col gap-6 rounded-[20px] bg-surface-brown px-6 pt-[27px] pb-[50px] ${className}`}
     >
       <p className="text-w-label-l font-medium text-text-secondary-brown">
         지난달 대비
@@ -74,7 +74,13 @@ function MonthStatsCard({
       <ol className="grid grid-cols-7 gap-1.5">
         {getMonthCells(year, month).map((day, index) => {
           if (day === null)
-            return <li key={`blank-${index}`} aria-hidden className="aspect-square" />
+            return (
+              <li
+                key={`blank-${index}`}
+                aria-hidden
+                className="aspect-square rounded-md bg-surface-page"
+              />
+            )
           const level = Math.min(booksPerDay.get(toDateKey(year, month, day))?.size ?? 0, 4)
           return (
             <li
@@ -86,7 +92,7 @@ function MonthStatsCard({
         })}
       </ol>
 
-      <dl className="mt-6 flex flex-col gap-2.5">
+      <dl className="mt-[5px] flex flex-col gap-2.5">
         {stats.map(({ label, value }) => (
           <div key={label} className="flex items-center gap-2">
             <dt className="shrink-0 text-w-body-m font-medium text-text-secondary">{label}</dt>
@@ -104,7 +110,7 @@ function MonthStatsCard({
         alt=""
         width={34}
         height={42}
-        className="absolute right-10 -bottom-[29px]"
+        className="absolute right-[38px] -bottom-[29px]"
       />
     </section>
   )

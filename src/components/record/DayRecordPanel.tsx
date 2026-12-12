@@ -12,7 +12,7 @@ type DayRecordPanelProps = {
 
 function RecordItem({ record }: { record: ReadingRecord }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-surface-white p-3 lg:gap-3.5 lg:rounded-none lg:bg-transparent lg:p-0">
+    <li className="flex items-center gap-3 rounded-2xl bg-surface-white p-3 lg:items-start lg:gap-3.5 lg:rounded-none lg:bg-transparent lg:p-0">
       {record.book.coverUrl ? (
         <img
           src={record.book.coverUrl}
@@ -22,7 +22,7 @@ function RecordItem({ record }: { record: ReadingRecord }) {
       ) : (
         <span className="h-12 w-[34px] shrink-0 rounded bg-surface-brown lg:h-16 lg:w-11" />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 lg:pt-[5px]">
         {/* 아이패드 가로처럼 패널이 좁아지면 제목이 잘리지 않고 쪽수 배지가 아랫줄로 */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 lg:flex-col lg:items-start">
           <p className="min-w-0 text-m-body-m font-medium break-keep [overflow-wrap:anywhere] text-text-default lg:text-w-label-l">
@@ -44,7 +44,7 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
   return (
     <section
       aria-labelledby="day-record-title"
-      className={`flex flex-col gap-3 rounded-3xl bg-surface-gray-light p-5 lg:my-9 lg:gap-7 lg:rounded-none lg:border-l lg:border-border-strong lg:bg-transparent lg:px-10 lg:pt-1 lg:pb-0 ${className}`}
+      className={`flex flex-col gap-3 rounded-3xl bg-surface-gray-light p-5 lg:mt-9 lg:mb-[13px] lg:gap-[51px] lg:rounded-none lg:border-l lg:border-border-strong lg:bg-transparent lg:pt-1 lg:pr-10 lg:pb-6 lg:pl-[38px] ${className}`}
     >
       <div className="flex flex-col gap-0.5">
         <h3
@@ -64,7 +64,7 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
       </div>
 
       {records.length > 0 ? (
-        <ul className="flex flex-col gap-2 lg:gap-5">
+        <ul className="flex flex-col gap-2 lg:gap-[22px]">
           {records.map((record) => (
             <RecordItem key={record.id} record={record} />
           ))}

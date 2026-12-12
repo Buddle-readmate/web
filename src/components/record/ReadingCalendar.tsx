@@ -49,9 +49,9 @@ function ReadingCalendar({
   return (
     <section
       aria-label="독서 캘린더"
-      className={`flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface-white py-4 lg:rounded-none lg:pt-7 lg:pb-9 ${className}`}
+      className={`flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface-white py-4 lg:rounded-none lg:pt-[29px] lg:pb-6 ${className}`}
     >
-      <div className="flex items-center justify-between px-4 lg:mx-auto lg:mb-2 lg:w-[87.4%] lg:px-1.5">
+      <div className="flex items-center justify-between px-4 lg:mx-auto lg:h-[39px] lg:w-[87.4%] lg:px-1.5">
         <div className="flex items-center gap-2 lg:gap-3">
           <button
             type="button"
@@ -86,7 +86,7 @@ function ReadingCalendar({
       </div>
 
       {/* 웹: 시안처럼 달력 영역 폭의 87.4% (1440px에서 7칸 533px, 칸 76×109)로 가운데 정렬 */}
-      <div className="grid grid-cols-7 text-center text-m-caption text-text-weak-brown lg:text-w-caption lg:mx-auto lg:w-[87.4%]">
+      <div className="grid grid-cols-7 text-center text-m-caption text-text-weak-brown lg:mx-auto lg:w-[87.4%] lg:py-1 lg:leading-[16.5px]">
         {WEEKDAYS.map((weekday) => (
           <span key={weekday} className="lg:pl-3.5 lg:text-left">
             {weekday}

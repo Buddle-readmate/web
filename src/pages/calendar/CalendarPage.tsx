@@ -86,10 +86,10 @@ function CalendarPage() {
           onOpenNotifications={() => panel.open('notifications')}
         />
 
-        <main className="flex flex-col gap-6 px-6 pt-6 pb-6 lg:gap-8 lg:px-10 lg:pt-9 lg:pb-9 desktop:px-[100px]">
+        <main className="flex flex-col gap-6 px-6 pt-6 pb-6 lg:gap-[38px] lg:px-10 lg:pt-11 lg:pb-9 desktop:px-[100px]">
           <div className="relative flex flex-col gap-1">
             <h2 className="text-m-head-l text-text-default lg:text-w-head-l">독서 캘린더</h2>
-            <p className="text-m-body-m font-medium text-text-secondary lg:text-w-body-l lg:font-medium">
+            <p className="text-m-body-m font-medium text-text-secondary lg:hidden">
               날짜를 누르면 그날의 독서 기록을 볼 수 있어요
             </p>
             {/* 모바일: 제목 오른쪽 책 위 책짹이 (아래 책이 달력 카드에 살짝 걸침) */}
@@ -105,9 +105,9 @@ function CalendarPage() {
           {/* 모바일: 달력 → 기록
               웹(아이패드 가로 포함): 시안(1440px) 폭 277:923 비율로
               왼쪽 통계 말풍선 + 책짹이 / 오른쪽 카드(달력 | 선택한 날 기록) */}
-          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[277fr_923fr] lg:items-start lg:gap-9">
-            {/* TODO: 통계 카드·책짹이는 예비 디자인 (피그마 "독서 캘린더(예진ver)") → 최종 디자인 나오면 교체 */}
-            <aside className="hidden lg:flex lg:min-w-0 lg:flex-col">
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[277fr_923fr] lg:items-start lg:gap-[37px]">
+            {/* 통계 말풍선 카드 + 책짹이 (피그마 "독서 캘린더(최종ver)") */}
+            <aside className="hidden lg:mt-0.5 lg:flex lg:min-w-0 lg:flex-col">
               <MonthStatsCard
                 year={year}
                 month={month}
@@ -117,9 +117,9 @@ function CalendarPage() {
               <img
                 src={calendarChakjjaki}
                 alt=""
-                width={238}
-                height={259}
-                className="-mt-6 ml-1.5 h-auto w-[86%]"
+                width={205}
+                height={190}
+                className="mt-3.5 ml-[7px] h-auto w-[74%]"
               />
             </aside>
 

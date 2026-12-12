@@ -53,3 +53,9 @@ export function formatDateLabel(key: string) {
 export function getRecordPages(record: { startPage: number; endPage: number }) {
   return record.endPage - record.startPage + 1
 }
+
+/** '12월 17일 (목)' */
+export function formatShortDateLabel(key: string) {
+  const { year, month, day } = parseDateKey(key)
+  return `${month}월 ${day}일 (${WEEKDAY_NAMES[new Date(year, month - 1, day).getDay()]})`
+}

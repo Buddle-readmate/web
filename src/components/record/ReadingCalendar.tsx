@@ -44,14 +44,14 @@ function ReadingCalendar({
   }
 
   const navButtonClass =
-    'flex size-7 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-surface-white lg:size-8'
+    'flex size-7 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-surface-white lg:border-[1.3px] lg:bg-surface-gray-light'
 
   return (
     <section
       aria-label="독서 캘린더"
-      className={`flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface-white py-4 lg:rounded-2xl lg:py-5 lg:shadow-card ${className}`}
+      className={`flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface-white py-4 lg:rounded-none lg:pt-7 lg:pb-9 ${className}`}
     >
-      <div className="flex items-center justify-between px-4 lg:px-6">
+      <div className="flex items-center justify-between px-4 lg:mx-auto lg:mb-2 lg:w-[87.4%] lg:px-1.5">
         <div className="flex items-center gap-2 lg:gap-3">
           <button
             type="button"
@@ -59,10 +59,10 @@ function ReadingCalendar({
             onClick={onPrevMonth}
             className={navButtonClass}
           >
-            <img src={icArrowLeft} alt="" className="size-3.5 lg:size-4" />
+            <img src={icArrowLeft} alt="" className="size-3.5" />
           </button>
           <h3
-            className="text-m-head-m text-text-secondary-brown lg:text-w-head-m"
+            className="text-m-head-m text-text-secondary-brown lg:text-[22px] lg:leading-[38px] lg:text-text-default"
             aria-live="polite"
           >
             {year}년 {month}월
@@ -73,7 +73,7 @@ function ReadingCalendar({
             onClick={onNextMonth}
             className={navButtonClass}
           >
-            <img src={icArrowRight} alt="" className="size-3.5 lg:size-4" />
+            <img src={icArrowRight} alt="" className="size-3.5" />
           </button>
         </div>
         <button
@@ -85,14 +85,16 @@ function ReadingCalendar({
         </button>
       </div>
 
-      {/* 웹: 시안처럼 달력 카드 폭의 71.6% (1440px에서 7칸 490px, 칸 70×100)로 가운데 정렬 */}
-      <div className="grid grid-cols-7 text-center text-m-caption text-text-weak-brown lg:text-w-caption lg:mx-auto lg:w-[71.6%]">
+      {/* 웹: 시안처럼 달력 영역 폭의 87.4% (1440px에서 7칸 533px, 칸 76×109)로 가운데 정렬 */}
+      <div className="grid grid-cols-7 text-center text-m-caption text-text-weak-brown lg:text-w-caption lg:mx-auto lg:w-[87.4%]">
         {WEEKDAYS.map((weekday) => (
-          <span key={weekday}>{weekday}</span>
+          <span key={weekday} className="lg:pl-3.5 lg:text-left">
+            {weekday}
+          </span>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 lg:mx-auto lg:w-[71.6%]">
+      <div className="grid grid-cols-7 lg:mx-auto lg:w-[87.4%]">
         {cells.map((day, index) => {
           if (day === null) return <span key={`blank-${index}`} className="aspect-[128/183]" />
           const dateKey = toDateKey(year, month, day)

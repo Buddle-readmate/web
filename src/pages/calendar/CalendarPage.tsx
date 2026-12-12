@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-draft.png'
+import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-books.png'
 import AppHeader from '@/components/shared/AppHeader'
 import NotificationModal from '@/components/shared/NotificationModal'
 import DayRecordPanel from '@/components/record/DayRecordPanel'
+import MonthStatsCard from '@/components/record/MonthStatsCard'
 import MonthSummary from '@/components/record/MonthSummary'
 import ReadingCalendar from '@/components/record/ReadingCalendar'
 import RecordAddSheet from '@/components/record/RecordAddSheet'
@@ -40,6 +41,14 @@ function CalendarPage() {
   const monthDays = new Set(monthRecords.map((record) => record.date)).size
   const monthPages = monthRecords.reduce((sum, r) => sum + getRecordPages(r), 0)
   const selectedRecords = records.filter((record) => record.date === selectedKey)
+  const prevMonth = new Date(year, month - 2, 1)
+  const prevMonthPrefix = toDateKey(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 1).slice(
+    0,
+    8,
+  )
+  const prevMonthPages = records
+    .filter((record) => record.date.startsWith(prevMonthPrefix))
+    .reduce((sum, r) => sum + getRecordPages(r), 0)
 
   // 달을 옮기면 이번 달은 오늘, 다른 달은 1일을 선택
   const moveMonth = (offset: number) => {
@@ -90,39 +99,50 @@ function CalendarPage() {
           <MonthSummary month={month} days={monthDays} pages={monthPages} className="lg:hidden" />
 
           {/* 모바일: 달력 → 기록
-              웹(아이패드 가로 포함): 기록 패널 · 달력 · 책짹이를 시안(1440px) 폭 339:684:193 비율로 나눠
-              화면이 좁아져도 같은 구성으로 보이게 함 */}
-          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[339fr_684fr_193fr] lg:gap-3">
-            <ReadingCalendar
-              year={year}
-              month={month}
-              records={monthRecords}
-              todayKey={todayKey}
-              selectedKey={selectedKey}
-              onSelect={setSelectedKey}
-              onPrevMonth={() => moveMonth(-1)}
-              onNextMonth={() => moveMonth(1)}
-              onToday={goToday}
-              className="lg:min-w-0"
-            />
-            <DayRecordPanel
-              dateKey={selectedKey}
-              records={selectedRecords}
-              isToday={selectedKey === todayKey}
-              onAdd={() => {
-                if (selectedKey > todayKey) showFutureToast()
-                else sheet.open('add-record')
-              }}
-              className="lg:order-first lg:min-w-0"
-            />
-            {/* TODO: 책짹이 그래픽은 예비 디자인 (피그마 "독서 캘린더(예진ver)") → 최종 디자인 나오면 이미지 교체 */}
-            <img
-              src={calendarChakjjaki}
-              alt=""
-              width={193}
-              height={350}
-              className="hidden h-auto w-full self-end lg:block"
-            />
+              웹(아이패드 가로 포함): 시안(1440px) 폭 277:923 비율로
+              왼쪽 통계 말풍선 + 책짹이 / 오른쪽 카드(달력 | 선택한 날 기록) */}
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[277fr_923fr] lg:items-start lg:gap-9">
+            {/* TODO: 통계 카드·책짹이는 예비 디자인 (피그마 "독서 캘린더(예진ver)") → 최종 디자인 나오면 교체 */}
+            <aside className="hidden lg:flex lg:min-w-0 lg:flex-col">
+              <MonthStatsCard
+                year={year}
+                month={month}
+                records={monthRecords}
+                prevMonthPages={prevMonthPages}
+              />
+              <img
+                src={calendarChakjjaki}
+                alt=""
+                width={238}
+                height={259}
+                className="-mt-6 ml-1.5 h-auto w-[86%]"
+              />
+            </aside>
+
+            <div className="flex flex-col gap-6 lg:min-w-0 lg:flex-row lg:gap-0 lg:overflow-hidden lg:rounded-[20px] lg:bg-surface-white lg:shadow-card">
+              <ReadingCalendar
+                year={year}
+                month={month}
+                records={monthRecords}
+                todayKey={todayKey}
+                selectedKey={selectedKey}
+                onSelect={setSelectedKey}
+                onPrevMonth={() => moveMonth(-1)}
+                onNextMonth={() => moveMonth(1)}
+                onToday={goToday}
+                className="lg:min-w-0 lg:flex-1"
+              />
+              <DayRecordPanel
+                dateKey={selectedKey}
+                records={selectedRecords}
+                isToday={selectedKey === todayKey}
+                onAdd={() => {
+                  if (selectedKey > todayKey) showFutureToast()
+                  else sheet.open('add-record')
+                }}
+                className="lg:w-[33.9%] lg:shrink-0"
+              />
+            </div>
           </div>
         </main>
       </div>

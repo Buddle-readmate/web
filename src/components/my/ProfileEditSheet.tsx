@@ -2,32 +2,41 @@ import { useState } from 'react'
 import Button from '@/components/shared/Button'
 import SheetModal from '@/components/shared/SheetModal'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
+import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
 import { NICKNAME_MAX } from '@/constants/profile'
+import type { NotificationSettings } from '@/types/my'
 
 type ProfileEditSheetProps = {
   nickname: string
   yearlyGoal: number
   finishedThisYear: number
-  onSave: (profile: { nickname: string; yearlyGoal: number }) => void
+  notificationSettings: NotificationSettings
+  onSave: (profile: {
+    nickname: string
+    yearlyGoal: number
+    notificationSettings: NotificationSettings
+  }) => void
   onClose: () => void
 }
 
 // TODO: 캐릭터 변경·회원 탈퇴 화면 시안 나오면 연결
-/** 프로필 편집 (모바일: 바텀시트 / 웹: 가운데 모달) */
+/** 프로필 편집 · 연간 독서 목표 · 알림 설정 (모바일: 바텀시트 / 웹: 가운데 모달) */
 function ProfileEditSheet({
   nickname: initialNickname,
   yearlyGoal: initialGoal,
   finishedThisYear,
+  notificationSettings: initialNotificationSettings,
   onSave,
   onClose,
 }: ProfileEditSheetProps) {
   const [nickname, setNickname] = useState(initialNickname)
   const [goal, setGoal] = useState(String(initialGoal))
+  const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
 
   const handleSave = () => {
     // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
     if (nickname.trim().length < 2 || Number(goal) < 1) return
-    onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal) })
+    onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
   }
 
   const labelClass = 'text-m-label-s text-text-secondary lg:text-w-label-s'
@@ -105,6 +114,12 @@ function ProfileEditSheet({
           <span className="hidden lg:inline">.</span>
         </p>
       </div>
+
+      <NotificationSettingsFields
+        value={notificationSettings}
+        onChange={setNotificationSettings}
+        labelClassName={labelClass}
+      />
 
       {/* 모바일: 저장하기 + 회원 탈퇴 아래 / 웹: 회원 탈퇴 왼쪽, 취소·저장하기 오른쪽 */}
       <div className="flex flex-col items-center gap-4 lg:flex-row lg:justify-between lg:pt-3">

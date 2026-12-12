@@ -7,6 +7,8 @@ type SheetModalProps = {
   description?: ReactNode
   onClose: () => void
   children: ReactNode
+  /** 확인 창처럼 제목·설명을 가운데 정렬하고 제목을 한 단계 작게 */
+  centered?: boolean
 }
 
 /**
@@ -15,7 +17,7 @@ type SheetModalProps = {
  * - 웹(lg): 화면 가운데 모달 560px
  * 닫기: X 버튼 / ESC / 바깥 영역 클릭
  */
-function SheetModal({ title, description, onClose, children }: SheetModalProps) {
+function SheetModal({ title, description, onClose, children, centered = false }: SheetModalProps) {
   const titleId = useId()
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
@@ -39,16 +41,30 @@ function SheetModal({ title, description, onClose, children }: SheetModalProps) 
           <span className="h-1 w-[84px] rounded-xl bg-[rgb(200_200_184/0.41)]" />
         </div>
 
-        <header className="flex items-start justify-between">
-          <div className="flex flex-col gap-0.5 lg:gap-1">
-            <h2 id={titleId} className="text-m-head-m text-text-default lg:text-w-head-m">
+        <header
+          className={`flex items-start ${centered ? 'relative justify-center px-8 text-center' : 'justify-between'}`}
+        >
+          <div className={`flex flex-col gap-0.5 lg:gap-1 ${centered ? 'items-center' : ''}`}>
+            <h2
+              id={titleId}
+              className={
+                centered
+                  ? 'text-m-label-l text-text-default lg:text-w-label-l'
+                  : 'text-m-head-m text-text-default lg:text-w-head-m'
+              }
+            >
               {title}
             </h2>
             {description && (
               <p className="text-m-caption text-text-weak lg:text-w-caption">{description}</p>
             )}
           </div>
-          <button type="button" aria-label="닫기" onClick={onClose}>
+          <button
+            type="button"
+            aria-label="닫기"
+            onClick={onClose}
+            className={centered ? 'absolute top-0 right-0' : undefined}
+          >
             <img src={icClose} alt="" className="size-6" />
           </button>
         </header>

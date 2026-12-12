@@ -43,3 +43,12 @@ export type MyPageData = {
   years: YearOption[]
   byYear: Record<number, YearStats>
 }
+
+/** 답글 알림 범위 (mine: 내 이야기에 달린 답글만 / all: 전체) */
+export type ReplyNotificationScope = 'mine' | 'all'
+
+export type NotificationSettings = {
+  /** 교환독서 방의 새 이야기 알림 */
+  newStory: boolean
+  reply: ReplyNotificationScope
+}

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import icBellDot from '@/assets/icons/ic-bell-dot.svg'
 import icBell from '@/assets/icons/ic-bell.svg'
 import icSearch from '@/assets/icons/ic-search.svg'
@@ -20,8 +20,11 @@ function AppHeader({
 
   return (
     <header className="flex h-14 items-center justify-between px-6 lg:px-10 desktop:px-[100px]">
+      {/* 로고 누르면 홈으로 */}
       <h1>
-        <img src={logoBuddle} alt="Buddle" className="h-5 w-[95px] lg:h-6 lg:w-[114px]" />
+        <Link to="/" aria-label="Buddle 홈" className="block">
+          <img src={logoBuddle} alt="" className="h-5 w-[95px] lg:h-6 lg:w-[114px]" />
+        </Link>
       </h1>
       <div className="flex items-center gap-4 lg:gap-5">
         <button type="button" aria-label="책 검색" onClick={() => navigate('/search')}>

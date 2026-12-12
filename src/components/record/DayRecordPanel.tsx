@@ -1,6 +1,6 @@
 import icBookOpen from '@/assets/icons/ic-book-open.svg'
 import type { ReadingRecord } from '@/types/calendar'
-import { formatDateLabel, formatShortDateLabel, getRecordPages } from '@/utils/calendar'
+import { formatDateLabel, formatShortDateLabel } from '@/utils/calendar'
 
 type DayRecordPanelProps = {
   dateKey: string
@@ -25,17 +25,13 @@ function RecordItem({ record }: { record: ReadingRecord }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* 아이패드 가로처럼 패널이 좁아지면 제목이 잘리지 않고 쪽수 배지가 아랫줄로 */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 lg:flex-col lg:items-start">
-          <p className="min-w-0 text-m-label-s break-keep [overflow-wrap:anywhere] text-text-default lg:text-w-label-l">
+          <p className="min-w-0 text-m-body-m font-medium break-keep [overflow-wrap:anywhere] text-text-default lg:text-w-label-l">
             {record.book.title}
           </p>
           <span className="shrink-0 rounded-full bg-surface-brown px-2 py-0.5 text-m-caption text-text-secondary-brown lg:bg-transparent lg:p-0 lg:text-sm lg:font-medium lg:text-text-weak">
             {record.startPage}–{record.endPage}p
           </span>
         </div>
-        {/* 웹 시안은 책 제목 + 쪽수만 (메모는 모바일에서만) */}
-        {record.memo && (
-          <p className="truncate text-m-caption text-text-secondary lg:hidden">{record.memo}</p>
-        )}
       </div>
     </li>
   )
@@ -43,12 +39,7 @@ function RecordItem({ record }: { record: ReadingRecord }) {
 
 /** 선택한 날짜의 독서 기록 (모바일: 달력 아래 / 웹: 달력 카드 오른쪽, 세로 구분선 옆) */
 function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: DayRecordPanelProps) {
-  const totalPages = records.reduce((sum, record) => sum + getRecordPages(record), 0)
-  const bookCount = new Set(records.map((record) => record.book.id)).size
-  const summary =
-    records.length > 0
-      ? `${bookCount}권 · ${totalPages}쪽`
-      : `${isToday ? '오늘 · ' : ''}아직 기록이 없어요`
+  const emptySummary = `${isToday ? '오늘 · ' : ''}아직 기록이 없어요`
 
   return (
     <section
@@ -64,10 +55,11 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
           <span className="lg:hidden">{formatDateLabel(dateKey)}</span>
           <span className="hidden lg:inline">{formatShortDateLabel(dateKey)}</span>
         </h3>
-        <p className="text-m-caption text-text-weak lg:hidden">{summary}</p>
         {/* 웹 시안은 날짜 아래 바로 책 목록 (기록이 없을 때만 안내 문구) */}
-        {records.length === 0 && (
-          <p className="hidden text-w-caption text-text-weak lg:block">{summary}</p>
+        {records.length > 0 ? (
+          <p className="text-m-caption text-green-600 lg:hidden">이날의 독서 기록이에요</p>
+        ) : (
+          <p className="text-m-caption text-text-weak lg:text-w-caption">{emptySummary}</p>
         )}
       </div>
 

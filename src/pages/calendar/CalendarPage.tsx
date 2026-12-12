@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-books.png'
+import calendarChakjjakiStack from '@/assets/characters/calendar-chakjjaki-draft.png'
 import AppHeader from '@/components/shared/AppHeader'
 import NotificationModal from '@/components/shared/NotificationModal'
 import DayRecordPanel from '@/components/record/DayRecordPanel'
 import MonthStatsCard from '@/components/record/MonthStatsCard'
-import MonthSummary from '@/components/record/MonthSummary'
 import ReadingCalendar from '@/components/record/ReadingCalendar'
 import RecordAddSheet from '@/components/record/RecordAddSheet'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
@@ -38,8 +38,6 @@ function CalendarPage() {
   const { year, month } = viewMonth
   const monthPrefix = toDateKey(year, month, 1).slice(0, 8)
   const monthRecords = records.filter((record) => record.date.startsWith(monthPrefix))
-  const monthDays = new Set(monthRecords.map((record) => record.date)).size
-  const monthPages = monthRecords.reduce((sum, r) => sum + getRecordPages(r), 0)
   const selectedRecords = records.filter((record) => record.date === selectedKey)
   const prevMonth = new Date(year, month - 2, 1)
   const prevMonthPrefix = toDateKey(prevMonth.getFullYear(), prevMonth.getMonth() + 1, 1).slice(
@@ -89,14 +87,20 @@ function CalendarPage() {
         />
 
         <main className="flex flex-col gap-6 px-6 pt-6 pb-6 lg:gap-8 lg:px-10 lg:pt-9 lg:pb-9 desktop:px-[100px]">
-          <div className="flex flex-col gap-1">
+          <div className="relative flex flex-col gap-1">
             <h2 className="text-m-head-l text-text-default lg:text-w-head-l">독서 캘린더</h2>
             <p className="text-m-body-m font-medium text-text-secondary lg:text-w-body-l lg:font-medium">
               날짜를 누르면 그날의 독서 기록을 볼 수 있어요
             </p>
+            {/* 모바일: 제목 오른쪽 책 위 책짹이 (아래 책이 달력 카드에 살짝 걸침) */}
+            <img
+              src={calendarChakjjakiStack}
+              alt=""
+              width={49}
+              height={89}
+              className="absolute -top-[3px] right-2.5 h-[89px] w-auto lg:hidden"
+            />
           </div>
-
-          <MonthSummary month={month} days={monthDays} pages={monthPages} className="lg:hidden" />
 
           {/* 모바일: 달력 → 기록
               웹(아이패드 가로 포함): 시안(1440px) 폭 277:923 비율로

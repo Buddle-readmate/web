@@ -65,8 +65,8 @@ function CalendarDayCell({
       )}
 
       {isToday ? (
-        <span className="absolute top-1 left-1 flex items-center gap-1.5 lg:top-1.5 lg:left-1.5">
-          <span className="flex size-5 items-center justify-center rounded-full bg-action-green text-[11px] leading-4 font-medium tracking-[-0.3px] text-text-contrast lg:size-7 lg:text-[13px] lg:font-semibold">
+        <span className="absolute top-[3px] left-[3px] flex items-center gap-1.5 lg:top-1.5 lg:left-1.5">
+          <span className="flex size-[18px] items-center justify-center rounded-full bg-action-green text-[10px] leading-[14px] font-medium tracking-[-0.3px] text-text-contrast lg:size-7 lg:text-[13px] lg:font-semibold">
             {day}
           </span>
           {!hasCovers && (

@@ -6,7 +6,6 @@ import LogoutConfirmSheet from '@/components/my/LogoutConfirmSheet'
 import MobileStats from '@/components/my/MobileStats'
 import { applyAddedRecords, getMyStats } from '@/utils/my'
 import NotificationModal from '@/components/shared/NotificationModal'
-import NotificationSettingsSheet from '@/components/my/NotificationSettingsSheet'
 import ProfileEditSheet from '@/components/my/ProfileEditSheet'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
@@ -40,7 +39,7 @@ function MyPage() {
   const notificationSummary = `${notificationSettings.newStory ? '새 이야기 · ' : ''}${
     notificationSettings.reply === 'mine' ? '내 이야기 답글' : '전체 답글'
   }`
-  // 프로필 편집·연도 선택·알림 설정·로그아웃 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
+  // 프로필 편집(독서 목표·알림 설정 포함)·연도 선택·로그아웃 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
   const panel = useOverlayParam('panel')
@@ -51,7 +50,6 @@ function MyPage() {
 
   const openProfile = () => sheet.open('profile')
   const openYear = () => sheet.open('year')
-  const openNotificationSettings = () => sheet.open('notification-settings')
   const openLogout = () => sheet.open('logout')
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
@@ -93,7 +91,7 @@ function MyPage() {
           <SettingsList
             yearlyGoal={data.yearlyGoal}
             notificationSummary={notificationSummary}
-            onNotificationClick={openNotificationSettings}
+            onNotificationClick={openProfile}
             onGoalClick={openProfile}
             onLogout={openLogout}
             className="rounded-3xl bg-surface-gray-light px-5 py-1"
@@ -125,7 +123,7 @@ function MyPage() {
               <SettingsList
                 yearlyGoal={data.yearlyGoal}
                 notificationSummary={notificationSummary}
-                onNotificationClick={openNotificationSettings}
+                onNotificationClick={openProfile}
                 onGoalClick={openProfile}
                 onLogout={openLogout}
               />
@@ -148,9 +146,11 @@ function MyPage() {
           nickname={data.nickname}
           yearlyGoal={data.yearlyGoal}
           finishedThisYear={thisYearData.stats.finished}
-          onSave={(profile) => {
-            // TODO: 프로필 저장 API 연동
+          notificationSettings={notificationSettings}
+          onSave={({ notificationSettings: nextSettings, ...profile }) => {
+            // TODO: 프로필·알림 설정 저장 API 연동
             setBaseData((prev) => ({ ...prev, ...profile }))
+            setNotificationSettings(nextSettings)
             sheet.close()
           }}
           onClose={sheet.close}
@@ -168,16 +168,6 @@ function MyPage() {
         />
       )}
 
-      {sheet.value === 'notification-settings' && (
-        <NotificationSettingsSheet
-          settings={notificationSettings}
-          onSave={(settings) => {
-            setNotificationSettings(settings)
-            sheet.close()
-          }}
-          onClose={sheet.close}
-        />
-      )}
       {sheet.value === 'logout' && (
         <LogoutConfirmSheet onConfirm={handleLogout} onClose={sheet.close} />
       )}

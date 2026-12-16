@@ -68,9 +68,11 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
       <div role="tabpanel" id="search-panel" aria-labelledby={`search-tab-${tab}`}>
         {visibleBooks.length === 0 ? (
           <div className="flex flex-col items-center gap-5 py-[72px] text-center">
-            <div className="flex flex-col gap-1">
-              <p className="text-w-head-m text-text-secondary">검색 결과가 없어요</p>
-              <p className="text-w-body-l font-medium text-text-weak">
+            <div className="flex flex-col lg:gap-1">
+              <p className="text-m-label-m/7 font-semibold text-text-secondary lg:text-w-head-m">
+                검색 결과가 없어요
+              </p>
+              <p className="text-m-body-l/6 font-medium text-text-weak lg:text-w-body-l">
                 책 제목이나 저자 이름을 다시 확인해 주세요
               </p>
             </div>

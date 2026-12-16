@@ -161,11 +161,14 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
 
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pt-3 lg:gap-6 lg:px-0 lg:pt-0">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-2 lg:gap-1">
-              <h2 id={titleId} className="text-m-head-l text-text-default lg:text-w-head-m">
+            <div className="flex flex-col lg:gap-1">
+              <h2
+                id={titleId}
+                className="text-m-head-m/[34px] font-semibold text-text-default lg:text-w-head-m"
+              >
                 {STEP_TEXT[step].title}
               </h2>
-              <p className="text-m-body-l text-text-secondary lg:text-w-body-l">
+              <p className="text-m-body-m/[22px] text-text-secondary lg:text-w-body-l">
                 {STEP_TEXT[step].description}
               </p>
             </div>
@@ -193,7 +196,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                     }
                   }}
                   placeholder="함께 읽을 책을 검색하세요"
-                  className="min-w-0 flex-1 bg-transparent text-m-body-l font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium"
+                  className="min-w-0 flex-1 bg-transparent text-m-body-m/[22px] font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium"
                 />
               </label>
 

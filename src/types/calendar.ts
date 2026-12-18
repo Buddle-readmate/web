@@ -1,6 +1,8 @@
 export type RecordBook = {
   id: number
   title: string
+  author?: string
+  publisher?: string
   coverUrl?: string
 }
 

@@ -65,15 +65,11 @@ function CalendarDayCell({
       )}
 
       {isToday ? (
-        <span className="absolute top-[3px] left-[3px] flex items-center gap-1.5 lg:top-1.5 lg:left-1.5">
-          <span className="flex size-[18px] items-center justify-center rounded-full bg-action-green text-[10px] leading-[14px] font-medium tracking-[-0.3px] text-text-contrast lg:size-7 lg:text-[13px] lg:font-semibold">
-            {day}
-          </span>
-          {!hasCovers && (
-            <span className="hidden text-xs leading-4 font-medium tracking-[-0.3px] text-text-green lg:inline">
-              오늘
-            </span>
-          )}
+        // 웹 시안: 표지가 있으면 28px, 빈 칸이면 24px 동그라미 (옆 "오늘" 글자 없음)
+        <span
+          className={`absolute top-[3px] left-[3px] flex size-[18px] items-center justify-center rounded-full bg-action-green text-[10px] leading-[14px] font-medium tracking-[-0.3px] text-text-contrast lg:top-1.5 lg:left-1.5 lg:text-[13px] lg:font-semibold ${hasCovers ? 'lg:size-7' : 'lg:size-6'}`}
+        >
+          {day}
         </span>
       ) : (
         !hasCovers && (

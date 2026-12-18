@@ -23,7 +23,13 @@ function AppHeader({
       {/* 로고 누르면 홈으로 */}
       <h1>
         <Link to="/" aria-label="Buddle 홈" className="block">
-          <img src={logoBuddle} alt="" className="h-5 w-[95px] lg:h-6 lg:w-[114px]" />
+          <img
+            src={logoBuddle}
+            alt=""
+            width={95}
+            height={20}
+            className="h-auto w-[95px] lg:w-[112px]"
+          />
         </Link>
       </h1>
       <div className="flex items-center gap-4 lg:gap-5">

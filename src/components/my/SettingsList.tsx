@@ -1,52 +1,47 @@
 import icRight from '@/assets/icons/ic-right.svg'
 
 type SettingsListProps = {
-  /** 알림 설정 줄 오른쪽에 보일 현재 설정 요약 */
-  notificationSummary: string
-  onNotificationClick: () => void
-  yearlyGoal: number
-  onGoalClick: () => void
-  onLogout: () => void
+  onSettingsClick: () => void
+  /** 웹만: 설정 아래 로그아웃 (모바일은 앱 설정 화면 안에 있음) */
+  onLogout?: () => void
   className?: string
 }
 
-/** 알림 설정 · 독서 목표 · 로그아웃 (모바일: 둥근 카드 / 웹: 프로필 카드 아래 목록) */
-function SettingsList({
-  notificationSummary,
-  onNotificationClick,
-  yearlyGoal,
-  onGoalClick,
-  onLogout,
-  className = '',
-}: SettingsListProps) {
+/** 마이페이지 설정 목록 (모바일: '앱 설정' 카드 한 줄 / 웹: 프로필 카드 아래 '설정' · '로그아웃') */
+function SettingsList({ onSettingsClick, onLogout, className = '' }: SettingsListProps) {
   const rows = [
-    { label: '알림 설정', value: notificationSummary, onClick: onNotificationClick, weak: false },
-    { label: '독서 목표', value: `연 ${yearlyGoal}권`, onClick: onGoalClick, weak: false },
-    { label: '로그아웃', value: '', onClick: onLogout, weak: true },
+    {
+      label: (
+        <>
+          <span className="lg:hidden">앱 설정</span>
+          <span className="hidden lg:inline">설정</span>
+        </>
+      ),
+      key: 'settings',
+      value: '프로필 · 알림',
+      onClick: onSettingsClick,
+      weak: false,
+    },
+    ...(onLogout
+      ? [{ label: '로그아웃', key: 'logout', value: '', onClick: onLogout, weak: true }]
+      : []),
   ]
 
   return (
     <ul className={className}>
-      {rows.map(({ label, value, onClick, weak }, index) => (
-        <li
-          key={label}
-          className={
-            index > 0
-              ? 'border-t-[1.5px] border-border-strong'
-              : 'lg:border-t-[1.5px] lg:border-border-strong'
-          }
-        >
+      {rows.map(({ label, key, value, onClick, weak }) => (
+        <li key={key} className="lg:border-t-[1.5px] lg:border-border-strong">
           <button
             type="button"
             onClick={onClick}
             className="flex w-full items-center justify-between py-4"
           >
             <span
-              className={`text-m-label-s font-semibold lg:text-w-label-s ${weak ? 'text-text-weak' : 'text-text-default'}`}
+              className={`text-m-body-m font-semibold lg:text-w-label-s ${weak ? 'text-text-weak' : 'text-text-default'}`}
             >
               {label}
             </span>
-            <span className="flex items-center gap-1 text-m-caption text-text-weak lg:text-w-caption">
+            <span className="flex items-center gap-1 text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption">
               {value}
               <img src={icRight} alt="" className="size-4" />
             </span>

@@ -5,7 +5,7 @@ type LogoutConfirmSheetProps = {
   onClose: () => void
 }
 
-/** 로그아웃 확인 (독서 목표·프로필 편집과 같은 창: 모바일 바텀시트 / 웹 가운데 모달) */
+/** 로그아웃 확인 (앱 설정과 같은 창 모양: 모바일 바텀시트 / 웹 가운데 모달) */
 function LogoutConfirmSheet({ onConfirm, onClose }: LogoutConfirmSheetProps) {
   return (
     <SheetModal
@@ -19,7 +19,7 @@ function LogoutConfirmSheet({ onConfirm, onClose }: LogoutConfirmSheetProps) {
       onClose={onClose}
       centered
     >
-      {/* 모바일: 두 버튼 반반 / 웹: 가운데에 취소·로그아웃 (프로필 편집과 같은 버튼) */}
+      {/* 모바일: 두 버튼 반반 / 웹: 가운데에 취소·로그아웃 (앱 설정과 같은 버튼 모양) */}
       <div className="flex justify-center gap-3 lg:pt-3">
         <button
           type="button"

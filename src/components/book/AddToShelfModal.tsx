@@ -21,9 +21,9 @@ function AddToShelfModal({ onAdd, onClose }: AddToShelfModalProps) {
 
   return (
     <ShelfModalFrame title="내 책장에 추가" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-6">
         <ReadStatusFields {...reading} />
-        <Button type="submit" disabled={!reading.info}>
+        <Button type="submit" size="small" disabled={!reading.info}>
           추가하기
         </Button>
       </form>

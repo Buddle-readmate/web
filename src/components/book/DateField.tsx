@@ -19,7 +19,7 @@ function DateField({ label, value, onChange, min, max }: DateFieldProps) {
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <label
         htmlFor={id}
-        className="px-0.5 text-m-body-m font-medium text-text-secondary lg:px-0 lg:text-w-label-s lg:font-semibold"
+        className="px-0.5 text-m-body-m font-medium text-text-secondary lg:text-w-label-s lg:font-semibold"
       >
         {label}
       </label>

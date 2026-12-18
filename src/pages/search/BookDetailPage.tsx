@@ -89,7 +89,7 @@ function BookDetailPage() {
       {modal.value === 'add-shelf' && !isOnShelf && (
         <AddToShelfModal onAdd={handleAdd} onClose={modal.close} />
       )}
-      {toast.isVisible && <ShelfAddedToast />}
+      {toast.isVisible && <ShelfAddedToast mobileBottomClassName="bottom-[188px]" />}
     </div>
   )
 }

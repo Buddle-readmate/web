@@ -5,7 +5,7 @@ export function SubButton({ className = '', ...props }: ButtonHTMLAttributes<HTM
   return (
     <button
       type="button"
-      className={`flex h-14 flex-1 items-center justify-center rounded-2xl bg-action-white text-w-label-l text-text-secondary ${className}`}
+      className={`flex h-12 flex-1 items-center justify-center rounded-2xl bg-action-white text-m-label-m text-text-secondary lg:h-14 lg:text-w-label-l ${className}`}
       {...props}
     />
   )

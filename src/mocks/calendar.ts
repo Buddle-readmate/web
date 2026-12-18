@@ -10,13 +10,31 @@ import { getDaysInMonth, toDateKey } from '@/utils/calendar'
 
 // TODO: 독서 기록 API 나오면 교체 (피그마 "M_독서 캘린더" 9월 시안 기준 더미 데이터)
 const BOOKS = {
-  D: { id: 1, title: '데미안', coverUrl: demian },
-  B: { id: 2, title: '불편한 편의점', coverUrl: convenienceStore },
-  M: { id: 3, title: '모순', coverUrl: contradiction },
-  A: { id: 4, title: '아몬드', coverUrl: almond },
-  J: { id: 5, title: '작별하지 않는다', coverUrl: farewell },
-  G: { id: 6, title: '달러구트 꿈 백화점', coverUrl: dallergut },
-  L: { id: 7, title: '나는 나로 살기로 했다', coverUrl: liveAsMyself },
+  D: { id: 1, title: '데미안', author: '헤르만 헤세', publisher: '민음사', coverUrl: demian },
+  B: {
+    id: 2,
+    title: '불편한 편의점',
+    author: '김호연',
+    publisher: '나무옆의자',
+    coverUrl: convenienceStore,
+  },
+  M: { id: 3, title: '모순', author: '양귀자', publisher: '쓰다', coverUrl: contradiction },
+  A: { id: 4, title: '아몬드', author: '손원평', publisher: '창비', coverUrl: almond },
+  J: { id: 5, title: '작별하지 않는다', author: '한강', publisher: '문학동네', coverUrl: farewell },
+  G: {
+    id: 6,
+    title: '달러구트 꿈 백화점',
+    author: '이미예',
+    publisher: '팩토리나인',
+    coverUrl: dallergut,
+  },
+  L: {
+    id: 7,
+    title: '나는 나로 살기로 했다',
+    author: '김수현',
+    publisher: '마음의숲',
+    coverUrl: liveAsMyself,
+  },
 } satisfies Record<string, RecordBook>
 
 type BookKey = keyof typeof BOOKS

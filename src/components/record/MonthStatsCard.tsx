@@ -55,21 +55,29 @@ function MonthStatsCard({
       aria-label={`${month}월 독서 통계`}
       className={`relative flex flex-col gap-6 rounded-[20px] bg-surface-brown px-6 pt-[27px] pb-[50px] ${className}`}
     >
-      <p className="text-w-label-l font-medium text-text-secondary-brown">
-        지난달 대비
-        <br />
-        {diff >= 0 ? (
-          <>
-            <strong className="font-semibold text-text-green">{diff.toLocaleString()}p</strong> 더
-            많이 읽고 있어요
-          </>
-        ) : (
-          <>
-            <strong className="font-semibold text-text-green">{(-diff).toLocaleString()}p</strong>{' '}
-            더 읽으면 지난달만큼!
-          </>
-        )}
-      </p>
+      {records.length === 0 ? (
+        <p className="text-w-label-l font-medium text-text-default">
+          아직 이번 달
+          <br />
+          기록이 없어요
+        </p>
+      ) : (
+        <p className="text-w-label-l font-medium text-text-secondary-brown">
+          지난달 대비
+          <br />
+          {diff >= 0 ? (
+            <>
+              <strong className="font-semibold text-text-green">{diff.toLocaleString()}p</strong> 더
+              많이 읽고 있어요
+            </>
+          ) : (
+            <>
+              <strong className="font-semibold text-text-green">{(-diff).toLocaleString()}p</strong>{' '}
+              더 읽으면 지난달만큼!
+            </>
+          )}
+        </p>
+      )}
 
       <ol className="grid grid-cols-7 gap-1.5">
         {getMonthCells(year, month).map((day, index) => {

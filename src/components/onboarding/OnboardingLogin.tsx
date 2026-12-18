@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import SocialLoginButton from '@/components/onboarding/SocialLoginButton'
 import type { PolicyId } from '@/types/policy'
+import { startGoogleLogin } from '@/utils/oauth'
 
 type OnboardingLoginProps = {
   /** 약관 상세 열기 (페이지 이동 없이 온보딩 화면 위에 띄움) */
@@ -38,9 +39,9 @@ function OnboardingLogin({ onOpenPolicy }: OnboardingLoginProps) {
           <span>에 동의하고 계속</span>
         </p>
         <div className="flex w-full flex-col gap-2 lg:gap-3">
-          {/* TODO: 백엔드 OAuth 준비되면 로그인 연결 (지금은 임시로 회원가입으로 이동) */}
+          {/* TODO: 카카오 로그인 API 나오면 연결 (지금은 임시로 회원가입으로 이동) */}
           <SocialLoginButton provider="kakao" onClick={goSignup} />
-          <SocialLoginButton provider="google" onClick={goSignup} />
+          <SocialLoginButton provider="google" onClick={startGoogleLogin} />
         </div>
       </div>
     </main>

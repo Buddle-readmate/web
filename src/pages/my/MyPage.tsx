@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { logout as logoutRequest } from '@/api/auth'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet from '@/components/my/AppSettingsSheet'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
@@ -40,7 +41,8 @@ function MyPage() {
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
   const panel = useOverlayParam('panel')
-  const logout = useAuthStore((state) => state.logout)
+  const clearSession = useAuthStore((state) => state.clearSession)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -50,8 +52,14 @@ function MyPage() {
   const openLogout = () => sheet.open('logout')
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    setIsLoggingOut(true)
+    try {
+      await logoutRequest()
+    } catch {
+      // 서버 로그아웃이 실패해도(이미 만료 등) 이 기기에서는 로그아웃
+    }
+    clearSession()
     navigate('/onboarding?step=login', { replace: true })
   }
 
@@ -137,7 +145,11 @@ function MyPage() {
       )}
 
       {sheet.value === 'logout' && (
-        <LogoutConfirmSheet onConfirm={handleLogout} onClose={sheet.close} />
+        <LogoutConfirmSheet
+          onConfirm={handleLogout}
+          onClose={sheet.close}
+          isPending={isLoggingOut}
+        />
       )}
 
       {panel.value === 'notifications' && (

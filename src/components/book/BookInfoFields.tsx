@@ -50,7 +50,7 @@ function BookInfoFields({
         <div key={field.key} className="flex flex-col gap-1">
           <label
             htmlFor={`${idPrefix}-${field.key}`}
-            className="text-m-body-m font-semibold text-text-secondary lg:text-w-label-s"
+            className="text-m-body-m font-semibold text-text-secondary lg:px-0.5 lg:text-w-label-s"
           >
             {field.label}
           </label>

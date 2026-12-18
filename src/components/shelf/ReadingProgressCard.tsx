@@ -39,7 +39,7 @@ function ReadingProgressCard({ book, onRecord }: ReadingProgressCardProps) {
           <button
             type="button"
             onClick={onRecord}
-            className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-action-green text-w-label-l xl:w-[267px] text-text-contrast"
+            className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-action-green text-w-label-m xl:w-[267px] text-text-contrast"
           >
             {/* 시안 아이콘 칸은 24px, 그림(27px)은 칸 밖으로 3px 넘침 */}
             <img src={icBookRecord} alt="" className="-mr-[3px] h-6 w-[27px] max-w-none" />

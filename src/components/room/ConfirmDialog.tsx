@@ -27,7 +27,7 @@ function ConfirmDialog({
           <h2 id={titleId} className="text-m-head-m text-text-default lg:text-w-head-m">
             {title}
           </h2>
-          <p className="text-m-body-m font-medium text-text-secondary lg:text-w-body-l lg:font-medium">
+          <p className="text-m-body-m font-medium text-text-secondary lg:text-w-body-l-medium lg:font-medium">
             {description}
           </p>
         </div>

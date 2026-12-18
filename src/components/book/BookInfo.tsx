@@ -31,7 +31,7 @@ function BookInfo({ book, likeButton, actions }: BookInfoProps) {
               >
                 {book.title}
               </h1>
-              <p className="text-m-body-m font-medium text-text-weak lg:text-w-label-l lg:font-semibold">
+              <p className="text-m-body-m font-medium text-text-weak lg:text-w-label-l">
                 {book.author}
               </p>
             </div>

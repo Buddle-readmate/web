@@ -131,8 +131,8 @@
   --drop-shadow-bubble-w: 0 0 7.5px rgb(45 56 18 / 0.04);
 
   /* 모바일 글자 (m-) */
-  --text-m-head-l: 24px;
-  --text-m-head-l--line-height: 34px;
+  --text-m-head-l: 20px;
+  --text-m-head-l--line-height: 28px;
   --text-m-head-l--letter-spacing: -0.5px;
   --text-m-head-l--font-weight: 600;
 
@@ -141,7 +141,7 @@
   --text-m-head-m--letter-spacing: -0.4px;
   --text-m-head-m--font-weight: 600;
 
-  --text-m-label-m: 16px;
+  --text-m-label-m: 14px;
   --text-m-label-m--line-height: 22px;
   --text-m-label-m--letter-spacing: -0.3px;
   --text-m-label-m--font-weight: 600;
@@ -169,7 +169,7 @@
   --text-m-label-s: 14px;
   --text-m-label-s--line-height: 20px;
   --text-m-label-s--letter-spacing: -0.3px;
-  --text-m-label-s--font-weight: 600;
+  --text-m-label-s--font-weight: 500;
 
   /* pc 글자 (w-) */
   --text-w-head-l: 32px;
@@ -182,7 +182,13 @@
   --text-w-body-l--letter-spacing: -0.3px;
   --text-w-body-l--font-weight: 400;
 
-  --text-w-head-m: 24px;
+  /* 피그마 Web/Body/L-Medium (Regular보다 1px 작음) */
+  --text-w-body-l-medium: 16px;
+  --text-w-body-l-medium--line-height: 24px;
+  --text-w-body-l-medium--letter-spacing: -0.3px;
+  --text-w-body-l-medium--font-weight: 500;
+
+  --text-w-head-m: 20px;
   --text-w-head-m--line-height: 34px;
   --text-w-head-m--letter-spacing: -0.5px;
   --text-w-head-m--font-weight: 600;
@@ -190,22 +196,22 @@
   --text-w-label-m: 17px;
   --text-w-label-m--line-height: 24px;
   --text-w-label-m--letter-spacing: -0.3px;
-  --text-w-label-m--font-weight: 600;
+  --text-w-label-m--font-weight: 500;
 
   --text-w-body-m: 15px;
   --text-w-body-m--line-height: 22px;
   --text-w-body-m--letter-spacing: -0.3px;
   --text-w-body-m--font-weight: 400;
 
-  --text-w-caption: 13px;
+  --text-w-caption: 14px;
   --text-w-caption--line-height: 18px;
   --text-w-caption--letter-spacing: -0.3px;
   --text-w-caption--font-weight: 500;
 
-  --text-w-label-l: 19px;
+  --text-w-label-l: 18px;
   --text-w-label-l--line-height: 26px;
   --text-w-label-l--letter-spacing: -0.4px;
-  --text-w-label-l--font-weight: 600;
+  --text-w-label-l--font-weight: 500;
 
   --text-w-label-s: 15px;
   --text-w-label-s--line-height: 22px;
@@ -235,6 +241,8 @@
     --text-w-label-s--line-height: 20px;
     --text-w-body-l: 16px;
     --text-w-body-l--line-height: 22px;
+    --text-w-body-l-medium: 16px;
+    --text-w-body-l-medium--line-height: 22px;
     --text-w-body-m: 14px;
     --text-w-body-m--line-height: 20px;
     --text-w-caption: 12px;

@@ -38,7 +38,7 @@ function InviteCodeBox({ roomName, inviteCode, password }: InviteCodeBoxProps) {
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-surface-green px-5 py-3">
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium">
+        <p className="text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium">
           {inviteCode}
         </p>
         <p className="text-m-caption text-text-secondary lg:text-w-caption">비밀번호 {password}</p>

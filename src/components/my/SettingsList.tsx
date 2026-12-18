@@ -42,7 +42,7 @@ function SettingsList({
             className="flex w-full items-center justify-between py-4"
           >
             <span
-              className={`text-m-label-s lg:text-w-label-s ${weak ? 'text-text-weak' : 'text-text-default'}`}
+              className={`text-m-label-s font-semibold lg:text-w-label-s ${weak ? 'text-text-weak' : 'text-text-default'}`}
             >
               {label}
             </span>

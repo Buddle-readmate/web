@@ -88,7 +88,9 @@ function CalendarPage() {
 
         <main className="flex flex-col gap-6 px-6 pt-6 pb-6 lg:gap-[38px] lg:px-10 lg:pt-11 lg:pb-9 desktop:px-[100px]">
           <div className="relative flex flex-col gap-1">
-            <h2 className="text-m-head-l text-text-default lg:text-w-head-l">독서 캘린더</h2>
+            <h2 className="text-[24px]/[34px] font-semibold tracking-[-0.5px] text-text-default lg:text-w-head-l">
+              독서 캘린더
+            </h2>
             <p className="text-m-body-m font-medium text-text-secondary lg:hidden">
               날짜를 누르면 그날의 독서 기록을 볼 수 있어요
             </p>

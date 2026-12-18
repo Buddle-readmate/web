@@ -62,7 +62,7 @@ export function BookOption({ book, isSelected, onSelect }: BookOptionProps) {
       />
       <BookCover coverUrl={book.coverUrl} className="h-[50px] w-8" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium">
+        <span className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium">
           {book.title}
         </span>
         <MetaLine items={[book.author, bookStatus(book)]} />
@@ -84,7 +84,7 @@ export function SelectedBookCard({ book, onChange }: SelectedBookCardProps) {
     <div className="flex items-center gap-3 rounded-2xl border-[1.5px] border-border-default bg-surface-gray-light px-4 py-3">
       <BookCover coverUrl={book.coverUrl} className="h-[50px] w-8" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium">
+        <p className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium">
           {book.title}
         </p>
         <MetaLine items={[book.author, bookStatus(book)]} />
@@ -131,7 +131,7 @@ export function RoomInfoCard({
       <BookCover coverUrl={coverUrl} className="h-[68.5px] w-11" />
       <div className="flex min-w-0 flex-1 flex-col gap-[11px]">
         <div className="flex flex-col gap-0.5">
-          <p className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium">
+          <p className="truncate text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium">
             {name}
           </p>
           <MetaLine items={[bookTitle, author, `${totalPages}p`]} />

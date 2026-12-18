@@ -49,7 +49,7 @@ function ReadingStreakCard({ nickname, streak, className = '' }: ReadingStreakCa
             <img src={icRight} alt="" className="size-4 lg:hidden" />
             <img src={icChevronRight} alt="" className="hidden size-6 lg:block" />
           </button>
-          <p className="hidden text-w-body-l font-medium text-text-weak-brown lg:block">
+          <p className="hidden text-w-body-l-medium font-medium text-text-weak-brown lg:block">
             이번달 {nickname}님은...
           </p>
         </div>
@@ -66,7 +66,7 @@ function ReadingStreakCard({ nickname, streak, className = '' }: ReadingStreakCa
                 <dd className="text-m-label-l text-text-secondary-brown lg:text-w-head-m">
                   {value}
                 </dd>
-                <dd className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-l lg:font-medium">
+                <dd className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-l-medium lg:font-medium">
                   <span className="lg:hidden">{mobile}</span>
                   <span className="hidden lg:inline">{web}</span>
                 </dd>

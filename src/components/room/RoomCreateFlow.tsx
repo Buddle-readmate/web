@@ -33,7 +33,7 @@ const ROOM_RULES = [
   '혼자 기록하고 싶다면 초대 없이 시작해도 돼요',
 ]
 
-const labelClassName = 'text-m-label-s text-text-secondary lg:text-w-label-s'
+const labelClassName = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
 type RoomCreateFlowProps = {
   shelfBooks: ShelfBook[]
@@ -196,7 +196,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                     }
                   }}
                   placeholder="함께 읽을 책을 검색하세요"
-                  className="min-w-0 flex-1 bg-transparent text-m-body-m/[22px] font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium"
+                  className="min-w-0 flex-1 bg-transparent text-m-body-m/[22px] font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l-medium lg:font-medium"
                 />
               </label>
 
@@ -206,7 +206,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                 </p>
                 {visibleBooks.length === 0 ? (
                   <div className="flex h-[160px] flex-col items-center justify-center gap-1 rounded-2xl bg-surface-gray-light px-6 text-center">
-                    <p className="text-m-body-l font-medium text-text-secondary lg:text-w-body-l lg:font-medium">
+                    <p className="text-m-body-l font-medium text-text-secondary lg:text-w-body-l-medium lg:font-medium">
                       {shelfBooks.length === 0
                         ? '내 책장에 아직 책이 없어요'
                         : `'${trimmedQuery}'에 맞는 책이 내 책장에 없어요`}

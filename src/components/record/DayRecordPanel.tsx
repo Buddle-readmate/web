@@ -50,7 +50,7 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
         <h3
           id="day-record-title"
           aria-label={formatDateLabel(dateKey)}
-          className="text-m-label-l text-text-default lg:text-w-body-l lg:font-medium lg:text-text-secondary"
+          className="text-m-label-l text-text-default lg:text-w-body-l-medium lg:font-medium lg:text-text-secondary"
         >
           <span className="lg:hidden">{formatDateLabel(dateKey)}</span>
           <span className="hidden lg:inline">{formatShortDateLabel(dateKey)}</span>
@@ -74,7 +74,7 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
           <span className="flex size-11 items-center justify-center rounded-full bg-surface-brown lg:size-12">
             <img src={icBookOpen} alt="" className="size-[22px] lg:size-6" />
           </span>
-          <p className="text-m-label-m text-text-default lg:text-w-label-l">
+          <p className="text-m-body-l font-semibold text-text-default lg:text-w-label-l lg:font-medium">
             오늘 읽은 책을 기록해 보세요
           </p>
           <p className="text-m-body-m text-text-secondary lg:text-caption lg:font-normal">
@@ -90,7 +90,7 @@ function DayRecordPanel({ dateKey, records, isToday, onAdd, className = '' }: Da
       <button
         type="button"
         onClick={onAdd}
-        className="rounded-2xl bg-action-green py-3.5 text-m-label-s text-text-contrast lg:text-w-label-s"
+        className="rounded-2xl bg-action-green py-3.5 text-m-body-l/5 font-semibold text-text-contrast lg:text-w-label-s"
       >
         + 이 날 기록 추가
       </button>

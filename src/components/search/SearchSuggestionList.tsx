@@ -18,7 +18,7 @@ function SearchSuggestionList({ query, suggestions, onSelect }: SearchSuggestion
           <button
             type="button"
             onClick={() => onSelect(suggestion)}
-            className="flex w-full items-center gap-2 px-1 py-[15px] text-left text-m-body-l text-text-default lg:py-5 lg:text-w-body-l lg:font-medium"
+            className="flex w-full items-center gap-2 px-1 py-[15px] text-left text-m-body-l text-text-default lg:py-5 lg:text-w-body-l-medium lg:font-medium"
           >
             <img
               src={icSearch}

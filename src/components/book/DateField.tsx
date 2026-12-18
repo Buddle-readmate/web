@@ -21,7 +21,9 @@ function DateField({ label, value, onChange, min, max }: DateFieldProps) {
         {label}
       </label>
       <div className="relative flex h-[52px] items-center justify-between rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 has-[:focus-visible]:border-border-green">
-        <span className="text-w-body-l font-medium text-text-default">{formatDotDate(value)}</span>
+        <span className="text-w-body-l-medium font-medium text-text-default">
+          {formatDotDate(value)}
+        </span>
         <img src={icCalendar} alt="" className="size-6" />
         <input
           id={id}

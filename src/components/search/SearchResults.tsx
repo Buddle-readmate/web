@@ -57,7 +57,7 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
               aria-controls="search-panel"
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setTab(value)}
-              className={`flex flex-1 items-center justify-center border-b-[3px] text-m-label-s/[22px] font-semibold lg:-mb-0.5 lg:flex-none lg:border-b-2 lg:p-2 lg:text-w-label-l ${isSelected ? 'border-surface-inverse text-text-default lg:border-text-green' : 'border-border-strong text-text-weak lg:border-transparent'}`}
+              className={`flex flex-1 items-center justify-center border-b-[3px] text-m-label-s/[22px] font-semibold lg:-mb-0.5 lg:flex-none lg:border-b-2 lg:p-2 lg:text-w-label-l lg:font-medium ${isSelected ? 'border-surface-inverse text-text-default lg:border-text-green' : 'border-border-strong text-text-weak lg:border-transparent'}`}
             >
               {label} {results[value].length}
             </button>
@@ -69,17 +69,17 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
         {visibleBooks.length === 0 ? (
           <div className="flex h-[322px] flex-col items-center justify-center gap-5 text-center lg:h-auto lg:py-[72px]">
             <div className="flex flex-col lg:gap-1">
-              <p className="text-m-label-m/7 font-semibold text-text-secondary lg:text-w-head-m">
+              <p className="text-m-body-l/7 font-semibold text-text-secondary lg:text-w-head-m">
                 검색 결과가 없어요
               </p>
-              <p className="text-m-body-l/6 font-medium text-text-weak lg:text-w-body-l">
+              <p className="text-m-body-l/6 font-medium text-text-weak lg:text-w-body-l-medium">
                 책 제목이나 저자 이름을 <span className="hidden lg:inline">다시 </span>확인해 주세요
               </p>
             </div>
             <button
               type="button"
               onClick={onDirectAdd}
-              className="flex h-12 items-center justify-center rounded-2xl bg-action-green px-7 text-m-label-s/[22px] font-semibold text-text-contrast lg:w-[172px] lg:px-0 lg:text-w-label-l"
+              className="flex h-12 items-center justify-center rounded-2xl bg-action-green px-7 text-m-label-s/[22px] font-semibold text-text-contrast lg:w-[172px] lg:px-0 lg:text-w-label-l lg:font-medium"
             >
               책 직접 추가하기
             </button>
@@ -97,7 +97,7 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
                     className="aspect-[106/151] w-full rounded-sm object-cover shadow-[0_4px_10px_0_rgb(0_0_0/0.1)] lg:aspect-auto lg:h-48 lg:w-32 lg:rounded-lg lg:border-[1.5px] lg:border-border-strong lg:shadow-weak"
                   />
                   <div className="flex flex-col lg:px-0.5">
-                    <p className="text-m-label-s [overflow-wrap:anywhere] text-text-default lg:text-w-label-l">
+                    <p className="text-m-label-s font-semibold [overflow-wrap:anywhere] text-text-default lg:text-w-label-l lg:font-medium">
                       <HighlightText text={book.title} query={query} />
                     </p>
                     <p className="text-m-caption [overflow-wrap:anywhere] text-text-weak lg:text-w-body-m">

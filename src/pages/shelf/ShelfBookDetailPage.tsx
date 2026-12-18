@@ -112,7 +112,7 @@ function ShelfBookDetailPage() {
                           <MaskIcon src={icBookStatus} className="size-6 bg-icon-secondary" />
                           독서 상태
                         </span>
-                        <span className="flex items-center gap-1 text-w-body-l font-medium text-text-weak">
+                        <span className="flex items-center gap-1 text-w-body-l-medium font-medium text-text-weak">
                           {statusLabel}
                           <img src={icChevronRight} alt="" className="size-5" />
                         </span>

@@ -10,7 +10,7 @@ type StoryCreateSheetProps = {
 }
 
 const inputClassName =
-  'w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium'
+  'w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l-medium lg:font-medium'
 
 /**
  * 새로운 이야기 생성 (모바일: 바텀시트 / 웹: 가운데 모달)

@@ -50,7 +50,7 @@ function ShelfCoverCard({ book }: { book: ShelfBook }) {
         )}
       </div>
       <div className="flex items-center gap-1">
-        <p className="min-w-0 flex-1 truncate px-0.5 text-w-body-l font-medium text-text-default">
+        <p className="min-w-0 flex-1 truncate px-0.5 text-w-body-l-medium font-medium text-text-default">
           {book.title}
         </p>
         <ShelfMenu

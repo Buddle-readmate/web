@@ -44,7 +44,7 @@ function BookActions({
   onCreateRoom,
 }: BookActionsProps) {
   const buttonClass =
-    'flex h-14 w-full items-center justify-center gap-2 rounded-2xl pr-2 text-m-label-m/[26px] font-semibold lg:w-auto lg:flex-1 lg:text-w-label-l'
+    'flex h-14 w-full items-center justify-center gap-2 rounded-2xl pr-2 text-m-body-l/[26px] font-semibold lg:w-auto lg:flex-1 lg:text-w-label-l lg:font-medium'
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-surface-page px-6 pt-4 pb-[52px] lg:static lg:z-auto lg:flex-row lg:items-center lg:gap-4 lg:bg-transparent lg:p-0">

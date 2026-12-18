@@ -39,7 +39,7 @@ function ProfileEditSheet({
     onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
   }
 
-  const labelClass = 'text-m-label-s text-text-secondary lg:text-w-label-s'
+  const labelClass = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
   const inputBoxClass =
     'flex h-[52px] items-center gap-3 rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 lg:h-auto lg:border-border-strong lg:p-4'
   const inputClass =
@@ -59,7 +59,7 @@ function ProfileEditSheet({
         <CharacterAvatar className="size-20 bg-gray-200 lg:size-24 lg:bg-surface-green-soft" />
         <button
           type="button"
-          className="text-m-label-s text-text-secondary lg:text-w-caption lg:text-text-default"
+          className="text-m-label-s font-semibold text-text-secondary lg:text-w-caption lg:font-medium lg:text-text-default"
         >
           캐릭터 변경
         </button>
@@ -70,7 +70,7 @@ function ProfileEditSheet({
           <label htmlFor="profile-nickname" className={labelClass}>
             닉네임
           </label>
-          <span className="text-m-label-s text-text-weak lg:hidden">
+          <span className="text-m-label-s font-semibold text-text-weak lg:hidden">
             {nickname.length}/{NICKNAME_MAX}
           </span>
         </div>

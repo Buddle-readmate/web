@@ -94,7 +94,7 @@ function PageRecordModal({ startPage, pageCount, onSave, onClose }: PageRecordMo
               value={memo}
               onChange={(event) => setMemo(event.target.value)}
               placeholder="인상 깊은 문장이나 생각을 자유롭게 적어보세요"
-              className="h-[100px] w-full resize-none rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 py-3 text-w-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak focus:border-border-green"
+              className="h-[100px] w-full resize-none rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 py-3 text-w-body-l-medium font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak focus:border-border-green"
             />
           </div>
         </div>

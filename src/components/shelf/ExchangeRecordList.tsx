@@ -12,7 +12,7 @@ function ExchangeRecordList({ records }: { records: ShelfExchangeRecord[] }) {
           <span aria-hidden className="size-[79px] bg-border-strong" />
           <div className="flex flex-col gap-1">
             <p className="text-w-head-m text-text-secondary">교환독서 기록</p>
-            <p className="text-w-body-l font-medium text-text-weak">
+            <p className="text-w-body-l-medium font-medium text-text-weak">
               책 속 장면에 대해 이야기할 수 있어요
             </p>
           </div>

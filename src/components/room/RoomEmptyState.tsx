@@ -18,7 +18,7 @@ function RoomEmptyState({ title, description, action, className = '' }: RoomEmpt
         <span aria-hidden className="size-[79px] bg-border-strong" />
         <div className="flex flex-col gap-1">
           <p className="text-m-head-m text-text-secondary lg:text-w-head-m">{title}</p>
-          <p className="text-w-body-l font-medium text-text-weak">{description}</p>
+          <p className="text-w-body-l-medium font-medium text-text-weak">{description}</p>
         </div>
       </div>
       {action}

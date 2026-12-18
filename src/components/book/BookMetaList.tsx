@@ -22,8 +22,8 @@ function BookMetaList({ book, compact = false }: BookMetaListProps) {
     <dl
       className={
         compact
-          ? 'flex flex-col gap-y-1 text-m-caption font-medium lg:grid lg:grid-cols-2 lg:gap-y-4 lg:text-w-body-l'
-          : 'grid grid-cols-1 gap-y-4 text-w-body-l font-medium sm:grid-cols-2'
+          ? 'flex flex-col gap-y-1 text-m-caption font-medium lg:grid lg:grid-cols-2 lg:gap-y-4 lg:text-w-body-l-medium'
+          : 'grid grid-cols-1 gap-y-4 text-w-body-l-medium font-medium sm:grid-cols-2'
       }
     >
       {meta.map(({ label, value }) => (

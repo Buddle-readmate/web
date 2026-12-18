@@ -35,12 +35,12 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-2 lg:gap-5">
       <div
         role="tablist"
         aria-label="검색 결과 분류"
         onKeyDown={handleTabKeyDown}
-        className="flex h-11 gap-6 border-b-2 border-border-strong"
+        className="flex h-11 lg:gap-6 lg:border-b-2 lg:border-border-strong"
       >
         {TABS.map(({ value, label }, index) => {
           const isSelected = tab === value
@@ -57,7 +57,7 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
               aria-controls="search-panel"
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setTab(value)}
-              className={`-mb-0.5 flex items-center justify-center border-b-2 p-2 text-w-label-l ${isSelected ? 'border-text-green text-text-default' : 'border-transparent text-text-weak'}`}
+              className={`flex flex-1 items-center justify-center border-b-[3px] text-m-label-s/[22px] font-semibold lg:-mb-0.5 lg:flex-none lg:border-b-2 lg:p-2 lg:text-w-label-l ${isSelected ? 'border-surface-inverse text-text-default lg:border-text-green' : 'border-border-strong text-text-weak lg:border-transparent'}`}
             >
               {label} {results[value].length}
             </button>
@@ -67,25 +67,25 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
 
       <div role="tabpanel" id="search-panel" aria-labelledby={`search-tab-${tab}`}>
         {visibleBooks.length === 0 ? (
-          <div className="flex flex-col items-center gap-5 py-[72px] text-center">
+          <div className="flex h-[322px] flex-col items-center justify-center gap-5 text-center lg:h-auto lg:py-[72px]">
             <div className="flex flex-col lg:gap-1">
               <p className="text-m-label-m/7 font-semibold text-text-secondary lg:text-w-head-m">
                 검색 결과가 없어요
               </p>
               <p className="text-m-body-l/6 font-medium text-text-weak lg:text-w-body-l">
-                책 제목이나 저자 이름을 다시 확인해 주세요
+                책 제목이나 저자 이름을 <span className="hidden lg:inline">다시 </span>확인해 주세요
               </p>
             </div>
             <button
               type="button"
               onClick={onDirectAdd}
-              className="flex h-12 w-[172px] items-center justify-center rounded-2xl bg-action-green text-w-label-l text-text-contrast"
+              className="flex h-12 items-center justify-center rounded-2xl bg-action-green px-7 text-m-label-s/[22px] font-semibold text-text-contrast lg:w-[172px] lg:px-0 lg:text-w-label-l"
             >
               책 직접 추가하기
             </button>
           </div>
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,128px)] gap-6">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-x-3 gap-y-5 pt-2 lg:grid-cols-[repeat(auto-fill,128px)] lg:gap-6 lg:pt-0">
             {visibleBooks.map((book) => (
               <li key={book.id}>
                 <Link to={`/books/${book.id}`} className="flex flex-col gap-2">
@@ -94,13 +94,13 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
                     alt=""
                     width={128}
                     height={192}
-                    className="h-48 w-32 rounded-lg border-[1.5px] border-border-strong object-cover shadow-weak"
+                    className="aspect-[106/151] w-full rounded-sm object-cover shadow-[0_4px_10px_0_rgb(0_0_0/0.1)] lg:aspect-auto lg:h-48 lg:w-32 lg:rounded-lg lg:border-[1.5px] lg:border-border-strong lg:shadow-weak"
                   />
-                  <div className="flex flex-col px-0.5">
-                    <p className="text-w-label-l [overflow-wrap:anywhere] text-text-default">
+                  <div className="flex flex-col lg:px-0.5">
+                    <p className="text-m-label-s [overflow-wrap:anywhere] text-text-default lg:text-w-label-l">
                       <HighlightText text={book.title} query={query} />
                     </p>
-                    <p className="text-w-body-m [overflow-wrap:anywhere] text-text-weak">
+                    <p className="text-m-caption [overflow-wrap:anywhere] text-text-weak lg:text-w-body-m">
                       <HighlightText text={book.author} query={query} />
                     </p>
                   </div>

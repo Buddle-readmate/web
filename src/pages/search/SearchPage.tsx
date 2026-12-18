@@ -16,7 +16,6 @@ import { useShelfStore } from '@/stores/shelfStore'
 import type { ShelfBook } from '@/types/shelf'
 import { getSuggestions } from '@/utils/search'
 
-// TODO: 모바일 검색 시안 확정되면 모바일 레이아웃 맞추기 (지금은 웹 시안 기준)
 function SearchPage() {
   const goBack = useGoBack('/')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -62,7 +61,7 @@ function SearchPage() {
 
   return (
     <div className="min-h-dvh bg-surface-page">
-      <main className="mx-auto flex w-full max-w-[968px] flex-col gap-6 px-6 pt-6 pb-10 lg:px-10 lg:pt-[100px]">
+      <main className="mx-auto flex w-full max-w-[968px] flex-col gap-2 px-6 pb-10 lg:gap-6 lg:px-10 lg:pt-[100px]">
         <h1 className="sr-only">책 검색</h1>
         <SearchBar
           value={input}
@@ -81,7 +80,7 @@ function SearchPage() {
             onDirectAdd={() => modal.open('direct-add')}
           />
         ) : trimmedInput ? (
-          <div className="-mt-5">
+          <div className="lg:-mt-5">
             <SearchSuggestionList
               query={trimmedInput}
               suggestions={getSuggestions(books, trimmedInput)}

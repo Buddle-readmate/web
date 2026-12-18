@@ -16,7 +16,7 @@ const VARIANT = {
     maxHeight: 196,
     barClass: 'w-6 xl:w-8',
     wrapClass: 'justify-between',
-    labelClass: 'text-w-caption',
+    labelClass: 'text-w-caption min-[80rem]:text-caption',
     gap: 'gap-2',
     emptyGap: 'gap-2',
     emptyBar: 'bg-gray-300',

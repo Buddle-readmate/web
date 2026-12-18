@@ -13,7 +13,7 @@ type NotificationSettingsFieldsProps = {
   labelClassName: string
 }
 
-/** 프로필 편집 창 안의 알림 설정 (새 이야기 켜기/끄기 + 답글 범위) */
+/** 앱 설정 안의 알림 설정 (새 이야기 켜기/끄기 + 답글 범위) */
 function NotificationSettingsFields({
   value,
   onChange,

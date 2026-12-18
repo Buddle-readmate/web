@@ -36,7 +36,10 @@ function WebStatsCard({
       className={`flex min-w-0 flex-col gap-6 rounded-2xl bg-surface-brown p-8 ${className}`}
     >
       <div className="flex items-center justify-between">
-        <h3 id="web-stats-title" className="text-w-head-m text-text-secondary-brown">
+        <h3
+          id="web-stats-title"
+          className="text-w-head-m min-[80rem]:text-[24px]/[34px] min-[80rem]:tracking-[-0.5px] text-text-secondary-brown"
+        >
           {year}년 독서 통계
         </h3>
         <YearSelectButton year={year} onClick={onYearClick} />
@@ -48,9 +51,11 @@ function WebStatsCard({
             key={label}
             className="flex min-w-0 flex-1 flex-col gap-2 rounded-2xl bg-surface-white p-5 whitespace-nowrap"
           >
-            <span className="text-w-caption text-text-weak-brown">{label}</span>
+            <span className="text-w-caption min-[80rem]:text-caption text-text-weak-brown">
+              {label}
+            </span>
             <span className="flex items-baseline gap-0.5">
-              <span className="text-w-head-m text-text-secondary-brown">
+              <span className="text-w-head-m min-[80rem]:text-[24px]/[34px] min-[80rem]:tracking-[-0.5px] text-text-secondary-brown">
                 {value.toLocaleString()}
               </span>
               <span className="text-w-label-s text-text-weak-brown">{unit}</span>
@@ -63,8 +68,10 @@ function WebStatsCard({
         {/* 시안 300px, 아이패드 가로처럼 카드가 좁으면 줄여서 잔디 자리 확보 */}
         <div className="relative flex w-[38%] max-w-[300px] shrink-0 flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h4 className="text-w-label-s text-text-secondary-brown">월별 독서량</h4>
-            <p className="text-w-caption text-text-weak-brown">
+            <h4 className="text-w-label-s min-[80rem]:text-[16px]/[22px] text-text-secondary-brown">
+              월별 독서량
+            </h4>
+            <p className="text-w-caption min-[80rem]:text-caption text-text-weak-brown">
               최근 6개월 · {hasRecords ? `${stats.webPages}p 읽음` : '아직 기록이 없어요'}
             </p>
           </div>
@@ -96,15 +103,17 @@ function WebStatsCard({
 
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div className="flex flex-col gap-1">
-            <h4 className="text-w-label-s text-text-secondary-brown">독서 잔디</h4>
-            <p className="text-w-caption text-text-weak-brown">
+            <h4 className="text-w-label-s min-[80rem]:text-[16px]/[22px] text-text-secondary-brown">
+              독서 잔디
+            </h4>
+            <p className="text-w-caption min-[80rem]:text-caption text-text-weak-brown">
               최근 26주 · {stats.webGrassDays}일 기록
             </p>
           </div>
           <ReadingGrassGrid grass={data.grass} endDate={data.endDate} variant="web" />
           {/* 좁으면 문구와 범례를 두 줄로 (잘리지 않게) */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p className="text-w-caption break-keep text-text-weak-brown">
+            <p className="text-w-caption min-[80rem]:text-caption break-keep text-text-weak-brown">
               {hasRecords
                 ? `가장 많이 읽은 달 ${stats.best.month}월 · 최장 연속 ${stats.longestStreak}일`
                 : '첫 기록을 남기면 오늘 칸부터 잔디가 채워져요'}

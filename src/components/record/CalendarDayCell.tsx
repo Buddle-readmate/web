@@ -7,9 +7,10 @@ const HALF_RIGHT = 'left-[51.17%] w-[48.83%]'
 const HALF_TOP = 'top-0 h-[49.18%]'
 const HALF_BOTTOM = 'top-[50.82%] h-[49.18%]'
 
+// img는 inset만 주면 원래 비율로 그려져서 칸을 못 채움 → 높이를 h-full로 직접 지정
 const COVER_POSITIONS: Record<number, string[]> = {
-  1: ['inset-0'],
-  2: [`${HALF_LEFT} inset-y-0`, `${HALF_RIGHT} inset-y-0`],
+  1: ['inset-0 size-full'],
+  2: [`${HALF_LEFT} top-0 h-full`, `${HALF_RIGHT} top-0 h-full`],
   4: [
     `${HALF_LEFT} ${HALF_TOP}`,
     `${HALF_RIGHT} ${HALF_TOP}`,

@@ -8,6 +8,8 @@ type ConfirmDialogProps = {
   confirmLabel: string
   onConfirm: () => void
   onCancel: () => void
+  /** 책장 삭제 확인: 모바일 제목 16px·설명 Regular, 화면 정가운데 (책장 상세 시안) */
+  compact?: boolean
 }
 
 /** 되돌릴 수 없는 동작 전에 한 번 더 묻는 창 (취소 / 빨간 확인 버튼) */
@@ -17,17 +19,28 @@ function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onCancel,
+  compact = false,
 }: ConfirmDialogProps) {
   const titleId = useId()
 
   return (
-    <RoomFlowModal labelledBy={titleId} onClose={onCancel} mobileVariant="card">
-      <div className="flex flex-col gap-5 lg:gap-6">
-        <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="text-m-head-m text-text-default lg:text-w-head-m">
+    <RoomFlowModal
+      labelledBy={titleId}
+      onClose={onCancel}
+      mobileVariant="card"
+      mobileCentered={compact}
+    >
+      <div className={`flex flex-col lg:gap-6 ${compact ? 'gap-4' : 'gap-5'}`}>
+        <div className={`flex flex-col lg:gap-1 ${compact ? '' : 'gap-1'}`}>
+          <h2
+            id={titleId}
+            className={`text-text-default lg:text-w-head-m ${compact ? 'text-m-body-l/7 font-semibold' : 'text-m-head-m'}`}
+          >
             {title}
           </h2>
-          <p className="text-m-body-m font-medium text-text-secondary lg:text-w-body-l-medium lg:font-medium">
+          <p
+            className={`text-m-body-m text-text-secondary lg:text-w-body-l-medium lg:font-medium ${compact ? '' : 'font-medium'}`}
+          >
             {description}
           </p>
         </div>

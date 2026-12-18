@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import icMore from '@/assets/icons/ic-more.svg'
+import MaskIcon from '@/components/shared/MaskIcon'
 
 export type ShelfMenuItem = {
   label: string
@@ -9,8 +10,8 @@ export type ShelfMenuItem = {
 
 type ShelfMenuProps = {
   items: ShelfMenuItem[]
-  /** 더보기 버튼 모양 (표지 카드: 20px 아이콘만 / 책장 상세: 56px 회색 버튼) */
-  variant: 'icon' | 'button'
+  /** 더보기 버튼 모양 (표지 카드: 20px 아이콘만 / 책장 상세: 56px 회색 버튼 / 모바일 책장 상세: 48px) */
+  variant: 'icon' | 'button' | 'mobileButton'
   label: string
 }
 
@@ -65,26 +66,38 @@ function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
         className={
           variant === 'button'
             ? 'flex size-14 items-center justify-center rounded-2xl bg-action-white'
-            : 'flex'
+            : variant === 'mobileButton'
+              ? 'flex size-12 items-center justify-center rounded-2xl bg-action-white'
+              : 'flex'
         }
       >
-        <img src={icMore} alt="" className={variant === 'button' ? 'size-6' : 'size-5'} />
+        {variant === 'mobileButton' ? (
+          <MaskIcon src={icMore} className="size-5 bg-text-secondary" />
+        ) : (
+          <img src={icMore} alt="" className={variant === 'button' ? 'size-6' : 'size-5'} />
+        )}
       </button>
 
       {isOpen && (
         <ul
           id={menuId}
-          className={`absolute z-30 flex w-max min-w-[172px] flex-col rounded-2xl border border-border-strong bg-surface-white px-3 py-1 shadow-strong ${variant === 'button' ? 'top-[calc(100%+8px)] right-0' : 'top-[calc(100%+4px)] left-0'}`}
+          className={`absolute z-30 flex w-max flex-col rounded-2xl border border-border-strong bg-surface-white px-3 py-1 shadow-strong ${variant === 'icon' ? 'top-[calc(100%+4px)] left-0' : 'top-[calc(100%+8px)] right-0'} ${variant === 'mobileButton' ? 'min-w-[184px]' : 'min-w-[172px]'}`}
         >
           {items.map((item, index) => (
             <li
               key={item.label}
-              className={index > 0 ? 'border-t-[1.5px] border-border-default' : ''}
+              className={
+                index === 0
+                  ? ''
+                  : variant === 'mobileButton'
+                    ? 'border-t-2 border-border-default'
+                    : 'border-t-[1.5px] border-border-default'
+              }
             >
               <button
                 type="button"
                 onClick={() => choose(item.onSelect)}
-                className="flex w-full items-center gap-2 py-3 text-w-label-m whitespace-nowrap text-text-secondary"
+                className={`flex w-full items-center gap-2 py-3 whitespace-nowrap text-text-secondary ${variant === 'mobileButton' ? 'text-m-body-m/[22px] font-medium' : 'text-w-label-m'}`}
               >
                 <img src={item.icon} alt="" className="size-5" />
                 {item.label}

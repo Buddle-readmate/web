@@ -72,3 +72,53 @@ function ReadingProgressCard({ book, onRecord }: ReadingProgressCardProps) {
 }
 
 export default ReadingProgressCard
+
+type ReadingProgressSummaryProps = {
+  book: ShelfBook
+  className?: string
+}
+
+/** 모바일 책장 상세 진행 카드: 남은 쪽수 + 진행 막대 + 읽은 쪽수 · 퍼센트 */
+export function ReadingProgressSummary({ book, className = '' }: ReadingProgressSummaryProps) {
+  const isDone = book.status === 'done'
+  const currentPage = isDone ? book.pageCount : Math.min(book.currentPage ?? 0, book.pageCount)
+  const percent = book.pageCount > 0 ? Math.round((currentPage / book.pageCount) * 100) : 0
+
+  return (
+    <section
+      aria-label="독서 진행"
+      className={`flex flex-col gap-3 rounded-3xl bg-brown-100 px-5 py-4 ${className}`}
+    >
+      <p className="text-m-body-l/[26px] font-semibold tracking-[-0.4px] text-text-default">
+        {isDone ? (
+          '완독한 책이에요!'
+        ) : (
+          <>
+            완독까지 <span className="text-text-green">{book.pageCount - currentPage}쪽</span>{' '}
+            남았어요
+          </>
+        )}
+      </p>
+      <div
+        role="progressbar"
+        aria-label="읽은 쪽수"
+        aria-valuemin={0}
+        aria-valuemax={book.pageCount}
+        aria-valuenow={currentPage}
+        className="h-2 overflow-hidden rounded-full bg-surface-white"
+      >
+        {/* 0쪽이어도 시안처럼 점 하나는 보이게 */}
+        <span
+          className="block h-full min-w-2 rounded-full bg-action-green"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="flex justify-between text-caption tracking-[-0.3px]">
+        <span className="font-medium text-text-weak-brown">
+          {currentPage} / {book.pageCount}쪽
+        </span>
+        <span className="font-semibold text-green-600">{percent}%</span>
+      </p>
+    </section>
+  )
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import AddToShelfModal from '@/components/book/AddToShelfModal'
-import BookActions from '@/components/book/BookActions'
+import BookActions, { LikeButton } from '@/components/book/BookActions'
 import BookInfo from '@/components/book/BookInfo'
 import ShelfAddedToast from '@/components/book/ShelfAddedToast'
 import NotFound from '@/components/shared/NotFound'
@@ -28,6 +28,7 @@ function BookDetailPage() {
   // TODO: 좋아요 API·기획 확정 전까지 화면 안에서만 켜고 끔
   const [isLiked, setIsLiked] = useState(false)
   const toast = useTimedVisible(SHELF_TOAST_DURATION)
+  const toggleLike = () => setIsLiked((liked) => !liked)
 
   if (!book)
     return <NotFound message="책을 찾을 수 없어요" to="/search" label="검색으로 돌아가기" />
@@ -47,21 +48,24 @@ function BookDetailPage() {
 
   return (
     <div className="min-h-dvh bg-surface-page">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 pt-6 pb-10 lg:px-[100px] lg:pt-[100px] lg:pb-20">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-[212px] lg:px-[100px] lg:pt-[100px] lg:pb-20">
         <header className="flex h-14 items-center">
           <button type="button" aria-label="뒤로" onClick={goBack}>
-            <img src={icBack} alt="" className="size-7" />
+            <img src={icBack} alt="" className="size-6 lg:size-7" />
           </button>
         </header>
 
-        <main className="flex flex-col gap-10 pt-6">
+        <main className="flex flex-col gap-7 pt-3 lg:gap-10 lg:pt-6">
           <BookInfo
             book={book}
+            likeButton={
+              <LikeButton isLiked={isLiked} onToggleLike={toggleLike} className="flex lg:hidden" />
+            }
             actions={
               <BookActions
                 isLiked={isLiked}
                 isOnShelf={isOnShelf}
-                onToggleLike={() => setIsLiked((liked) => !liked)}
+                onToggleLike={toggleLike}
                 onAddToShelf={() => modal.open('add-shelf')}
                 // TODO: 교환독서방 만들기에 이 책을 미리 채워 넣는 기능은 방 만들기 API·기획 확정 후 연결
                 onCreateRoom={() => navigate('/rooms/new')}
@@ -69,13 +73,13 @@ function BookDetailPage() {
             }
           />
 
-          <hr className="h-[1.5px] border-0 bg-border-strong" />
+          <hr className="hidden h-[1.5px] border-0 bg-border-strong lg:block" />
 
-          <section aria-labelledby="book-description" className="flex flex-col gap-6">
-            <h2 id="book-description" className="text-w-head-m text-text-default">
+          <section aria-labelledby="book-description" className="flex flex-col gap-2 lg:gap-6">
+            <h2 id="book-description" className="text-m-label-l text-text-default lg:text-w-head-m">
               책 소개
             </h2>
-            <p className="text-w-body-l whitespace-pre-line text-text-secondary">
+            <p className="text-m-body-l/6 whitespace-pre-line text-text-secondary lg:text-w-body-l">
               {book.description}
             </p>
           </section>
@@ -85,7 +89,7 @@ function BookDetailPage() {
       {modal.value === 'add-shelf' && !isOnShelf && (
         <AddToShelfModal onAdd={handleAdd} onClose={modal.close} />
       )}
-      {toast.isVisible && <ShelfAddedToast />}
+      {toast.isVisible && <ShelfAddedToast mobileBottomClassName="bottom-[188px]" />}
     </div>
   )
 }

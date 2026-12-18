@@ -6,7 +6,7 @@ function ShelfListEmpty() {
     <div className="flex flex-col items-center gap-5 py-[72px] text-center">
       <div className="flex flex-col gap-1">
         <p className="text-w-head-m text-text-secondary">아직 읽은 책이 없어요</p>
-        <p className="text-w-body-l font-medium text-text-weak">
+        <p className="text-w-body-l-medium font-medium text-text-weak">
           책을 검색하고 나의 독서를 기록해보세요
         </p>
       </div>

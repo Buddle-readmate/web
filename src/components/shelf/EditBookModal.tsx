@@ -29,9 +29,9 @@ function EditBookModal({ initial, onApply, onClose }: EditBookModalProps) {
 
   return (
     <ShelfModalFrame title="책 정보 수정" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-6">
         <BookInfoFields {...bookInfo} idPrefix="edit" autoFocus />
-        <Button type="submit" disabled={!canApply}>
+        <Button type="submit" size="small" disabled={!canApply}>
           적용하기
         </Button>
       </form>

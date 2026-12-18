@@ -7,7 +7,7 @@ import {
 } from '@/utils/room'
 
 const roomInputClassName =
-  'h-[52px] w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak disabled:text-text-secondary lg:text-w-body-l lg:font-medium'
+  'h-[52px] w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak disabled:text-text-secondary lg:text-w-body-l-medium lg:font-medium'
 
 const roomLabelClassName = 'text-m-label-s text-text-secondary lg:text-w-label-s'
 

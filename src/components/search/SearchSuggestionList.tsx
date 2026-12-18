@@ -14,13 +14,19 @@ function SearchSuggestionList({ query, suggestions, onSelect }: SearchSuggestion
   return (
     <ul aria-label="추천 검색어">
       {suggestions.map((suggestion) => (
-        <li key={suggestion} className="border-b-[1.5px] border-border-strong">
+        <li key={suggestion} className="lg:border-b-[1.5px] lg:border-border-strong">
           <button
             type="button"
             onClick={() => onSelect(suggestion)}
-            className="flex w-full items-center gap-2 px-1 py-5 text-left text-w-body-l font-medium text-text-default"
+            className="flex w-full items-center gap-2 px-1 py-[15px] text-left text-m-body-l text-text-default lg:py-5 lg:text-w-body-l-medium lg:font-medium"
           >
-            <img src={icSearch} alt="" width={20} height={20} className="size-5 shrink-0" />
+            <img
+              src={icSearch}
+              alt=""
+              width={20}
+              height={20}
+              className="size-4 shrink-0 lg:size-5"
+            />
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <HighlightText text={suggestion} query={query} />
             </span>

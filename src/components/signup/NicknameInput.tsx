@@ -30,7 +30,7 @@ function NicknameInput({ value, onChange }: NicknameInputProps) {
           aria-invalid={hasError}
           aria-describedby={hasError ? 'nickname-error' : undefined}
           autoComplete="off"
-          className={`h-[52px] w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l ${hasError ? 'border-border-error' : 'border-border-default focus:border-border-green'}`}
+          className={`h-[52px] w-full rounded-2xl border-[1.5px] bg-surface-white px-4 text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l-medium ${hasError ? 'border-border-error' : 'border-border-default focus:border-border-green'}`}
         />
         {hasError && (
           <p id="nickname-error" className="text-m-caption text-text-error lg:text-w-caption">

@@ -84,6 +84,7 @@ function ShelfBookModals({ book, action, onClose, onDeleted }: ShelfBookModalsPr
       title="책을 책장에서 삭제할까요?"
       description="내가 작성한 모든 기록이 삭제되며, 복구할 수 없어요"
       confirmLabel="삭제하기"
+      compact
       onConfirm={() => {
         removeBook(book.id)
         if (onDeleted) onDeleted()

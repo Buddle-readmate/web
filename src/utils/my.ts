@@ -1,6 +1,6 @@
 import type { ExchangeBook, ReadingRecord } from '@/types/calendar'
 import type { StreakLevel } from '@/types/home'
-import type { MonthlyReading, MyPageData, YearStats } from '@/types/my'
+import type { MonthlyReading, MyPageData, NotificationSettings, YearStats } from '@/types/my'
 import { getRecordPages, getTodayKey } from '@/utils/calendar'
 import { getGrassWeeks, getLongestStreak } from '@/utils/grass'
 
@@ -125,4 +125,11 @@ export function getMyStats(data: YearStats) {
     mobilePages: sumPages(mobileMonths),
     webPages: sumPages(webMonths),
   }
+}
+
+/** 알림 설정 요약 (마이페이지·앱 설정 목록 오른쪽 글자) */
+export function getNotificationSummary(settings: NotificationSettings) {
+  return `${settings.newStory ? '새 이야기 · ' : ''}${
+    settings.reply === 'mine' ? '내 이야기 답글' : '전체 답글'
+  }`
 }

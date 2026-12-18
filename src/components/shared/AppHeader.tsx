@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import icBellDot from '@/assets/icons/ic-bell-dot.svg'
 import icBell from '@/assets/icons/ic-bell.svg'
 import icSearch from '@/assets/icons/ic-search.svg'
+import logoBuddleMobile from '@/assets/icons/logo-buddle-mobile.svg'
 import logoBuddle from '@/assets/icons/logo-buddle.svg'
 
 type AppHeaderProps = {
@@ -23,7 +24,9 @@ function AppHeader({
       {/* 로고 누르면 홈으로 */}
       <h1>
         <Link to="/" aria-label="Buddle 홈" className="block">
-          <img src={logoBuddle} alt="" className="h-5 w-[95px] lg:h-6 lg:w-[114px]" />
+          {/* 시안 로고가 모바일(M/Header)·웹(W/Header)에서 모양이 달라 따로 씀 */}
+          <img src={logoBuddleMobile} alt="" width={95} height={20} className="lg:hidden" />
+          <img src={logoBuddle} alt="" width={112} height={24} className="hidden lg:block" />
         </Link>
       </h1>
       <div className="flex items-center gap-4 lg:gap-5">

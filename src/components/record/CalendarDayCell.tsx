@@ -7,9 +7,10 @@ const HALF_RIGHT = 'left-[51.17%] w-[48.83%]'
 const HALF_TOP = 'top-0 h-[49.18%]'
 const HALF_BOTTOM = 'top-[50.82%] h-[49.18%]'
 
+// img는 inset만 주면 원래 비율로 그려져서 칸을 못 채움 → 높이를 h-full로 직접 지정
 const COVER_POSITIONS: Record<number, string[]> = {
-  1: ['inset-0'],
-  2: [`${HALF_LEFT} inset-y-0`, `${HALF_RIGHT} inset-y-0`],
+  1: ['inset-0 size-full'],
+  2: [`${HALF_LEFT} top-0 h-full`, `${HALF_RIGHT} top-0 h-full`],
   4: [
     `${HALF_LEFT} ${HALF_TOP}`,
     `${HALF_RIGHT} ${HALF_TOP}`,
@@ -65,15 +66,11 @@ function CalendarDayCell({
       )}
 
       {isToday ? (
-        <span className="absolute top-[3px] left-[3px] flex items-center gap-1.5 lg:top-1.5 lg:left-1.5">
-          <span className="flex size-[18px] items-center justify-center rounded-full bg-action-green text-[10px] leading-[14px] font-medium tracking-[-0.3px] text-text-contrast lg:size-7 lg:text-[13px] lg:font-semibold">
-            {day}
-          </span>
-          {!hasCovers && (
-            <span className="hidden text-xs leading-4 font-medium tracking-[-0.3px] text-text-green lg:inline">
-              오늘
-            </span>
-          )}
+        // 웹 시안: 표지가 있으면 28px, 빈 칸이면 24px 동그라미 (옆 "오늘" 글자 없음)
+        <span
+          className={`absolute top-[3px] left-[3px] flex size-[18px] items-center justify-center rounded-full bg-action-green text-[10px] leading-[14px] font-medium tracking-[-0.3px] text-text-contrast lg:top-1.5 lg:left-1.5 lg:text-[13px] lg:font-semibold ${hasCovers ? 'lg:size-7' : 'lg:size-6'}`}
+        >
+          {day}
         </span>
       ) : (
         !hasCovers && (

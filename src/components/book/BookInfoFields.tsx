@@ -1,7 +1,7 @@
 import type { useBookInfoInput } from '@/hooks/useBookInfoInput'
 
 export const shelfInputClassName =
-  'h-[52px] w-full rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 text-w-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak focus:border-border-green'
+  'h-[52px] w-full rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 text-m-body-m/[22px] font-medium lg:text-w-body-l-medium text-text-default caret-text-default outline-none placeholder:text-text-weak focus:border-border-green'
 
 type BookInfoFieldsProps = ReturnType<typeof useBookInfoInput> & {
   /** 입력칸 id 앞부분 (한 화면에 두 번 쓰일 때 겹치지 않게) */
@@ -45,12 +45,12 @@ function BookInfoFields({
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-2 lg:gap-5">
       {fields.map((field, index) => (
         <div key={field.key} className="flex flex-col gap-1">
           <label
             htmlFor={`${idPrefix}-${field.key}`}
-            className="text-w-label-s text-text-secondary"
+            className="text-m-body-m font-semibold text-text-secondary lg:px-0.5 lg:text-w-label-s"
           >
             {field.label}
           </label>

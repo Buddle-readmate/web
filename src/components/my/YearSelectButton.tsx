@@ -12,7 +12,7 @@ function YearSelectButton({ year, onClick }: YearSelectButtonProps) {
       type="button"
       onClick={onClick}
       aria-label={`${year}년, 연도 선택`}
-      className="flex items-center gap-1 rounded-full border-[1.5px] border-border-strong bg-surface-white px-3 py-1.5 text-m-label-s text-text-default lg:rounded-2xl lg:text-w-caption lg:text-text-secondary-brown"
+      className="flex items-center gap-1 rounded-full border-[1.5px] border-border-strong bg-surface-white px-3 py-1.5 text-m-label-s text-text-default lg:rounded-2xl lg:text-w-caption min-[80rem]:text-caption lg:font-medium lg:text-text-secondary-brown"
     >
       {year}
       <img src={icChevronDown} alt="" className="size-3.5" />

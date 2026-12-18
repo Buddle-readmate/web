@@ -17,12 +17,17 @@ function DateField({ label, value, onChange, min, max }: DateFieldProps) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <label htmlFor={id} className="text-w-label-s text-text-secondary">
+      <label
+        htmlFor={id}
+        className="px-0.5 text-m-body-m font-medium text-text-secondary lg:text-w-label-s lg:font-semibold"
+      >
         {label}
       </label>
       <div className="relative flex h-[52px] items-center justify-between rounded-2xl border-[1.5px] border-border-default bg-surface-white px-4 has-[:focus-visible]:border-border-green">
-        <span className="text-w-body-l font-medium text-text-default">{formatDotDate(value)}</span>
-        <img src={icCalendar} alt="" className="size-6" />
+        <span className="text-m-body-m/[22px] font-medium text-text-default lg:text-w-body-l-medium">
+          {formatDotDate(value)}
+        </span>
+        <img src={icCalendar} alt="" className="size-5 lg:size-6" />
         <input
           id={id}
           type="date"

@@ -32,7 +32,7 @@ const VARIANT = {
     weeks: 26,
     cell: 17,
     cellClass: 'size-[17px]',
-    labelClass: 'text-w-caption',
+    labelClass: 'text-w-caption min-[80rem]:text-caption',
     labelRowClass: 'h-[17px]',
     gridGap: 'gap-2',
     monthRowClass: 'h-[18px]',

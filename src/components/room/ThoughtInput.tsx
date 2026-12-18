@@ -109,7 +109,7 @@ function ThoughtInput({ members, target, onTargetChange, onSubmit, ref }: Though
                 event.preventDefault()
                 chooseMention(member)
               }}
-              className={`flex cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium ${index === activeIndex ? 'bg-surface-gray-light' : ''}`}
+              className={`flex cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium ${index === activeIndex ? 'bg-surface-gray-light' : ''}`}
             >
               <span aria-hidden className="size-6 shrink-0 rounded-full bg-surface-gray" />
               {member.nickname}
@@ -125,7 +125,7 @@ function ThoughtInput({ members, target, onTargetChange, onSubmit, ref }: Though
             {target.mention ? `${target.mention.nickname}님에게 ` : ''}생각 남기기
           </span>
           {target.mention && (
-            <span className="shrink-0 text-m-body-l font-medium text-text-green lg:text-w-body-l lg:font-medium">
+            <span className="shrink-0 text-m-body-l font-medium text-text-green lg:text-w-body-l-medium lg:font-medium">
               @{target.mention.nickname}
             </span>
           )}
@@ -149,7 +149,7 @@ function ThoughtInput({ members, target, onTargetChange, onSubmit, ref }: Though
               isListOpen ? `${listId}-${candidates[activeIndex]?.id}` : undefined
             }
             aria-autocomplete="list"
-            className="h-10 min-w-0 flex-1 bg-transparent text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium"
+            className="h-10 min-w-0 flex-1 bg-transparent text-m-body-l font-medium text-text-default caret-text-default outline-none placeholder:text-text-weak lg:text-w-body-l-medium lg:font-medium"
           />
         </label>
         <button

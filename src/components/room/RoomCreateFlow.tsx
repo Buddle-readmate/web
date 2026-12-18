@@ -33,7 +33,7 @@ const ROOM_RULES = [
   '혼자 기록하고 싶다면 초대 없이 시작해도 돼요',
 ]
 
-const labelClassName = 'text-m-label-s text-text-secondary lg:text-w-label-s'
+const labelClassName = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
 type RoomCreateFlowProps = {
   shelfBooks: ShelfBook[]
@@ -161,11 +161,14 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
 
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pt-3 lg:gap-6 lg:px-0 lg:pt-0">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-2 lg:gap-1">
-              <h2 id={titleId} className="text-m-head-l text-text-default lg:text-w-head-m">
+            <div className="flex flex-col lg:gap-1">
+              <h2
+                id={titleId}
+                className="text-m-head-m/[34px] font-semibold text-text-default lg:text-w-head-m"
+              >
                 {STEP_TEXT[step].title}
               </h2>
-              <p className="text-m-body-l text-text-secondary lg:text-w-body-l">
+              <p className="text-m-body-m/[22px] text-text-secondary lg:text-w-body-l">
                 {STEP_TEXT[step].description}
               </p>
             </div>
@@ -193,7 +196,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                     }
                   }}
                   placeholder="함께 읽을 책을 검색하세요"
-                  className="min-w-0 flex-1 bg-transparent text-m-body-l font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l lg:font-medium"
+                  className="min-w-0 flex-1 bg-transparent text-m-body-m/[22px] font-medium text-text-default outline-none placeholder:text-text-weak lg:text-w-body-l-medium lg:font-medium"
                 />
               </label>
 
@@ -203,7 +206,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                 </p>
                 {visibleBooks.length === 0 ? (
                   <div className="flex h-[160px] flex-col items-center justify-center gap-1 rounded-2xl bg-surface-gray-light px-6 text-center">
-                    <p className="text-m-body-l font-medium text-text-secondary lg:text-w-body-l lg:font-medium">
+                    <p className="text-m-body-l font-medium text-text-secondary lg:text-w-body-l-medium lg:font-medium">
                       {shelfBooks.length === 0
                         ? '내 책장에 아직 책이 없어요'
                         : `'${trimmedQuery}'에 맞는 책이 내 책장에 없어요`}

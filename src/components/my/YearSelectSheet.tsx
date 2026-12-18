@@ -15,6 +15,7 @@ function YearSelectSheet({ years, selected, onSelect, onClose }: YearSelectSheet
   return (
     <SheetModal
       title="연도 선택"
+      smallTitle
       description="선택한 연도의 독서 통계를 보여줘요"
       onClose={onClose}
     >
@@ -30,7 +31,7 @@ function YearSelectSheet({ years, selected, onSelect, onClose }: YearSelectSheet
                 className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-4 ${isSelected ? 'border-border-green bg-surface-green-soft' : 'border-border-strong bg-surface-white'}`}
               >
                 <span
-                  className={`flex-1 text-left text-m-label-m ${isSelected ? 'text-text-default' : 'text-text-weak'}`}
+                  className={`flex-1 text-left text-m-body-l font-medium ${isSelected ? 'text-text-default' : 'text-text-weak'}`}
                 >
                   {year}년
                 </span>

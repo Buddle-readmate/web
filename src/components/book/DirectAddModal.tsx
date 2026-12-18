@@ -17,7 +17,8 @@ type DirectAddModalProps = {
 /**
  * 책 직접 추가 모달 (검색 결과가 없을 때)
  * 1단계: 책 제목·저자 이름·총 페이지 수를 모두 입력해야 다음
- * 2단계: 독서 상태를 골라야 확인
+ * 2단계: 독서 상태를 골라야 확인 (이전으로 1단계에 돌아가면 입력한 값 그대로)
+ * 모바일은 단계 막대 없음 (시안)
  */
 function DirectAddModal({ onAdd, onClose }: DirectAddModalProps) {
   const [step, setStep] = useState<0 | 1>(0)
@@ -35,7 +36,7 @@ function DirectAddModal({ onAdd, onClose }: DirectAddModalProps) {
 
   return (
     <ShelfModalFrame title="책 직접 추가하기" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-6">
         {step === 0 ? (
           <BookInfoFields {...bookInfo} idPrefix="direct" autoFocus />
         ) : (
@@ -43,11 +44,18 @@ function DirectAddModal({ onAdd, onClose }: DirectAddModalProps) {
         )}
 
         <div className="flex flex-col gap-4">
-          <StepIndicator total={2} current={step} />
-          <div className="flex gap-3">
-            <SubButton onClick={onClose}>취소</SubButton>
+          <div className="hidden lg:block">
+            <StepIndicator total={2} current={step} />
+          </div>
+          <div className="flex gap-2 lg:gap-3">
+            {step === 0 ? (
+              <SubButton onClick={onClose}>취소</SubButton>
+            ) : (
+              <SubButton onClick={() => setStep(0)}>이전</SubButton>
+            )}
             <Button
               type="submit"
+              size="pair"
               disabled={step === 0 ? !bookInfo.isValid : !reading.info}
               className="flex-1"
             >

@@ -1,0 +1,370 @@
+import { useId, useState, type ReactNode } from 'react'
+import icBack from '@/assets/icons/ic-back.svg'
+import icCheckWhite from '@/assets/icons/ic-check-white.svg'
+import icClose from '@/assets/icons/ic-close.svg'
+import icPen from '@/assets/icons/ic-pen.svg'
+import icRight from '@/assets/icons/ic-right.svg'
+import CharacterAvatar from '@/components/my/CharacterAvatar'
+import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
+import { NICKNAME_MAX, NICKNAME_MIN, PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
+import { useModal } from '@/hooks/useModal'
+import type { NotificationSettings } from '@/types/my'
+import { getNotificationSummary } from '@/utils/my'
+
+type AppSettingsSheetProps = {
+  nickname: string
+  yearlyGoal: number
+  finishedThisYear: number
+  notificationSettings: NotificationSettings
+  onSave: (settings: {
+    nickname: string
+    yearlyGoal: number
+    notificationSettings: NotificationSettings
+  }) => void
+  onClose: () => void
+  /** 모바일 앱 설정 화면 아래 '로그아웃' (웹은 마이페이지 왼쪽 목록에 있음) */
+  onLogout: () => void
+}
+
+/** 앱 설정 안에서 바꿔 보는 화면 (캐릭터 선택은 시안, 알림·목표는 기존 입력 칸 재사용) */
+type Step = 'main' | 'character' | 'notification' | 'goal'
+
+const STEP_TITLE: Record<Exclude<Step, 'main'>, string> = {
+  character: '캐릭터 선택하기',
+  notification: '알림 설정',
+  goal: '독서 목표',
+}
+
+const rowClass =
+  'flex w-full items-center gap-2.5 rounded-2xl border-[1.5px] border-border-strong bg-surface-white py-3.5 pr-3.5 pl-4 text-left lg:gap-3 lg:py-4 lg:pr-4 lg:pl-[18px]'
+const rowTextClass = 'min-w-0 flex-1 text-m-label-m font-medium text-text-default lg:text-w-label-m'
+const sectionLabelClass = 'text-m-body-m font-semibold text-text-secondary lg:text-w-label-s'
+
+/**
+ * 앱 설정: 닉네임 · 프로필 캐릭터 · 알림 설정 · 독서 목표
+ * - 모바일: 전체 화면 (뒤로가기 + 제목, 아래 고정 저장 버튼). 캐릭터 선택 등은 바텀시트
+ * - 웹(lg): 가운데 모달 560px. 캐릭터 선택 등은 같은 모달 안에서 화면 전환
+ */
+function AppSettingsSheet({
+  nickname: initialNickname,
+  yearlyGoal: initialGoal,
+  finishedThisYear,
+  notificationSettings: initialNotificationSettings,
+  onSave,
+  onClose,
+  onLogout,
+}: AppSettingsSheetProps) {
+  const titleId = useId()
+  const { dialogRef, trapFocus } = useModal(onClose)
+  const [step, setStep] = useState<Step>('main')
+  const [nickname, setNickname] = useState(initialNickname)
+  const [goal, setGoal] = useState(String(initialGoal))
+  const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
+  // TODO: 책짹이 캐릭터 이미지·프로필 API 나오면 선택한 캐릭터 저장·표시 (지금은 1번만 이미지)
+  const [profileId, setProfileId] = useState<ProfileId>(1)
+  const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(1)
+
+  const handleSave = () => {
+    // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
+    if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
+    onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
+  }
+
+  const openStep = (next: Exclude<Step, 'main'>) => {
+    if (next === 'character') setPendingProfileId(profileId)
+    setStep(next)
+  }
+
+  const backToMain = () => setStep('main')
+
+  const stepBody: Record<Exclude<Step, 'main'>, ReactNode> = {
+    character: <CharacterGrid selected={pendingProfileId} onSelect={setPendingProfileId} />,
+    notification: (
+      <NotificationSettingsFields
+        value={notificationSettings}
+        onChange={setNotificationSettings}
+        labelClassName="sr-only"
+      />
+    ),
+    goal: (
+      <div className="flex flex-col gap-2">
+        <label htmlFor="settings-goal" className="sr-only">
+          연간 독서 목표
+        </label>
+        <div className={rowClass}>
+          <input
+            id="settings-goal"
+            type="text"
+            inputMode="numeric"
+            value={goal}
+            onChange={(event) => setGoal(event.target.value.replace(/\D/g, '').slice(0, 3))}
+            className={`bg-transparent outline-none ${rowTextClass}`}
+          />
+          <span className="text-m-label-m font-medium text-text-secondary lg:text-w-label-m">
+            권
+          </span>
+        </div>
+        <p className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption">
+          올해 {finishedThisYear}권을 읽었어요. 목표를 바꾸면 마이페이지 진행률이 다시 계산돼요
+        </p>
+      </div>
+    ),
+  }
+
+  const confirmStep = () => {
+    if (step === 'character') setProfileId(pendingProfileId)
+    backToMain()
+  }
+
+  const subStep = step === 'main' ? null : step
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-surface-page lg:items-center lg:justify-center lg:bg-gray-900/50"
+      onClick={onClose}
+    >
+      <div
+        ref={dialogRef}
+        onKeyDown={trapFocus}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
+        className="relative flex min-h-0 flex-1 flex-col outline-none lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:flex-none lg:gap-6 lg:overflow-y-auto lg:rounded-3xl lg:bg-surface-page lg:px-8 lg:py-7 lg:shadow-modal"
+      >
+        {/* 웹에서 캐릭터 선택 등을 열면 같은 모달 안에서 화면이 바뀜 */}
+        <header
+          className={`flex h-14 shrink-0 items-center gap-2 pr-6 pl-4 lg:h-auto lg:gap-2 lg:px-0 ${subStep ? 'lg:hidden' : ''}`}
+        >
+          <button type="button" aria-label="뒤로" onClick={onClose} className="lg:hidden">
+            <img src={icBack} alt="" className="size-6" />
+          </button>
+          <h2 id={titleId} className="flex-1 text-m-head-m text-text-default lg:text-w-head-m">
+            앱 설정
+          </h2>
+          <button type="button" aria-label="닫기" onClick={onClose} className="hidden lg:block">
+            <img src={icClose} alt="" className="size-7" />
+          </button>
+        </header>
+
+        <div
+          className={`scrollbar-slim flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-2 pb-[140px] lg:overflow-visible lg:p-0 ${subStep ? 'lg:hidden' : ''}`}
+        >
+          {/* 모바일: 가운데 세로 / 웹: 왼쪽 가로 */}
+          <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-5">
+            <CharacterAvatar className="size-24 bg-brown-100" />
+            <p className="text-m-head-m font-medium text-text-default lg:font-semibold">
+              {nickname.trim() || initialNickname}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="settings-nickname" className={sectionLabelClass}>
+              닉네임 변경
+            </label>
+            <div className={rowClass}>
+              <input
+                id="settings-nickname"
+                type="text"
+                value={nickname}
+                maxLength={NICKNAME_MAX}
+                onChange={(event) => setNickname(event.target.value)}
+                autoComplete="off"
+                aria-describedby="settings-nickname-help"
+                className={`bg-transparent outline-none ${rowTextClass}`}
+              />
+              <img src={icPen} alt="" className="size-[18px] shrink-0" />
+            </div>
+            <p
+              id="settings-nickname-help"
+              className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption"
+            >
+              {NICKNAME_MIN}~{NICKNAME_MAX}자로 입력해주세요
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className={sectionLabelClass}>프로필 캐릭터 변경</h3>
+            <button type="button" onClick={() => openStep('character')} className={rowClass}>
+              <CharacterAvatar className="size-6 bg-brown-100 lg:size-[26px]" />
+              <span className={rowTextClass}>캐릭터 선택하기</span>
+              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className={sectionLabelClass}>기타</h3>
+            <button type="button" onClick={() => openStep('notification')} className={rowClass}>
+              <span className={rowTextClass}>알림 설정</span>
+              <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
+                {getNotificationSummary(notificationSettings)}
+              </span>
+              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
+            </button>
+            <button type="button" onClick={() => openStep('goal')} className={rowClass}>
+              <span className={rowTextClass}>독서 목표</span>
+              <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
+                연 {goal || 0}권
+              </span>
+              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
+            </button>
+            <div className="flex items-center gap-3 px-1 pt-1">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-caption text-text-weak-brown lg:hidden"
+              >
+                로그아웃
+              </button>
+              <span aria-hidden className="text-caption font-normal text-border-strong lg:hidden">
+                |
+              </span>
+              {/* TODO: 회원 탈퇴 화면 시안 나오면 연결 */}
+              <button
+                type="button"
+                className="text-caption text-text-weak lg:text-m-body-m lg:font-medium"
+              >
+                회원 탈퇴
+              </button>
+            </div>
+          </div>
+
+          <div className="hidden gap-2.5 lg:flex">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-14 w-[162px] rounded-2xl bg-action-white text-w-label-l/6 font-medium text-text-secondary"
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast"
+            >
+              변경사항 저장하기
+            </button>
+          </div>
+        </div>
+
+        {/* 모바일: 아래 고정 저장 버튼 (위쪽은 글이 비치지 않게 흐려지는 그라데이션) */}
+        <div
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[140px] bg-gradient-to-b from-surface-page/0 to-surface-page px-6 pt-8 lg:hidden ${subStep ? 'hidden' : ''}`}
+        >
+          <button
+            type="button"
+            onClick={handleSave}
+            className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast"
+          >
+            변경사항 저장하기
+          </button>
+        </div>
+
+        {subStep && (
+          <SubStep
+            title={STEP_TITLE[subStep]}
+            onBack={backToMain}
+            onClose={onClose}
+            confirmLabel={subStep === 'character' ? '선택 완료' : '적용하기'}
+            onConfirm={confirmStep}
+          >
+            {stepBody[subStep]}
+          </SubStep>
+        )}
+      </div>
+    </div>
+  )
+}
+
+type SubStepProps = {
+  title: string
+  onBack: () => void
+  onClose: () => void
+  confirmLabel: string
+  onConfirm: () => void
+  children: ReactNode
+}
+
+/** 모바일: 앱 설정 위 바텀시트 / 웹: 모달 안 화면 전환 (뒤로 + 제목 + 닫기) */
+function SubStep({ title, onBack, onClose, confirmLabel, onConfirm, children }: SubStepProps) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-end bg-gray-900/50 lg:static lg:block lg:bg-transparent">
+      <div className="flex w-full flex-col gap-4 rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:gap-6 lg:rounded-none lg:p-0">
+        <div className="flex justify-center lg:hidden">
+          <span className="h-1 w-[84px] rounded-xl bg-[#c8c8b8]" />
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="뒤로" onClick={onBack} className="hidden lg:block">
+            <img src={icBack} alt="" className="size-6" />
+          </button>
+          <h3 className="flex-1 text-m-label-l text-text-default lg:text-w-head-m">{title}</h3>
+          {/* 모바일 X는 바텀시트만 닫기, 웹 X는 앱 설정 전체 닫기 (시안) */}
+          <button type="button" aria-label="닫기" onClick={onBack} className="lg:hidden">
+            <img src={icClose} alt="" className="size-6" />
+          </button>
+          <button type="button" aria-label="닫기" onClick={onClose} className="hidden lg:block">
+            <img src={icClose} alt="" className="size-7" />
+          </button>
+        </div>
+        {children}
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast lg:text-w-label-l/6 lg:font-semibold"
+        >
+          {confirmLabel}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+type CharacterGridProps = {
+  selected: ProfileId
+  onSelect: (id: ProfileId) => void
+}
+
+/** 책짹이 6개 (3개씩 2줄). 선택한 캐릭터는 초록 테두리 + 체크 */
+function CharacterGrid({ selected, onSelect }: CharacterGridProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="프로필 캐릭터"
+      className="mx-auto grid grid-cols-3 gap-x-8 gap-y-5 lg:gap-y-4"
+    >
+      {PROFILE_OPTIONS.map((id) => {
+        const isSelected = id === selected
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            aria-label={`책짹이 ${id}`}
+            onClick={() => onSelect(id)}
+            className="relative size-[76px] lg:size-24"
+          >
+            {/* TODO: 책짹이 이미지 나오면 2~6번에도 이미지 (지금은 시안처럼 회색 원) */}
+            {id === 1 ? (
+              <CharacterAvatar
+                className={`size-full bg-brown-100 ${isSelected ? 'border-2 border-action-green lg:border-[3px]' : ''}`}
+              />
+            ) : (
+              <span
+                className={`block size-full rounded-full bg-[#d9d9d9] ${isSelected ? 'border-2 border-action-green lg:border-[3px]' : ''}`}
+              />
+            )}
+            {isSelected && (
+              <span className="absolute right-0 bottom-0 flex size-[25px] items-center justify-center rounded-full border border-surface-white bg-action-green lg:size-[27px] lg:border-2">
+                <img src={icCheckWhite} alt="" className="size-[15px] lg:size-4" />
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export default AppSettingsSheet

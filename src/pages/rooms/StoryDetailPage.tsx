@@ -343,7 +343,7 @@ function StoryNav({ room, stories, currentId, isCurrentRevealed }: StoryNavProps
                       // 목록에서 옮겨 다녀도 뒤로가기는 교환독서방으로
                       replace
                       aria-current={isCurrent ? 'page' : undefined}
-                      className={`block rounded-[20px] px-5 pt-5 pb-4 text-w-body-l font-medium break-keep [overflow-wrap:anywhere] drop-shadow-bubble-m ${isCurrent ? 'border-[1.5px] border-border-green bg-green-50 text-text-default' : 'bg-surface-white text-text-secondary'}`}
+                      className={`block rounded-[20px] px-5 pt-5 pb-4 text-w-body-l-medium font-medium break-keep [overflow-wrap:anywhere] drop-shadow-bubble-m ${isCurrent ? 'border-[1.5px] border-border-green bg-green-50 text-text-default' : 'bg-surface-white text-text-secondary'}`}
                     >
                       <span className="font-semibold text-text-green">P. {item.page}</span>{' '}
                       {isUnread(item) ? (

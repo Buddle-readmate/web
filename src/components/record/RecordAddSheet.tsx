@@ -72,14 +72,20 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
     if (!book || !canSave) return
     onSave({
       date: dateKey,
-      book: { id: book.id, title: book.title, coverUrl: book.coverUrl },
+      book: {
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        publisher: book.publisher,
+        coverUrl: book.coverUrl,
+      },
       startPage: start,
       endPage: end,
       memo: memo.trim(),
     })
   }
 
-  const labelClass = 'text-m-label-s text-text-secondary lg:text-w-label-s'
+  const labelClass = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
   return (
     <div

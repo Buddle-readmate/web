@@ -1,15 +1,18 @@
 import { useId } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
+import icBook20 from '@/assets/icons/ic-book-20.svg'
 import icBookEdit from '@/assets/icons/ic-book-edit.svg'
 import icBookStatus from '@/assets/icons/ic-book-status.svg'
 import icChevronRight from '@/assets/icons/ic-chevron-right.svg'
 import icHeartOff from '@/assets/icons/ic-heart-off.svg'
 import icHeartOn from '@/assets/icons/ic-heart-on.svg'
+import icRight from '@/assets/icons/ic-right.svg'
+import icPlus from '@/assets/icons/ic-plus.svg'
 import icTrash from '@/assets/icons/ic-trash.svg'
 import BookMetaList from '@/components/book/BookMetaList'
 import ExchangeRecordList from '@/components/shelf/ExchangeRecordList'
-import ReadingProgressCard from '@/components/shelf/ReadingProgressCard'
+import ReadingProgressCard, { ReadingProgressSummary } from '@/components/shelf/ReadingProgressCard'
 import ShelfBookModals from '@/components/shelf/ShelfBookModals'
 import { isShelfBookAction } from '@/utils/shelf'
 import ShelfDetailTabs, { type ShelfDetailTab } from '@/components/shelf/ShelfDetailTabs'
@@ -50,6 +53,16 @@ function ShelfBookDetailPage() {
   const exchangeRecords = SHELF_EXCHANGE_MOCK[book.id] ?? []
   const statusLabel = READ_STATUS_OPTIONS.find((option) => option.value === book.status)?.label
 
+  const isDone = book.status === 'done'
+  const toggleLike = () => updateBook(book.id, { isLiked: !book.isLiked })
+  const heartIcon = <img src={book.isLiked ? icHeartOn : icHeartOff} alt="" className="size-6" />
+  // 모바일 좋아요: 시안 20px, 꺼진 하트는 진한 회색
+  const mobileHeartIcon = book.isLiked ? (
+    <img src={icHeartOn} alt="" className="size-5" />
+  ) : (
+    <MaskIcon src={icHeartOff} className="size-5 bg-text-secondary" />
+  )
+
   const menuItems = [
     { label: '책 정보 수정', icon: icBookEdit, onSelect: () => modal.open('edit') },
     { label: '책장에서 삭제', icon: icTrash, onSelect: () => modal.open('delete') },
@@ -57,17 +70,21 @@ function ShelfBookDetailPage() {
 
   return (
     <div className="min-h-dvh bg-surface-page">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 pt-6 pb-10 lg:px-[100px] lg:pt-[100px] lg:pb-20">
+      {/* 모바일: 아래 고정 '페이지 기록' 버튼에 가리지 않게 아래 여백 */}
+      <div
+        className={`mx-auto flex w-full max-w-[1440px] flex-col px-6 lg:px-[100px] lg:pt-[100px] lg:pb-20 ${tab === 'mine' && !isDone ? 'pb-[140px]' : 'pb-10'}`}
+      >
         <header className="flex h-14 items-center">
           <button type="button" aria-label="뒤로" onClick={goBack}>
-            <img src={icBack} alt="" className="size-7" />
+            <img src={icBack} alt="" className="size-6 lg:size-7" />
           </button>
         </header>
 
-        <main className="flex flex-col gap-10 pt-6 lg:flex-row lg:gap-20">
+        <main className="flex flex-col gap-7 pt-3 lg:flex-row lg:gap-20 lg:pt-6">
+          {/* 모바일: 표지 왼쪽 + 제목·버튼 오른쪽 / 웹: 큰 표지 아래 제목 */}
           <section
             aria-labelledby="shelf-book-title"
-            className="flex w-[280px] shrink-0 flex-col gap-5"
+            className="flex shrink-0 gap-4 lg:w-[280px] lg:flex-col lg:gap-5"
           >
             {book.coverUrl ? (
               <img
@@ -75,24 +92,51 @@ function ShelfBookDetailPage() {
                 alt=""
                 width={280}
                 height={391}
-                className="h-[391px] w-[280px] rounded-3xl border-[1.5px] border-border-strong object-cover shadow-[0_2px_12px_0_rgb(0_0_0/0.06)]"
+                className="h-41 w-28 shrink-0 rounded-xl border-[1.5px] border-border-strong object-cover lg:h-[391px] lg:w-[280px] lg:rounded-3xl lg:shadow-[0_2px_12px_0_rgb(0_0_0/0.06)]"
               />
             ) : (
               // 직접 추가한 책은 표지가 없어 책장 표지 카드처럼 빈 칸
-              <div className="h-[391px] w-[280px] rounded-3xl border-[1.5px] border-border-strong bg-border-strong" />
+              <div className="h-41 w-28 shrink-0 rounded-xl border-[1.5px] border-border-strong bg-border-strong lg:h-[391px] lg:w-[280px] lg:rounded-3xl" />
             )}
-            <div className="flex flex-col gap-1">
-              <h1
-                id="shelf-book-title"
-                className="text-w-head-l [overflow-wrap:anywhere] text-text-default"
-              >
-                {book.title}
-              </h1>
-              <p className="text-w-label-l text-text-weak">{book.author}</p>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 lg:justify-start lg:gap-1">
+              <div className="flex min-w-0 flex-col lg:gap-1">
+                <h1
+                  id="shelf-book-title"
+                  className="truncate text-m-head-m tracking-[-0.4px] text-text-default lg:text-w-head-l lg:tracking-normal lg:whitespace-normal lg:[overflow-wrap:anywhere]"
+                >
+                  {book.title}
+                </h1>
+                <p className="truncate text-m-body-m font-medium text-text-weak lg:text-w-label-l lg:whitespace-normal">
+                  {book.author}
+                </p>
+              </div>
+              {/* 모바일만: 독서 상태 · 좋아요 · 메뉴 (웹은 내 독서 탭 진행 카드 아래) */}
+              <div className="flex gap-2 lg:hidden">
+                <button
+                  type="button"
+                  aria-label={`독서 상태: ${statusLabel}`}
+                  onClick={() => modal.open('status')}
+                  className="flex h-12 items-center gap-2 rounded-2xl bg-action-white pr-3 pl-4"
+                >
+                  <img src={icBook20} alt="" className="size-5" />
+                  <MaskIcon src={icRight} className="size-4 bg-icon-secondary" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="좋아요"
+                  aria-pressed={Boolean(book.isLiked)}
+                  onClick={toggleLike}
+                  className="flex size-12 items-center justify-center rounded-2xl bg-action-white"
+                >
+                  {mobileHeartIcon}
+                </button>
+                <ShelfMenu items={menuItems} variant="mobileButton" label="책 메뉴" />
+              </div>
             </div>
           </section>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-8">
+          <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-8">
+            {tab === 'mine' && <ReadingProgressSummary book={book} className="lg:hidden" />}
             <ShelfDetailTabs current={tab} onChange={changeTab} panelId={panelId} />
 
             <div id={panelId} role="tabpanel">
@@ -100,7 +144,7 @@ function ShelfBookDetailPage() {
                 <ExchangeRecordList records={exchangeRecords} />
               ) : (
                 <div className="flex flex-col gap-16">
-                  <div className="flex flex-col gap-4">
+                  <div className="hidden flex-col gap-4 lg:flex">
                     <ReadingProgressCard book={book} onRecord={() => modal.open('record')} />
                     <div className="flex gap-3">
                       <button
@@ -121,14 +165,10 @@ function ShelfBookDetailPage() {
                         type="button"
                         aria-label="좋아요"
                         aria-pressed={Boolean(book.isLiked)}
-                        onClick={() => updateBook(book.id, { isLiked: !book.isLiked })}
+                        onClick={toggleLike}
                         className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-action-white"
                       >
-                        <img
-                          src={book.isLiked ? icHeartOn : icHeartOff}
-                          alt=""
-                          className="size-6"
-                        />
+                        {heartIcon}
                       </button>
                       <ShelfMenu items={menuItems} variant="button" label="책 메뉴" />
                     </div>
@@ -137,18 +177,25 @@ function ShelfBookDetailPage() {
                   {searchBook && (
                     <section
                       aria-labelledby="shelf-book-description"
-                      className="flex flex-col gap-6"
+                      className="flex flex-col gap-2 lg:gap-6"
                     >
-                      <h2 id="shelf-book-description" className="text-w-head-m text-text-default">
+                      <h2
+                        id="shelf-book-description"
+                        className="text-m-label-l tracking-[-0.4px] text-text-default lg:text-w-head-m lg:tracking-normal"
+                      >
                         책 소개
                       </h2>
-                      <p className="text-w-body-l whitespace-pre-line text-text-secondary">
+                      <p className="text-m-body-l/6 whitespace-pre-line text-text-secondary lg:text-w-body-l">
                         {searchBook.description}
                       </p>
                     </section>
                   )}
 
-                  <section aria-labelledby="shelf-book-meta" className="flex flex-col gap-6">
+                  {/* TODO: 모바일 시안에 책 정보가 없어 모바일에선 숨김 (시안 나오면 반영) */}
+                  <section
+                    aria-labelledby="shelf-book-meta"
+                    className="hidden flex-col gap-6 lg:flex"
+                  >
                     <h2 id="shelf-book-meta" className="text-w-head-m text-text-default">
                       책 정보
                     </h2>
@@ -160,6 +207,20 @@ function ShelfBookDetailPage() {
           </div>
         </main>
       </div>
+
+      {/* 모바일: 아래 고정 '페이지 기록' (웹은 진행 카드 안 버튼) */}
+      {tab === 'mine' && !isDone && (
+        <div className="fixed inset-x-0 bottom-0 z-10 bg-surface-page px-6 pt-4 pb-[52px] lg:hidden">
+          <button
+            type="button"
+            onClick={() => modal.open('record')}
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold tracking-[-0.4px] text-text-contrast"
+          >
+            <MaskIcon src={icPlus} className="size-5 bg-text-contrast" />
+            페이지 기록
+          </button>
+        </div>
+      )}
 
       {isShelfBookAction(modal.value) && (
         <ShelfBookModals

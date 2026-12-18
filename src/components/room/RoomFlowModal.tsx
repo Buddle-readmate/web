@@ -12,6 +12,8 @@ type RoomFlowModalProps = {
    * 웹(lg)은 둘 다 화면 가운데 520px 모달
    */
   mobileVariant: 'fullscreen' | 'card'
+  /** 모바일 카드를 화면 정가운데에 (기본은 시안대로 96px 위) */
+  mobileCentered?: boolean
   children: ReactNode
 }
 
@@ -19,7 +21,13 @@ type RoomFlowModalProps = {
  * 교환독서 방 만들기·참가하기 창
  * 닫기: ESC / (카드·웹) 바깥 영역 클릭 / 안쪽 닫기 버튼
  */
-function RoomFlowModal({ labelledBy, onClose, mobileVariant, children }: RoomFlowModalProps) {
+function RoomFlowModal({
+  labelledBy,
+  onClose,
+  mobileVariant,
+  mobileCentered = false,
+  children,
+}: RoomFlowModalProps) {
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
   const pressedOutsideRef = useRef(false)
@@ -46,7 +54,7 @@ function RoomFlowModal({ labelledBy, onClose, mobileVariant, children }: RoomFlo
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`flex flex-col outline-none lg:max-h-[calc(100dvh-48px)] lg:w-[520px] lg:flex-none lg:rounded-3xl lg:bg-surface-page lg:p-8 lg:shadow-modal ${isFullscreen ? 'min-h-0 w-full flex-1' : 'max-h-[calc(100dvh-48px)] w-full max-w-[342px] -translate-y-[96px] rounded-[20px] bg-surface-page p-5 shadow-strong lg:max-w-none lg:translate-y-0'}`}
+        className={`flex flex-col outline-none lg:max-h-[calc(100dvh-48px)] lg:w-[520px] lg:flex-none lg:rounded-3xl lg:bg-surface-page lg:p-8 lg:shadow-modal ${isFullscreen ? 'min-h-0 w-full flex-1' : `max-h-[calc(100dvh-48px)] w-full max-w-[342px] ${mobileCentered ? '' : '-translate-y-[96px]'} rounded-[20px] bg-surface-page p-5 shadow-strong lg:max-w-none lg:translate-y-0`}`}
       >
         {children}
       </div>

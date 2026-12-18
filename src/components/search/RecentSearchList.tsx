@@ -42,7 +42,7 @@ function RecentSearchList({ items, onSelect, onRemove, onClear }: RecentSearchLi
               <button
                 type="button"
                 onClick={() => onSelect(item.query)}
-                className="min-w-0 flex-1 py-[15px] text-left text-m-body-l [overflow-wrap:anywhere] text-text-default lg:py-5 lg:text-w-body-l lg:font-medium"
+                className="min-w-0 flex-1 py-[15px] text-left text-m-body-l [overflow-wrap:anywhere] text-text-default lg:py-5 lg:text-w-body-l-medium lg:font-medium"
               >
                 {item.query}
               </button>

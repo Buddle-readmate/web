@@ -52,7 +52,7 @@ function SearchBar({ value, onChange, onSubmit, onBack, inputRef, autoFocus }: S
           enterKeyHint="search"
           autoComplete="off"
           autoFocus={autoFocus}
-          className="min-w-0 flex-1 bg-transparent text-m-body-l text-text-default lg:text-w-body-l lg:font-medium outline-none placeholder:text-text-weak [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-m-body-l text-text-default lg:text-w-body-l-medium lg:font-medium outline-none placeholder:text-text-weak [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button

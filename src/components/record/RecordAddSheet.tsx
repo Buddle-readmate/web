@@ -79,7 +79,7 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
     })
   }
 
-  const labelClass = 'text-m-label-s text-text-secondary lg:text-w-label-s'
+  const labelClass = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
   return (
     <div

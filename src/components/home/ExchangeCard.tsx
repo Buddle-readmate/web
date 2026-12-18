@@ -27,7 +27,7 @@ function ExchangeCard({ room, className = '' }: ExchangeCardProps) {
         <div className="flex items-start gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-2">
             <div className="flex flex-col">
-              <h3 className="truncate text-m-body-l font-medium text-text-default lg:text-w-label-l lg:font-semibold">
+              <h3 className="truncate text-m-body-l font-medium text-text-default lg:text-w-label-l">
                 {room.name}
               </h3>
               <p className="flex items-center gap-1 text-m-caption font-medium text-text-weak lg:text-w-body-m lg:font-medium">
@@ -60,7 +60,7 @@ function ExchangeCard({ room, className = '' }: ExchangeCardProps) {
         </div>
 
         <div className="flex items-center gap-1 lg:gap-2">
-          <span className="min-w-7 shrink-0 text-m-caption font-medium text-text-green lg:min-w-[38px] lg:text-w-label-m lg:font-semibold">
+          <span className="min-w-7 shrink-0 text-m-caption font-medium text-text-green lg:min-w-[38px] lg:text-w-label-m">
             {room.progress}%
           </span>
           <div

@@ -58,7 +58,7 @@ function StoryBubble({
       />
 
       <div aria-hidden={isHidden} className="flex flex-col gap-2">
-        <p className="text-m-body-l font-medium break-keep [overflow-wrap:anywhere] text-text-default lg:text-w-body-l lg:font-medium">
+        <p className="text-m-body-l font-medium break-keep [overflow-wrap:anywhere] text-text-default lg:text-w-body-l-medium lg:font-medium">
           <span className="font-semibold text-text-green">P. {story.page}</span> 에서{' '}
           {story.content}
         </p>

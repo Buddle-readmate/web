@@ -114,7 +114,7 @@ function RecentBooks({ books, className = '' }: RecentBooksProps) {
                   </div>
                   <div className="flex h-48 flex-1 flex-col justify-end gap-1 py-6">
                     <p className="text-w-head-m text-text-secondary">아직 읽은 책이 없어요</p>
-                    <p className="text-w-body-l font-medium text-text-weak">
+                    <p className="text-w-body-l-medium font-medium text-text-weak">
                       책을 검색하고 나의 독서를 기록해보세요
                     </p>
                   </div>

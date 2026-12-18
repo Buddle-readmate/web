@@ -12,7 +12,7 @@ function ProfileSelector({ nickname, selected, onSelect }: ProfileSelectorProps)
       {/* 선택한 책짹이 + 닉네임 미리보기 */}
       <div className="flex items-center gap-3 rounded-2xl border-[1.5px] border-border-default bg-surface-gray-light p-4">
         <span className="size-11 shrink-0 rounded-full bg-surface-white" />
-        <span className="text-m-body-l font-medium text-text-default lg:text-w-body-l">
+        <span className="text-m-body-l font-medium text-text-default lg:text-w-body-l-medium">
           {nickname}
         </span>
       </div>

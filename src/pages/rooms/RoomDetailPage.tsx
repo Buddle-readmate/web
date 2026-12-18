@@ -279,7 +279,7 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
                     aria-selected={isSelected}
                     aria-controls={`room-panel-${value}`}
                     onClick={() => changeTab(value)}
-                    className={`flex h-11 flex-1 items-center justify-center border-b-[3px] text-m-label-m ${isSelected ? 'border-surface-inverse text-text-default' : 'border-border-strong text-text-secondary'}`}
+                    className={`flex h-11 flex-1 items-center justify-center border-b-[3px] text-m-body-l font-semibold ${isSelected ? 'border-surface-inverse text-text-default' : 'border-border-strong text-text-secondary'}`}
                   >
                     {label}
                   </button>

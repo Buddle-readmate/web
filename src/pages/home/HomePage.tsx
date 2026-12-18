@@ -30,7 +30,7 @@ function HomePage() {
             <h2 className="text-m-head-l text-text-default lg:text-w-head-l">
               {data.nickname}님, 반가워요!
             </h2>
-            <p className="text-m-body-l text-text-secondary lg:text-w-body-l lg:font-medium">
+            <p className="text-m-body-l text-text-secondary lg:text-w-body-l-medium lg:font-medium">
               이번달의 독서 잔디를 확인해보세요
             </p>
           </div>

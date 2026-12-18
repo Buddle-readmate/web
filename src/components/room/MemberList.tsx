@@ -32,7 +32,7 @@ function MemberList({ members, hostId, myId, onRemove }: MemberListProps) {
                 className="size-8 shrink-0 rounded-full bg-surface-gray lg:size-7"
               />
             )}
-            <span className="min-w-0 flex-1 truncate text-m-body-l font-medium text-text-default lg:text-w-body-l lg:font-medium">
+            <span className="min-w-0 flex-1 truncate text-m-body-l font-medium text-text-default lg:text-w-body-l-medium lg:font-medium">
               {member.nickname}
               {member.id === myId && <span className="text-text-weak"> (나)</span>}
             </span>

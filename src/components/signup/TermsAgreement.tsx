@@ -26,7 +26,7 @@ function TermsAgreement({ checked, onChange, onOpenPolicy }: TermsAgreementProps
         type="button"
         aria-pressed={isAllChecked}
         onClick={toggleAll}
-        className={`flex h-14 items-center gap-2 rounded-2xl px-4 text-m-body-l font-medium text-text-secondary lg:text-w-body-l ${isAllChecked ? 'bg-green-100' : 'bg-surface-gray-light'}`}
+        className={`flex h-14 items-center gap-2 rounded-2xl px-4 text-m-body-l font-medium text-text-secondary lg:text-w-body-l-medium ${isAllChecked ? 'bg-green-100' : 'bg-surface-gray-light'}`}
       >
         <img src={isAllChecked ? icCheckCircleOn : icCheckCircleOff} alt="" className="size-4" />
         모두 동의합니다

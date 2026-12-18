@@ -43,7 +43,7 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`flex-1 rounded-full py-2.5 ${tab === id ? 'bg-surface-white text-m-label-s text-text-default shadow-tab' : 'text-m-body-m font-medium text-text-weak'}`}
+            className={`flex-1 rounded-full py-2.5 ${tab === id ? 'bg-surface-white text-m-label-s font-semibold text-text-default shadow-tab' : 'text-m-body-m font-medium text-text-weak'}`}
           >
             {label}
           </button>
@@ -53,7 +53,7 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
       {tab === 'grass' ? (
         <section className="flex flex-col gap-3 rounded-3xl bg-surface-brown p-5">
           <div className="flex flex-col gap-0.5">
-            <h3 className="text-m-label-m text-text-secondary-brown">독서 잔디</h3>
+            <h3 className="text-m-body-l font-semibold text-text-secondary-brown">독서 잔디</h3>
             <p className="text-m-caption text-text-weak-brown">
               {stats.mobileRange} · {stats.mobileGrassDays}일 기록
             </p>
@@ -73,7 +73,7 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
           className={`flex flex-col rounded-3xl bg-surface-brown p-5 ${hasRecords ? 'gap-4' : 'gap-5'}`}
         >
           <div className="flex flex-col gap-0.5">
-            <h3 className="text-m-label-m text-text-secondary-brown">월별 독서량</h3>
+            <h3 className="text-m-body-l font-semibold text-text-secondary-brown">월별 독서량</h3>
             <p className="text-m-caption text-text-weak-brown">
               {stats.mobileRange} ·{' '}
               {hasRecords ? `${stats.mobilePages}p 읽음` : '아직 기록이 없어요'}
@@ -81,7 +81,9 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
           </div>
           {!hasRecords && (
             <div className="flex flex-col items-center gap-1 pt-2 text-center">
-              <p className="text-m-label-m text-text-secondary-brown">아직 쌓인 독서량이 없어요</p>
+              <p className="text-m-body-l font-semibold text-text-secondary-brown">
+                아직 쌓인 독서량이 없어요
+              </p>
               <p className="text-m-body-m text-text-secondary">
                 책을 읽고 쪽수를 기록하면
                 <br />
@@ -95,14 +97,16 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
               {recentMonths.map((item, index) => (
                 <li key={item.month} className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <span className="text-m-label-s text-text-secondary-brown">{item.month}월</span>
+                    <span className="text-m-label-s font-semibold text-text-secondary-brown">
+                      {item.month}월
+                    </span>
                     <span className="text-m-caption text-text-weak-brown">
                       {index === 0 && data.isCurrentYear
                         ? `진행 중 · ${item.recordDays}일 기록`
                         : `${item.recordDays}일 기록 · ${item.finishedBooks}권 완독`}
                     </span>
                   </span>
-                  <span className="text-m-label-s text-text-secondary-brown">
+                  <span className="text-m-label-s font-semibold text-text-secondary-brown">
                     {item.pages.toLocaleString()}쪽
                   </span>
                 </li>
@@ -117,7 +121,7 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
           <MaskIcon src={icBookOpen} className="size-5 bg-action-green" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="truncate text-m-label-s text-text-default">
+          <p className="truncate text-m-label-s font-semibold text-text-default">
             {!hasRecords
               ? '아직 기록이 없어요'
               : tab === 'grass'
@@ -139,7 +143,7 @@ function MobileStats({ data, stats, onStart }: MobileStatsProps) {
           <button
             type="button"
             onClick={onStart}
-            className="shrink-0 rounded-2xl bg-action-green px-3.5 py-2 text-m-label-s text-text-contrast"
+            className="shrink-0 rounded-2xl bg-action-green px-3.5 py-2 text-m-label-s font-semibold text-text-contrast"
           >
             시작하기
           </button>

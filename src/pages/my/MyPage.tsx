@@ -75,7 +75,7 @@ function MyPage() {
             <button
               type="button"
               onClick={openProfile}
-              className="rounded-full border-[1.5px] border-border-strong bg-surface-white px-3.5 py-2 text-m-label-s text-text-default"
+              className="rounded-full border-[1.5px] border-border-strong bg-surface-white px-3.5 py-2 text-m-label-s font-semibold text-text-default"
             >
               프로필 편집
             </button>

@@ -57,7 +57,7 @@ function ThoughtList({
                 className="size-6 shrink-0 rounded-full bg-surface-gray lg:size-7"
               />
             )}
-            <span className="truncate text-m-body-l font-medium text-text-secondary-brown lg:text-w-body-l lg:font-medium">
+            <span className="truncate text-m-body-l font-medium text-text-secondary-brown lg:text-w-body-l-medium lg:font-medium">
               {author}
               {thought.authorId === myId && <span className="text-text-weak"> (나)</span>}
             </span>

@@ -3,10 +3,12 @@ import SheetModal from '@/components/shared/SheetModal'
 type LogoutConfirmSheetProps = {
   onConfirm: () => void
   onClose: () => void
+  /** 로그아웃 요청 중 (버튼 중복 클릭 막기) */
+  isPending?: boolean
 }
 
 /** 로그아웃 확인 (앱 설정과 같은 창 모양: 모바일 바텀시트 / 웹 가운데 모달) */
-function LogoutConfirmSheet({ onConfirm, onClose }: LogoutConfirmSheetProps) {
+function LogoutConfirmSheet({ onConfirm, onClose, isPending = false }: LogoutConfirmSheetProps) {
   return (
     <SheetModal
       title="로그아웃 하시겠습니까?"
@@ -31,9 +33,11 @@ function LogoutConfirmSheet({ onConfirm, onClose }: LogoutConfirmSheetProps) {
         <button
           type="button"
           onClick={onConfirm}
-          className="h-14 flex-1 rounded-2xl bg-action-green text-m-label-l text-text-contrast lg:h-auto lg:flex-none lg:px-6 lg:py-3.5 lg:text-w-label-s"
+          disabled={isPending}
+          aria-busy={isPending}
+          className="h-14 flex-1 rounded-2xl bg-action-green text-m-label-l text-text-contrast disabled:opacity-60 lg:h-auto lg:flex-none lg:px-6 lg:py-3.5 lg:text-w-label-s"
         >
-          로그아웃
+          {isPending ? '로그아웃 중…' : '로그아웃'}
         </button>
       </div>
     </SheetModal>

@@ -1,7 +1,6 @@
-import { useNavigate } from 'react-router-dom'
 import SocialLoginButton from '@/components/onboarding/SocialLoginButton'
 import type { PolicyId } from '@/types/policy'
-import { startGoogleLogin } from '@/utils/oauth'
+import { startSocialLogin } from '@/utils/oauth'
 
 type OnboardingLoginProps = {
   /** 약관 상세 열기 (페이지 이동 없이 온보딩 화면 위에 띄움) */
@@ -9,13 +8,6 @@ type OnboardingLoginProps = {
 }
 
 function OnboardingLogin({ onOpenPolicy }: OnboardingLoginProps) {
-  const navigate = useNavigate()
-  const goSignup = () => {
-    // 회원가입에서 뒤로가기 했을 때 첫 슬라이드가 아니라 이 로그인 화면으로 돌아오도록 현재 기록에 표시
-    navigate('/onboarding?step=login', { replace: true })
-    navigate('/signup')
-  }
-
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-16 lg:flex-none lg:items-stretch lg:gap-16 lg:p-0">
       {/* 모바일 로고·일러스트 자리 (PC는 왼쪽 큰 박스) */}
@@ -39,9 +31,8 @@ function OnboardingLogin({ onOpenPolicy }: OnboardingLoginProps) {
           <span>에 동의하고 계속</span>
         </p>
         <div className="flex w-full flex-col gap-2 lg:gap-3">
-          {/* TODO: 카카오 로그인 API 나오면 연결 (지금은 임시로 회원가입으로 이동) */}
-          <SocialLoginButton provider="kakao" onClick={goSignup} />
-          <SocialLoginButton provider="google" onClick={startGoogleLogin} />
+          <SocialLoginButton provider="kakao" onClick={() => startSocialLogin('kakao')} />
+          <SocialLoginButton provider="google" onClick={() => startSocialLogin('google')} />
         </div>
       </div>
     </main>

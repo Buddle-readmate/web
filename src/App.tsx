@@ -3,6 +3,7 @@ import MainLayout from '@/components/layout/MainLayout'
 import CalendarPage from '@/pages/calendar/CalendarPage'
 import HomePage from '@/pages/home/HomePage'
 import MyPage from '@/pages/my/MyPage'
+import GoogleCallbackPage from '@/pages/oauth/GoogleCallbackPage'
 import OnboardingPage from '@/pages/onboarding/OnboardingPage'
 import PolicyPage from '@/pages/policy/PolicyPage'
 import RoomCreatePage from '@/pages/rooms/RoomCreatePage'
@@ -24,6 +25,7 @@ function App() {
       <Routes>
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/oauth/google/callback" element={<GoogleCallbackPage />} />
         <Route path="/terms" element={<PolicyPage policyId="terms" />} />
         <Route path="/privacy" element={<PolicyPage policyId="privacy" />} />
         <Route path="/search" element={<SearchPage />} />

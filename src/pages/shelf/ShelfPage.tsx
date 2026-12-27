@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import icPlus from '@/assets/icons/ic-plus.svg'
+import LoadState from '@/components/shared/LoadState'
 import MaskIcon from '@/components/shared/MaskIcon'
 import Bookshelf from '@/components/shelf/Bookshelf'
 import ShelfChips from '@/components/shelf/ShelfChips'
@@ -9,7 +10,7 @@ import ShelfListEmpty from '@/components/shelf/ShelfListEmpty'
 import ShelfMenuModalHost from '@/components/shelf/ShelfMenuModalHost'
 import ShelfTitle from '@/components/shelf/ShelfTitle'
 import { SHELF_LIST_FILTERS } from '@/constants/shelf'
-import { useShelfStore } from '@/stores/shelfStore'
+import { useShelf } from '@/hooks/useShelf'
 import type { ShelfListFilter } from '@/types/shelf'
 import { getFinishedBooks, getFinishedYears, getListBooks } from '@/utils/shelf'
 
@@ -23,9 +24,20 @@ const MAX_LIST_BOOKS = 9
  * - 오른쪽: 읽는 중·읽고 싶은 표지 목록 (상태 필터) + 책 추가(검색) 버튼
  */
 function ShelfPage() {
-  const books = useShelfStore((state) => state.books)
+  const { books, status, reload } = useShelf()
   const [year, setYear] = useState<number | null>(null)
   const [filter, setFilter] = useState<ShelfListFilter>('reading')
+
+  if (status !== 'ready') {
+    return (
+      <LoadState
+        status={status}
+        loadingMessage="책장을 불러오고 있어요"
+        errorMessage="책장을 불러오지 못했어요"
+        onRetry={() => void reload()}
+      />
+    )
+  }
 
   const finishedBooks = getFinishedBooks(books, year)
   const yearOptions = [

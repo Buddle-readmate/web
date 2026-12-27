@@ -16,7 +16,7 @@ type ReadingProgressCardProps = {
  */
 function ReadingProgressCard({ book, onRecord }: ReadingProgressCardProps) {
   const isDone = book.status === 'done'
-  const currentPage = isDone ? book.pageCount : Math.min(book.currentPage ?? 0, book.pageCount)
+  const currentPage = isDone ? book.pageCount : Math.min(book.currentPage, book.pageCount)
   const percent = book.pageCount > 0 ? (currentPage / book.pageCount) * 100 : 0
 
   return (
@@ -81,7 +81,7 @@ type ReadingProgressSummaryProps = {
 /** 모바일 책장 상세 진행 카드: 남은 쪽수 + 진행 막대 + 읽은 쪽수 · 퍼센트 */
 export function ReadingProgressSummary({ book, className = '' }: ReadingProgressSummaryProps) {
   const isDone = book.status === 'done'
-  const currentPage = isDone ? book.pageCount : Math.min(book.currentPage ?? 0, book.pageCount)
+  const currentPage = isDone ? book.pageCount : Math.min(book.currentPage, book.pageCount)
   const percent = book.pageCount > 0 ? Math.round((currentPage / book.pageCount) * 100) : 0
 
   return (

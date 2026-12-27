@@ -7,6 +7,12 @@ export const READ_STATUS_OPTIONS: { value: ReadStatus; label: string }[] = [
   { value: 'done', label: '완독' },
 ]
 
+/**
+ * 독서 상태를 고를 때 시작·완독 날짜도 고르게 할지
+ * TODO: 책장 API가 날짜를 받지 않아 꺼 둠 (서버가 정한 날짜를 씀). API에 추가되면 켜기
+ */
+export const CAN_SAVE_READ_DATES: boolean = false
+
 /** '책장에 새로운 책을 추가했어요' 안내가 떠 있는 시간 (ms) */
 export const SHELF_TOAST_DURATION = 4000
 

@@ -1,20 +1,32 @@
 import { useSearchParams } from 'react-router-dom'
+import LoadState from '@/components/shared/LoadState'
 import Bookshelf from '@/components/shelf/Bookshelf'
 import ShelfChips from '@/components/shelf/ShelfChips'
 import ShelfTitle from '@/components/shelf/ShelfTitle'
 import { useGoBack } from '@/hooks/useGoBack'
-import { useShelfStore } from '@/stores/shelfStore'
+import { useShelf } from '@/hooks/useShelf'
 import { getFinishedBooks, getFinishedYears } from '@/utils/shelf'
 
 /** 내 책장 상세: 완독한 책 책장 전체 (연도 필터는 주소 ?year=에 저장) */
 function ShelfBooksPage() {
   const goBack = useGoBack('/shelf')
-  const books = useShelfStore((state) => state.books)
+  const { books, status, reload } = useShelf()
   const [searchParams, setSearchParams] = useSearchParams()
   const years = getFinishedYears(books)
   const yearParam = Number(searchParams.get('year'))
   const year = years.includes(yearParam) ? yearParam : null
   const finishedBooks = getFinishedBooks(books, year)
+
+  if (status !== 'ready') {
+    return (
+      <LoadState
+        status={status}
+        loadingMessage="책장을 불러오고 있어요"
+        errorMessage="책장을 불러오지 못했어요"
+        onRetry={() => void reload()}
+      />
+    )
+  }
 
   return (
     <div className="min-h-dvh bg-surface-page">

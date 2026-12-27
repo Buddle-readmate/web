@@ -63,8 +63,15 @@ async function send<T>(path: string, { method = 'GET', body }: RequestOptions): 
 // Refresh Token은 한 번 쓰면 폐기되므로, 여러 요청이 동시에 401을 받아도 재발급은 한 번만
 let reissuePromise: Promise<string> | null = null
 
+// 쿠키는 모든 탭이 같이 쓰므로, 다른 탭이 재발급 중이면 끝난 뒤 새 쿠키로 요청
+function sendReissue() {
+  const request = () => send<{ accessToken: string }>('/auth/reissue', { method: 'POST' })
+  // https나 localhost가 아니면 locks가 없음
+  return 'locks' in navigator ? navigator.locks.request('buddle-reissue', request) : request()
+}
+
 export function reissueAccessToken() {
-  reissuePromise ??= send<{ accessToken: string }>('/auth/reissue', { method: 'POST' })
+  reissuePromise ??= sendReissue()
     .then(({ accessToken }) => {
       useAuthStore.getState().setAccessToken(accessToken)
       return accessToken
@@ -89,9 +96,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     try {
       await reissueAccessToken()
     } catch (reissueError) {
-      // 재발급도 실패하면 로그인이 끝난 것이므로 다시 로그인하게 함
-      useAuthStore.getState().clearSession()
-      window.location.assign('/onboarding?step=login')
+      // 재발급도 401이면 로그인이 끝난 것이므로 다시 로그인하게 함 (연결 실패·서버 오류면 로그인 유지)
+      if (reissueError instanceof ApiError && reissueError.status === 401) {
+        useAuthStore.getState().clearSession()
+        window.location.assign('/onboarding?step=login')
+      }
       throw reissueError
     }
     return send<T>(path, options)

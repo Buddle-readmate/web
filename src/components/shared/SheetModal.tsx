@@ -9,6 +9,8 @@ type SheetModalProps = {
   children: ReactNode
   /** 확인 창처럼 제목·설명을 가운데 정렬하고 제목을 한 단계 작게 */
   centered?: boolean
+  /** 모바일 제목을 18px로 (연도 선택 시안) */
+  smallTitle?: boolean
 }
 
 /**
@@ -17,7 +19,14 @@ type SheetModalProps = {
  * - 웹(lg): 화면 가운데 모달 560px
  * 닫기: X 버튼 / ESC / 바깥 영역 클릭
  */
-function SheetModal({ title, description, onClose, children, centered = false }: SheetModalProps) {
+function SheetModal({
+  title,
+  description,
+  onClose,
+  children,
+  centered = false,
+  smallTitle = false,
+}: SheetModalProps) {
   const titleId = useId()
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
@@ -50,7 +59,7 @@ function SheetModal({ title, description, onClose, children, centered = false }:
               className={
                 centered
                   ? 'text-m-label-l text-text-default lg:text-w-label-l'
-                  : 'text-m-head-m text-text-default lg:text-w-head-m'
+                  : `${smallTitle ? 'text-m-label-l/7 font-semibold' : 'text-m-head-m'} text-text-default lg:text-w-head-m`
               }
             >
               {title}

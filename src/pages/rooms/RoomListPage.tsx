@@ -99,7 +99,8 @@ function RoomListPage() {
         {visibleRooms.length === 0 ? (
           <RoomEmptyState
             {...EMPTY_TEXT[filter]}
-            className="py-[136px]"
+            smallDescription
+            className="py-[124px] lg:py-[136px]"
             action={
               <button
                 type="button"

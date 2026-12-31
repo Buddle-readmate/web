@@ -10,6 +10,9 @@ type ConfirmDialogProps = {
   onCancel: () => void
   /** 책장 삭제 확인: 모바일 제목 16px·설명 Regular, 화면 정가운데 (책장 상세 시안) */
   compact?: boolean
+  /** 요청 중에는 버튼을 막고 닫히지 않음 */
+  isPending?: boolean
+  errorMessage?: string | null
 }
 
 /** 되돌릴 수 없는 동작 전에 한 번 더 묻는 창 (취소 / 빨간 확인 버튼) */
@@ -20,13 +23,18 @@ function ConfirmDialog({
   onConfirm,
   onCancel,
   compact = false,
+  isPending = false,
+  errorMessage,
 }: ConfirmDialogProps) {
   const titleId = useId()
+  const handleCancel = () => {
+    if (!isPending) onCancel()
+  }
 
   return (
     <RoomFlowModal
       labelledBy={titleId}
-      onClose={onCancel}
+      onClose={handleCancel}
       mobileVariant="card"
       mobileCentered={compact}
     >
@@ -44,20 +52,28 @@ function ConfirmDialog({
             {description}
           </p>
         </div>
+        {errorMessage && (
+          <p role="alert" className="text-m-caption text-text-error lg:text-w-caption">
+            {errorMessage}
+          </p>
+        )}
         <div className="flex gap-2 lg:gap-3">
           {/* 실수로 확인하지 않도록 취소에 먼저 포커스 */}
           <button
             type="button"
             autoFocus
-            onClick={onCancel}
-            className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-action-white text-m-label-m text-text-secondary lg:h-14 lg:text-w-label-l"
+            onClick={handleCancel}
+            aria-disabled={isPending}
+            className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-action-white aria-disabled:opacity-60 text-m-label-m text-text-secondary lg:h-14 lg:text-w-label-l"
           >
             취소
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-surface-error text-m-label-m text-text-error lg:h-14 lg:text-w-label-l"
+            disabled={isPending}
+            aria-busy={isPending}
+            className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-surface-error disabled:opacity-60 text-m-label-m text-text-error lg:h-14 lg:text-w-label-l"
           >
             {confirmLabel}
           </button>

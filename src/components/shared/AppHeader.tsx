@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import CharacterAvatar from '@/components/my/CharacterAvatar'
 import icBellDot from '@/assets/icons/ic-bell-dot.svg'
 import icBell from '@/assets/icons/ic-bell.svg'
 import icSearch from '@/assets/icons/ic-search.svg'
@@ -48,7 +49,7 @@ function AppHeader({
           {profileImageUrl ? (
             <img src={profileImageUrl} alt="" className="size-6 rounded-full lg:size-7" />
           ) : (
-            <span className="block size-6 rounded-full bg-gray-200 lg:size-7" />
+            <CharacterAvatar className="block size-6 lg:size-7" />
           )}
         </button>
       </div>

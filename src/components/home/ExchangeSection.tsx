@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import homeInviteChakjjaki from '@/assets/illustrations/home-invite-chakjjaki.svg'
 import ExchangeCard from '@/components/home/ExchangeCard'
 import ExchangeCarousel from '@/components/home/ExchangeCarousel'
 import SectionHeader from '@/components/home/SectionHeader'
@@ -19,7 +20,15 @@ function ExchangeSection({ rooms, className = '' }: ExchangeSectionProps) {
       <SectionHeader title="진행 중인 교환독서" count={rooms.length} onMore={goRooms} />
 
       {rooms.length === 0 ? (
-        <div className="flex h-32 flex-col gap-3.5 rounded-2xl bg-surface-green p-4 lg:h-[194px] lg:justify-between lg:gap-0 lg:p-6">
+        <div className="relative flex h-32 flex-col gap-3.5 rounded-2xl bg-surface-green p-4 lg:h-[194px] lg:justify-between lg:gap-0 lg:p-6">
+          {/* 모바일: 오른쪽 위 책 읽는 책짹이 둘 */}
+          <img
+            src={homeInviteChakjjaki}
+            alt=""
+            width={129}
+            height={56}
+            className="absolute top-3.5 right-[23px] lg:hidden"
+          />
           <div className="flex flex-col lg:gap-1">
             <h3 className="text-m-label-l text-text-default lg:text-w-label-l">
               책짹이를 초대해요

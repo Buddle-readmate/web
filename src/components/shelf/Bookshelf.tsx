@@ -6,19 +6,19 @@ import ShelfSpines from './ShelfSpines'
 
 type BookshelfProps = {
   books: ShelfBook[]
-  /** 보여줄 최대 줄 수 (책장 메인: 3줄, 내 책장 상세: 전부) */
+  /** 보여줄 최대 줄 수 (책장 메인: 3줄) */
   maxRows?: number
 }
 
 /**
- * 완독한 책을 책등으로 꽂은 책장
+ * 책장 메인의 완독한 책 책장 (내 책장 상세는 FullBookshelf)
  * - 선반 폭에 맞춰 줄을 나누고, 마지막 줄 끝에 책등 장식
  * - 책이 없으면 책등 장식 + 안내 (피그마 책장_메인_최소)
  */
 function Bookshelf({ books, maxRows }: BookshelfProps) {
   const [ref, width] = useElementWidth()
   const { rows, showsDecoration } =
-    width === null ? { rows: [], showsDecoration: false } : packShelfRows(books, width, maxRows)
+    width === null ? { rows: [], showsDecoration: false } : packShelfRows(books, width, { maxRows })
 
   return (
     <div ref={ref} className="flex w-full flex-col gap-9">

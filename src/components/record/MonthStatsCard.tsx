@@ -1,4 +1,3 @@
-import icBubbleTail from '@/assets/icons/ic-bubble-tail-calendar.svg'
 import type { ReadingRecord } from '@/types/calendar'
 import { getMonthCells, getRecordPages, toDateKey } from '@/utils/calendar'
 
@@ -112,13 +111,18 @@ function MonthStatsCard({
         ))}
       </dl>
 
-      {/* 책짹이 쪽으로 향하는 말풍선 꼬리 */}
-      <img
-        src={icBubbleTail}
-        alt=""
-        width={34}
-        height={42}
-        className="absolute right-[38px] -bottom-[29px]"
+      {/* 책짹이 쪽으로 이어지는 생각 말풍선 동그라미 3개 */}
+      <span
+        aria-hidden
+        className="absolute right-[31px] -bottom-[15px] size-[29px] rounded-full bg-inherit"
+      />
+      <span
+        aria-hidden
+        className="absolute right-[37px] -bottom-[41px] size-[19px] rounded-full bg-inherit"
+      />
+      <span
+        aria-hidden
+        className="absolute right-[53px] -bottom-[60px] size-3.5 rounded-full bg-inherit"
       />
     </section>
   )

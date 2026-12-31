@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import calendarChakjjaki from '@/assets/characters/calendar-chakjjaki-books.png'
 import calendarChakjjakiStack from '@/assets/characters/calendar-chakjjaki-draft.png'
+import calendarChakjjaki from '@/assets/illustrations/calendar-empty-chakjjaki.svg'
 import AppHeader from '@/components/shared/AppHeader'
 import NotificationModal from '@/components/shared/NotificationModal'
 import DayRecordPanel from '@/components/record/DayRecordPanel'
@@ -120,9 +120,9 @@ function CalendarPage() {
               <img
                 src={calendarChakjjaki}
                 alt=""
-                width={205}
-                height={190}
-                className="mt-3.5 ml-[7px] h-auto w-[74%]"
+                width={284}
+                height={178}
+                className="mt-[33px] -ml-[5px] h-auto w-[102.5%] max-w-none"
               />
             </aside>
 

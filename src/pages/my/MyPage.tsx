@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { logout as logoutRequest } from '@/api/auth'
+import { ApiError } from '@/api/client'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet from '@/components/my/AppSettingsSheet'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
@@ -40,18 +42,35 @@ function MyPage() {
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
   const panel = useOverlayParam('panel')
-  const logout = useAuthStore((state) => state.logout)
+  const clearSession = useAuthStore((state) => state.clearSession)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState<string | null>(null)
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
 
   const openSettings = () => sheet.open('settings')
   const openYear = () => sheet.open('year')
-  const openLogout = () => sheet.open('logout')
+  const openLogout = () => {
+    setLogoutError(null)
+    sheet.open('logout')
+  }
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    setIsLoggingOut(true)
+    setLogoutError(null)
+    try {
+      await logoutRequest()
+    } catch (error) {
+      // 401이면 이미 로그인이 끝난 것이므로 그대로 로그아웃. 그 외에는 서버에 로그인이 남아 있어서 다시 시도하게 함
+      if (!(error instanceof ApiError && error.status === 401)) {
+        setLogoutError('로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.')
+        setIsLoggingOut(false)
+        return
+      }
+    }
+    clearSession()
     navigate('/onboarding?step=login', { replace: true })
   }
 
@@ -137,7 +156,12 @@ function MyPage() {
       )}
 
       {sheet.value === 'logout' && (
-        <LogoutConfirmSheet onConfirm={handleLogout} onClose={sheet.close} />
+        <LogoutConfirmSheet
+          onConfirm={handleLogout}
+          onClose={sheet.close}
+          isPending={isLoggingOut}
+          errorMessage={logoutError}
+        />
       )}
 
       {panel.value === 'notifications' && (

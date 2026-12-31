@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 import icChevronRight from '@/assets/icons/ic-chevron-right.svg'
+import exchangeEmptyNest from '@/assets/illustrations/exchange-empty-nest.svg'
 import type { ShelfExchangeRecord } from '@/types/shelf'
 
 /** 책장 상세 '교환독서' 탭: 이 책으로 교환독서방에 남긴 내 생각 목록 (없으면 안내) */
 function ExchangeRecordList({ records }: { records: ShelfExchangeRecord[] }) {
   if (records.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-5 py-[76px] text-center">
+      <div className="flex flex-col items-center gap-5 py-14 text-center lg:py-[76px]">
         <div className="flex flex-col items-center gap-3">
-          {/* TODO: 안내 그림 시안이 아직 회색 자리표시라 같은 크기의 빈 칸으로 둠 */}
-          <span aria-hidden className="size-[79px] bg-border-strong" />
+          <img src={exchangeEmptyNest} alt="" width={105} height={118} className="shrink-0" />
           <div className="flex flex-col gap-1">
             <p className="text-w-head-m text-text-secondary">교환독서 기록</p>
             <p className="text-w-body-l-medium font-medium text-text-weak">

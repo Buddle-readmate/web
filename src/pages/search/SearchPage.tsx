@@ -7,14 +7,12 @@ import SearchBar from '@/components/search/SearchBar'
 import SearchResults from '@/components/search/SearchResults'
 import SearchSuggestionList from '@/components/search/SearchSuggestionList'
 import { SHELF_TOAST_DURATION } from '@/constants/shelf'
+import { useBookSuggestions } from '@/hooks/useBookSearch'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useTimedVisible } from '@/hooks/useTimedVisible'
-import { SEARCH_BOOKS_MOCK } from '@/mocks/search'
 import { useRecentSearchStore } from '@/stores/recentSearchStore'
 import { useShelfStore } from '@/stores/shelfStore'
-import type { ShelfBook } from '@/types/shelf'
-import { getSuggestions } from '@/utils/search'
 
 function SearchPage() {
   const goBack = useGoBack('/')
@@ -38,10 +36,9 @@ function SearchPage() {
   const removeRecentSearch = useRecentSearchStore((state) => state.removeRecentSearch)
   const clearRecentSearches = useRecentSearchStore((state) => state.clearRecentSearches)
 
-  // TODO: 책 검색 API 연동 (지금은 더미 데이터에서 검색)
-  const books = SEARCH_BOOKS_MOCK
   const trimmedInput = input.trim()
   const isShowingResults = submittedQuery !== '' && input === submittedQuery
+  const suggestions = useBookSuggestions(isShowingResults ? '' : trimmedInput)
 
   const search = (value: string) => {
     const query = value.trim()
@@ -51,12 +48,6 @@ function SearchPage() {
     // 같은 검색어를 다시 검색하면 기록을 쌓지 않음
     if (query !== submittedQuery) setSearchParams({ q: query })
     inputRef.current?.blur()
-  }
-
-  const handleDirectAdd = (book: Omit<ShelfBook, 'id' | 'addedAt'>) => {
-    addBook(book)
-    modal.close()
-    toast.show()
   }
 
   return (
@@ -76,14 +67,13 @@ function SearchPage() {
           <SearchResults
             key={submittedQuery}
             query={submittedQuery}
-            books={books}
             onDirectAdd={() => modal.open('direct-add')}
           />
         ) : trimmedInput ? (
           <div className="lg:-mt-5">
             <SearchSuggestionList
               query={trimmedInput}
-              suggestions={getSuggestions(books, trimmedInput)}
+              suggestions={suggestions}
               onSelect={search}
             />
           </div>
@@ -98,7 +88,14 @@ function SearchPage() {
       </main>
 
       {modal.value === 'direct-add' && (
-        <DirectAddModal onAdd={handleDirectAdd} onClose={modal.close} />
+        <DirectAddModal
+          onAdd={(book) => addBook({ ...book, custom: true })}
+          onAdded={() => {
+            modal.close()
+            toast.show()
+          }}
+          onClose={modal.close}
+        />
       )}
       {toast.isVisible && <ShelfAddedToast />}
     </div>

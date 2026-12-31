@@ -5,6 +5,9 @@ import { useModal } from '@/hooks/useModal'
 type ShelfModalFrameProps = {
   title: string
   onClose: () => void
+  /** 요청 중에는 닫히지 않음 */
+  isPending?: boolean
+  errorMessage?: string | null
   children: ReactNode
 }
 
@@ -13,14 +16,23 @@ type ShelfModalFrameProps = {
  * - 모바일: 아래에서 올라오는 바텀시트 (손잡이 + 제목 + 닫기)
  * - 웹(lg): 가운데 모달 520px
  */
-function ShelfModalFrame({ title, onClose, children }: ShelfModalFrameProps) {
+function ShelfModalFrame({
+  title,
+  onClose,
+  isPending = false,
+  errorMessage,
+  children,
+}: ShelfModalFrameProps) {
   const titleId = useId()
-  const { dialogRef, trapFocus } = useModal(onClose)
+  const handleClose = () => {
+    if (!isPending) onClose()
+  }
+  const { dialogRef, trapFocus } = useModal(handleClose)
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end bg-dim lg:items-center lg:justify-center lg:px-6"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         ref={dialogRef}
@@ -42,11 +54,16 @@ function ShelfModalFrame({ title, onClose, children }: ShelfModalFrameProps) {
           >
             {title}
           </h2>
-          <button type="button" aria-label="닫기" onClick={onClose}>
+          <button type="button" aria-label="닫기" onClick={handleClose}>
             <img src={icClose} alt="" className="size-6 lg:size-7" />
           </button>
         </header>
         {children}
+        {errorMessage && (
+          <p role="alert" className="text-center text-m-caption text-text-error lg:text-w-caption">
+            {errorMessage}
+          </p>
+        )}
       </div>
     </div>
   )

@@ -10,23 +10,25 @@ export type ReadingInfo = {
 
 /**
  * 내 책장에 담긴 책 한 권
- * - 검색해서 추가한 책: searchBookId가 있음
- * - 직접 추가한 책: 표지 없음
+ * - 직접 추가한 책(isCustom): 표지가 없고 제목·저자를 바꿀 수 있음
  */
 export type ShelfBook = ReadingInfo & {
+  /** 책장에 담긴 책 id (서버 userBookId) */
   id: string
-  searchBookId?: number
+  /** 책 자체의 id (서버 bookId) */
+  bookId: number
+  isCustom: boolean
   title: string
   author: string
   coverUrl?: string
   pageCount: number
-  addedAt: number
   /** 좋아요 표시한 책 (표지 오른쪽 위 하트) */
   isLiked?: boolean
+  // TODO: 책장 목록 API에 없음 (좋아요 API·방 정보 나오면 채움)
   /** 이 책으로 참여 중인 교환독서방 (표지 아래 '교환독서' 띠) */
   roomId?: number
   /** 지금까지 읽은 마지막 쪽 (기록이 없으면 0) */
-  currentPage?: number
+  currentPage: number
 }
 
 /** 책장 상세 '교환독서' 탭: 이 책으로 교환독서방에 남긴 내 생각 */

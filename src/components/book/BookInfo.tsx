@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import type { SearchBookDetail } from '@/types/search'
+import type { SearchBook } from '@/types/search'
 import BookMetaList from './BookMetaList'
 
 type BookInfoProps = {
-  book: SearchBookDetail
+  book: SearchBook & { pageCount?: number }
   /** 모바일에서 제목 옆에 두는 좋아요 버튼 */
   likeButton: ReactNode
   /** 버튼 줄 (모바일은 화면 아래 고정) */
@@ -14,13 +14,17 @@ type BookInfoProps = {
 function BookInfo({ book, likeButton, actions }: BookInfoProps) {
   return (
     <section aria-labelledby="book-title" className="flex gap-4 lg:gap-20">
-      <img
-        src={book.coverUrl}
-        alt=""
-        width={280}
-        height={391}
-        className="h-[164px] w-28 shrink-0 rounded-xl border-[1.5px] border-border-strong object-cover lg:h-[391px] lg:w-[280px] lg:rounded-3xl lg:shadow-[0_2px_12px_0_rgb(0_0_0/0.06)]"
-      />
+      {book.coverUrl ? (
+        <img
+          src={book.coverUrl}
+          alt=""
+          width={280}
+          height={391}
+          className="h-[164px] w-28 shrink-0 rounded-xl border-[1.5px] border-border-strong object-cover lg:h-[391px] lg:w-[280px] lg:rounded-3xl lg:shadow-[0_2px_12px_0_rgb(0_0_0/0.06)]"
+        />
+      ) : (
+        <div className="h-[164px] w-28 shrink-0 rounded-xl border-[1.5px] border-border-strong bg-border-strong lg:h-[391px] lg:w-[280px] lg:rounded-3xl" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-10">
         <div className="flex flex-1 flex-col justify-between gap-3 lg:gap-10">
           <div className="flex items-start gap-2">

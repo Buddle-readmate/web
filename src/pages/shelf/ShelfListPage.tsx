@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import LoadState from '@/components/shared/LoadState'
 import ShelfChips from '@/components/shelf/ShelfChips'
 import ShelfCoverCard from '@/components/shelf/ShelfCoverCard'
 import ShelfListEmpty from '@/components/shelf/ShelfListEmpty'
@@ -6,13 +7,13 @@ import ShelfMenuModalHost from '@/components/shelf/ShelfMenuModalHost'
 import ShelfTitle from '@/components/shelf/ShelfTitle'
 import { SHELF_LIST_FILTERS } from '@/constants/shelf'
 import { useGoBack } from '@/hooks/useGoBack'
-import { useShelfStore } from '@/stores/shelfStore'
+import { useShelf } from '@/hooks/useShelf'
 import type { ShelfBook } from '@/types/shelf'
 import { getListBooks, isShelfListFilter } from '@/utils/shelf'
 
-/** 목록 연도 기준: 읽기 시작한 날 (읽고 싶은 책은 날짜가 없어 책장에 추가한 날) */
+/** 목록 연도 기준: 읽기 시작한 날 (읽고 싶은 책은 날짜가 없어 '전체'에만 나옴) */
 function getListYear(book: ShelfBook) {
-  return book.startDate ? Number(book.startDate.slice(0, 4)) : new Date(book.addedAt).getFullYear()
+  return book.startDate ? Number(book.startDate.slice(0, 4)) : null
 }
 
 /**
@@ -21,12 +22,14 @@ function getListYear(book: ShelfBook) {
  */
 function ShelfListPage() {
   const goBack = useGoBack('/shelf')
-  const books = useShelfStore((state) => state.books)
+  const { books, status, reload } = useShelf()
   const [searchParams, setSearchParams] = useSearchParams()
   const filterParam = searchParams.get('filter')
   const filter = isShelfListFilter(filterParam) ? filterParam : 'reading'
   const filteredBooks = getListBooks(books, filter)
-  const years = [...new Set(filteredBooks.map(getListYear))].sort((a, b) => b - a)
+  const years = [...new Set(filteredBooks.map(getListYear))]
+    .filter((value) => value !== null)
+    .sort((a, b) => b - a)
   const yearParam = Number(searchParams.get('year'))
   const year = years.includes(yearParam) ? yearParam : null
   const listBooks = year
@@ -39,6 +42,17 @@ function ShelfListPage() {
     if (value) next.set('year', String(value))
     else next.delete('year')
     setSearchParams(next, { replace: true })
+  }
+
+  if (status !== 'ready') {
+    return (
+      <LoadState
+        status={status}
+        loadingMessage="책장을 불러오고 있어요"
+        errorMessage="책장을 불러오지 못했어요"
+        onRetry={() => void reload()}
+      />
+    )
   }
 
   return (

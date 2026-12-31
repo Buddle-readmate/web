@@ -7,6 +7,7 @@ import ReadingStreakCard from '@/components/home/ReadingStreakCard'
 import RecentBooks from '@/components/home/RecentBooks'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { HOME_MOCK, HOME_MOCK_EMPTY } from '@/mocks/home'
+import homeGreetingChakjjaki from '@/assets/illustrations/home-greeting-chakjjaki.svg'
 
 function HomePage() {
   const [searchParams] = useSearchParams()
@@ -26,7 +27,15 @@ function HomePage() {
         />
 
         <main className="flex flex-col gap-4 px-6 pt-6 pb-6 lg:gap-8 lg:px-10 lg:pt-9 lg:pb-9 desktop:px-[100px]">
-          <div className="flex flex-col gap-1">
+          <div className="relative flex flex-col gap-1 pr-[91px] lg:pr-0">
+            {/* 모바일: 인사말 오른쪽 책 위 책짹이 (아래 잔디 카드에 살짝 걸침), 글자는 그림 앞에서 줄바꿈 */}
+            <img
+              src={homeGreetingChakjjaki}
+              alt=""
+              width={84}
+              height={105}
+              className="absolute right-[7px] -top-6 z-10 lg:hidden"
+            />
             <h2 className="text-m-head-l text-text-default lg:text-w-head-l">
               {data.nickname}님, 반가워요!
             </h2>

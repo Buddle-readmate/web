@@ -14,6 +14,7 @@ import { POLICIES } from '@/constants/policies'
 import { useGoBack } from '@/hooks/useGoBack'
 import { usePolicyParam } from '@/hooks/usePolicyParam'
 import { useAuthStore } from '@/stores/authStore'
+import { useProfileStore } from '@/stores/profileStore'
 import signupCompleteCheck from '@/assets/illustrations/signup-complete-check.svg'
 
 const STEP = { TERMS: 0, NICKNAME: 1, PROFILE: 2, COMPLETE: 3 } as const
@@ -39,6 +40,7 @@ function SignupPage() {
 
   const isSignedUp = useAuthStore((state) => state.isSignedUp)
   const completeSignup = useAuthStore((state) => state.completeSignup)
+  const setProfileId = useProfileStore((state) => state.setProfileId)
 
   const [agreedTerms, setAgreedTerms] = useState<TermId[]>([])
   const [nickname, setNickname] = useState('')
@@ -67,6 +69,8 @@ function SignupPage() {
     setSearchParams({ step: String(step + 1) }, { replace: step === STEP.PROFILE })
 
   const start = () => {
+    // TODO: 회원가입 API 나오면 고른 책짹이도 같이 보냄 (지금은 이 기기에만 저장)
+    if (profile) setProfileId(profile)
     completeSignup()
     navigate('/', { replace: true })
   }

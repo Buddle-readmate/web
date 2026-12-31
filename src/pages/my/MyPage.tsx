@@ -86,7 +86,7 @@ function MyPage() {
         {/* 모바일 */}
         <main className="flex flex-col gap-[18px] px-6 pt-3 pb-6 lg:hidden">
           <section className="flex flex-col items-center gap-2.5">
-            <CharacterAvatar className="size-24 bg-brown-100" />
+            <CharacterAvatar className="size-24" />
             <h2 className="text-m-head-m font-medium text-text-default">{data.nickname}</h2>
           </section>
 
@@ -109,7 +109,7 @@ function MyPage() {
           <div className="flex items-stretch gap-6">
             <aside className="flex w-[264px] shrink-0 flex-col gap-6 rounded-2xl bg-surface-gray-light px-5 pt-8 pb-5">
               <div className="flex flex-1 flex-col items-center justify-center gap-5">
-                <CharacterAvatar className="size-[140px] bg-brown-100" />
+                <CharacterAvatar className="size-[140px]" />
                 <p className="text-w-label-m font-semibold text-text-default">{data.nickname}</p>
               </div>
               <SettingsList onSettingsClick={openSettings} onLogout={openLogout} />

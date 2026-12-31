@@ -23,20 +23,17 @@ export function splitByQuery(text: string, query: string) {
   ].filter((part) => part.text !== '')
 }
 
-/** 검색 결과: 제목 일치(책) / 저자 일치(작가) / 둘 중 하나라도 일치(전체) */
-export function searchBooks(books: SearchBook[], query: string) {
+/** 검색 결과 나누기: 서버가 찾은 책 전체 / 제목 일치(책) / 저자 일치(작가) */
+export function groupSearchResults(books: SearchBook[], query: string) {
   const byTitle = books.filter((book) => includesQuery(book.title, query))
   const byAuthor = books.filter((book) => includesQuery(book.author, query))
-  const all = books.filter((book) => byTitle.includes(book) || byAuthor.includes(book))
-  return { all, title: byTitle, author: byAuthor }
+  return { all: books, title: byTitle, author: byAuthor }
 }
 
 /** 입력 중 추천 검색어: 제목에 입력한 글자가 들어 있는 책 제목 */
 export function getSuggestions(books: SearchBook[], query: string, limit = 10) {
-  return books
-    .filter((book) => includesQuery(book.title, query))
-    .map((book) => book.title)
-    .slice(0, limit)
+  const titles = books.filter((book) => includesQuery(book.title, query)).map((book) => book.title)
+  return [...new Set(titles)].slice(0, limit)
 }
 
 /** 최근 검색어 날짜 표시 (MM.DD) */

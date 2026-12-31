@@ -1,19 +1,14 @@
 /** 책 검색 결과 한 권 */
 export type SearchBook = {
-  id: number
+  /** 목록 key·상세 주소 (ISBN, 내가 직접 등록했던 책은 'custom-책id') */
+  id: string
+  /** 내가 직접 등록했던 책만 있음 (이미 서버에 등록된 책) */
+  bookId?: number
+  isbn?: string
   title: string
   author: string
-  coverUrl: string
-}
-
-/** 검색 상세에서 보여주는 책 정보 (publishedAt: 'YYYY-MM-DD') */
-export type SearchBookDetail = SearchBook & {
-  category: string
-  publishedAt: string
-  publisher: string
-  isbn: string
-  pageCount: number
-  description: string
+  publisher?: string
+  coverUrl?: string
 }
 
 /** 최근 검색어 (searchedAt: 검색한 시각, ms) */

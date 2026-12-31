@@ -121,12 +121,12 @@ function getYear(date?: string) {
   return date ? Number(date.slice(0, 4)) : null
 }
 
-/** 오른쪽 목록 (읽는 중·읽고 싶은), 최근 추가 순 */
+/** 오른쪽 목록 (읽는 중·읽고 싶은), 최근 추가 순 (추가한 날짜가 없어 나중에 생긴 id부터) */
 export function getListBooks(books: ShelfBook[], filter: ShelfListFilter) {
   const statuses: ReadStatus[] = filter === 'all' ? ['reading', 'want'] : [filter]
   return books
     .filter((book) => statuses.includes(book.status))
-    .sort((a, b) => b.addedAt - a.addedAt)
+    .sort((a, b) => Number(b.id) - Number(a.id))
 }
 
 export function isShelfListFilter(value: string | null): value is ShelfListFilter {

@@ -46,7 +46,7 @@ function FullBookshelf({ books }: { books: ShelfBook[] }) {
               {isLast && <ShelfEndMessage className={isEndOnly ? '' : 'lg:ml-6'} />}
             </div>
             <span
-              className={`rounded-b-sm bg-brown-700 lg:h-3 lg:w-full ${isEndOnly ? 'h-1.5 w-[311px]' : 'h-2 w-full'}`}
+              className={`rounded-b-sm bg-brown-700 lg:h-3 lg:w-full ${isEndOnly ? 'h-1.5 w-full max-w-[311px] lg:max-w-none' : 'h-2 w-full'}`}
             />
           </div>
         )
@@ -55,16 +55,16 @@ function FullBookshelf({ books }: { books: ShelfBook[] }) {
   )
 }
 
-/** 마지막 칸 끝 책짹이 + 안내 */
+/** 마지막 칸 끝 책짹이 + 안내 (모바일 311px보다 좁은 화면에서는 그림이 줄어듦) */
 function ShelfEndMessage({ className = '' }: { className?: string }) {
   return (
-    <div className={`flex shrink-0 items-end gap-3 px-1 lg:gap-6 lg:px-0 ${className}`}>
+    <div className={`flex min-w-0 items-end gap-3 px-1 lg:gap-6 lg:px-0 ${className}`}>
       <img
         src={shelfEndChakjjaki}
         alt=""
         width={247}
         height={161}
-        className="h-auto w-[136px] lg:w-[247px]"
+        className="h-auto w-[136px] min-w-0 shrink lg:w-[247px] lg:shrink-0"
       />
       <div className="flex flex-col gap-0.5 pb-3.5 whitespace-nowrap lg:gap-1 lg:pb-6">
         <p className="text-w-label-s text-text-secondary lg:text-w-head-m">

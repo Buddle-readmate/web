@@ -152,10 +152,17 @@ function getShelfBookYear(book: ShelfBook) {
   return getYear(book.status === 'done' ? book.endDate : book.startDate)
 }
 
-/** 내 책장 상세 연도 선택지 (올해 + 책이 있는 연도, 최근 연도부터) */
+/**
+ * 내 책장 상세 연도 선택지 (올해 + 책이 있는 연도, 최근 연도부터)
+ * 기본 연도: 책이 있는 가장 최근 연도 (없으면 올해)
+ */
 export function getShelfYears(books: ShelfBook[]) {
-  const years = books.map(getShelfBookYear).filter((year) => year !== null)
-  return [...new Set([new Date().getFullYear(), ...years])].sort((a, b) => b - a)
+  const recordYears = [
+    ...new Set(books.map(getShelfBookYear).filter((year) => year !== null)),
+  ].sort((a, b) => b - a)
+  const thisYear = new Date().getFullYear()
+  const years = [...new Set([thisYear, ...recordYears])].sort((a, b) => b - a)
+  return { years, recordYears, defaultYear: recordYears[0] ?? thisYear }
 }
 
 /**

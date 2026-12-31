@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import icPlus from '@/assets/icons/ic-plus.svg'
@@ -18,20 +18,30 @@ import { getShelfBooks, getShelfYears, isShelfBooksFilter } from '@/utils/shelf'
 /**
  * 내 책장 상세: 책장 전체 (피그마 책장_내책장 상세 / M_책장_내책장 상세)
  * - 하단 탭바가 있는 화면 (MainLayout)
- * - 독서 상태 필터는 주소 ?status=, 연도는 선택 시트로 고름 (책장 메인에서 ?year=로 들어올 수 있음)
+ * - 독서 상태는 주소 ?status=, 연도는 ?year= (없으면 책이 있는 가장 최근 연도)
  */
 function ShelfBooksPage() {
   const goBack = useGoBack('/shelf')
   const { books, status, reload } = useShelf()
   const [searchParams, setSearchParams] = useSearchParams()
   const sheet = useOverlayParam('sheet')
-  const [pickedYear, setPickedYear] = useState(() => Number(searchParams.get('year')))
+  // 시트에서 고른 연도: 시트가 닫혀 주소가 돌아온 뒤에 ?year=로 저장 (책 상세 갔다 와도 유지)
+  const pendingYear = useRef<number | null>(null)
 
-  const years = getShelfYears(books)
-  const year = years.includes(pickedYear) ? pickedYear : years[0]
+  const { years, recordYears, defaultYear } = getShelfYears(books)
+  const yearParam = Number(searchParams.get('year'))
+  const year = years.includes(yearParam) ? yearParam : defaultYear
   const statusParam = searchParams.get('status')
   const filter = isShelfBooksFilter(statusParam) ? statusParam : 'all'
   const shelfBooks = getShelfBooks(books, filter, year)
+
+  useEffect(() => {
+    if (pendingYear.current === null || searchParams.has('sheet')) return
+    const params = new URLSearchParams(searchParams)
+    params.set('year', String(pendingYear.current))
+    pendingYear.current = null
+    setSearchParams(params, { replace: true })
+  }, [searchParams, setSearchParams])
 
   if (status !== 'ready') {
     return (
@@ -119,10 +129,10 @@ function ShelfBooksPage() {
 
       {sheet.value === 'year' && (
         <YearSelectSheet
-          years={years.map((value) => ({ year: value, hasRecords: true }))}
+          years={years.map((value) => ({ year: value, hasRecords: recordYears.includes(value) }))}
           selected={year}
           onSelect={(next) => {
-            setPickedYear(next)
+            pendingYear.current = next
             sheet.close()
           }}
           onClose={sheet.close}

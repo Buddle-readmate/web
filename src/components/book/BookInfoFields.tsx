@@ -7,6 +7,8 @@ type BookInfoFieldsProps = ReturnType<typeof useBookInfoInput> & {
   /** 입력칸 id 앞부분 (한 화면에 두 번 쓰일 때 겹치지 않게) */
   idPrefix: string
   autoFocus?: boolean
+  /** 제목·저자는 보기만 하고 총 페이지 수만 바꿈 */
+  pagesOnly?: boolean
 }
 
 /** 책 제목 · 저자 이름 · 총 페이지 수 입력칸 */
@@ -19,6 +21,7 @@ function BookInfoFields({
   setPages,
   idPrefix,
   autoFocus = false,
+  pagesOnly = false,
 }: BookInfoFieldsProps) {
   const fields = [
     {
@@ -57,12 +60,13 @@ function BookInfoFields({
           <input
             id={`${idPrefix}-${field.key}`}
             autoComplete="off"
-            autoFocus={autoFocus && index === 0}
+            autoFocus={autoFocus && index === (pagesOnly ? 2 : 0)}
+            readOnly={pagesOnly && field.key !== 'pages'}
             inputMode={field.key === 'pages' ? 'numeric' : undefined}
             value={field.value}
             onChange={(event) => field.onChange(event.target.value)}
             placeholder={field.placeholder}
-            className={shelfInputClassName}
+            className={`${shelfInputClassName} read-only:bg-surface-gray-light read-only:text-text-weak`}
           />
         </div>
       ))}

@@ -1,17 +1,22 @@
-import chakjjaki from '@/assets/characters/chakjjaki-placeholder.svg'
+import { PROFILE_IMAGES, type ProfileId } from '@/constants/profile'
+import { useProfileStore } from '@/stores/profileStore'
 
 type CharacterAvatarProps = {
-  /** 원 크기·배경 (예: 'size-24 bg-gray-200') */
+  /** 보여줄 책짹이 (없으면 내가 고른 책짹이) */
+  profileId?: ProfileId
+  /** 원 크기 (예: 'size-24') */
   className?: string
 }
 
-// TODO: 책짹이 캐릭터 이미지 나오면 선택한 캐릭터로 교체 (지금은 시안의 placeholder)
-/** 동그란 배경 안의 책짹이. 캐릭터는 원 지름의 약 45% (시안 96px 원 → 43.5px) */
-function CharacterAvatar({ className = '' }: CharacterAvatarProps) {
+/** 동그란 책짹이 프로필 */
+function CharacterAvatar({ profileId, className = '' }: CharacterAvatarProps) {
+  const myProfileId = useProfileStore((state) => state.profileId)
   return (
-    <span className={`flex shrink-0 items-center justify-center rounded-full ${className}`}>
-      <img src={chakjjaki} alt="" className="h-[51.4%] w-[45.3%]" />
-    </span>
+    <img
+      src={PROFILE_IMAGES[profileId ?? myProfileId].avatar}
+      alt=""
+      className={`shrink-0 rounded-full ${className}`}
+    />
   )
 }
 

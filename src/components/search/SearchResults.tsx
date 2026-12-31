@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import HighlightText from '@/components/search/HighlightText'
-import type { SearchBook, SearchTab } from '@/types/search'
-import { searchBooks } from '@/utils/search'
+import LoadState from '@/components/shared/LoadState'
+import { useBookSearch } from '@/hooks/useBookSearch'
+import type { SearchTab } from '@/types/search'
+import { groupSearchResults } from '@/utils/search'
 
 type SearchResultsProps = {
   query: string
-  books: SearchBook[]
   /** 결과 없음 화면의 '책 직접 추가하기' */
   onDirectAdd: () => void
 }
@@ -18,11 +19,25 @@ const TABS: { value: SearchTab; label: string }[] = [
 ]
 
 /** 검색 결과: 전체 · 책 · 작가 탭 + 표지 목록 (결과가 없으면 안내) */
-function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
+function SearchResults({ query, onDirectAdd }: SearchResultsProps) {
   const [tab, setTab] = useState<SearchTab>('all')
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const results = searchBooks(books, query)
+  const { books, isEnd, status, loadMore, retry } = useBookSearch(query)
+  const results = groupSearchResults(books, query)
   const visibleBooks = results[tab]
+
+  // 처음 불러오는 중이거나 첫 결과부터 실패 (더 보기 실패는 목록 아래에 표시)
+  if (status !== 'ready' && books.length === 0) {
+    return (
+      <LoadState
+        status={status}
+        loadingMessage="책을 찾고 있어요"
+        errorMessage="검색하지 못했어요"
+        onRetry={retry}
+        className="h-[322px]"
+      />
+    )
+  }
 
   // 좌우 화살표로 탭 이동 (WAI-ARIA 탭 패턴)
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -59,7 +74,9 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
               onClick={() => setTab(value)}
               className={`flex flex-1 items-center justify-center border-b-[3px] text-m-label-s/[22px] font-semibold lg:-mb-0.5 lg:flex-none lg:border-b-2 lg:p-2 lg:text-w-label-l lg:font-medium ${isSelected ? 'border-surface-inverse text-text-default lg:border-text-green' : 'border-border-strong text-text-weak lg:border-transparent'}`}
             >
+              {/* 더 불러올 결과가 있으면 '30+' */}
               {label} {results[value].length}
+              {!isEnd && '+'}
             </button>
           )
         })}
@@ -88,14 +105,23 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-x-3 gap-y-5 pt-2 lg:grid-cols-[repeat(auto-fill,128px)] lg:gap-6 lg:pt-0">
             {visibleBooks.map((book) => (
               <li key={book.id}>
-                <Link to={`/books/${book.id}`} className="flex flex-col gap-2">
-                  <img
-                    src={book.coverUrl}
-                    alt=""
-                    width={128}
-                    height={192}
-                    className="aspect-[106/151] w-full rounded-sm object-cover shadow-[0_4px_10px_0_rgb(0_0_0/0.1)] lg:aspect-auto lg:h-48 lg:w-32 lg:rounded-lg lg:border-[1.5px] lg:border-border-strong lg:shadow-weak"
-                  />
+                <Link
+                  to={`/books/${encodeURIComponent(book.id)}`}
+                  state={{ book }}
+                  className="flex flex-col gap-2"
+                >
+                  {book.coverUrl ? (
+                    <img
+                      src={book.coverUrl}
+                      alt=""
+                      loading="lazy"
+                      width={128}
+                      height={192}
+                      className="aspect-[106/151] w-full rounded-sm object-cover shadow-[0_4px_10px_0_rgb(0_0_0/0.1)] lg:aspect-auto lg:h-48 lg:w-32 lg:rounded-lg lg:border-[1.5px] lg:border-border-strong lg:shadow-weak"
+                    />
+                  ) : (
+                    <div className="aspect-[106/151] w-full rounded-sm bg-border-strong lg:aspect-auto lg:h-48 lg:w-32 lg:rounded-lg" />
+                  )}
                   <div className="flex flex-col lg:px-0.5">
                     <p className="text-m-label-s font-semibold [overflow-wrap:anywhere] text-text-default lg:text-w-label-l lg:font-medium">
                       <HighlightText text={book.title} query={query} />
@@ -108,6 +134,26 @@ function SearchResults({ query, books, onDirectAdd }: SearchResultsProps) {
               </li>
             ))}
           </ul>
+        )}
+
+        {/* TODO: 결과를 더 불러오는 버튼은 시안이 없어 임시 모양 (디자인 확인 필요) */}
+        {!isEnd && (
+          <div className="flex flex-col items-center gap-2 pt-6">
+            {status === 'error' && (
+              <p role="alert" className="text-m-caption text-text-error lg:text-w-caption">
+                더 불러오지 못했어요
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={status === 'error' ? retry : loadMore}
+              disabled={status === 'loading'}
+              aria-busy={status === 'loading'}
+              className="flex h-12 items-center rounded-2xl bg-action-white px-7 text-m-label-m text-text-secondary disabled:opacity-60 lg:text-w-label-m"
+            >
+              {status === 'loading' ? '불러오는 중…' : status === 'error' ? '다시 시도' : '더 보기'}
+            </button>
+          </div>
         )}
       </div>
     </div>

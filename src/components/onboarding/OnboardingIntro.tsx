@@ -2,6 +2,9 @@ import IndicatorDot from '@/components/onboarding/IndicatorDot'
 import Button from '@/components/shared/Button'
 
 type OnboardingIntroProps = {
+  illustration: string
+  /** 모바일 카드 안 그림 폭 (시안 비율) */
+  illustrationClassName: string
   title: string[]
   description: string[]
   total: number
@@ -9,12 +12,22 @@ type OnboardingIntroProps = {
   onNext: () => void
 }
 
-function OnboardingIntro({ title, description, total, current, onNext }: OnboardingIntroProps) {
+function OnboardingIntro({
+  illustration,
+  illustrationClassName,
+  title,
+  description,
+  total,
+  current,
+  onNext,
+}: OnboardingIntroProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-none lg:gap-16">
       <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 lg:flex-none lg:px-0">
-        {/* 모바일 일러스트 자리 (PC는 왼쪽 큰 박스) */}
-        <div className="h-[300px] w-full shrink-0 rounded-2xl bg-surface-white lg:hidden" />
+        {/* 모바일 일러스트 (PC는 왼쪽 큰 칸) */}
+        <div className="flex h-[300px] w-full shrink-0 items-center justify-center rounded-3xl bg-surface-brown lg:hidden">
+          <img src={illustration} alt="" className={`h-auto ${illustrationClassName}`} />
+        </div>
 
         <div className="flex w-full flex-col gap-3 text-center lg:gap-4 lg:text-left">
           <h1 className="text-m-head-l text-text-default lg:text-w-head-l">

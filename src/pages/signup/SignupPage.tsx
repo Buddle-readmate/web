@@ -14,6 +14,8 @@ import { POLICIES } from '@/constants/policies'
 import { useGoBack } from '@/hooks/useGoBack'
 import { usePolicyParam } from '@/hooks/usePolicyParam'
 import { useAuthStore } from '@/stores/authStore'
+import { useProfileStore } from '@/stores/profileStore'
+import signupCompleteCheck from '@/assets/illustrations/signup-complete-check.svg'
 
 const STEP = { TERMS: 0, NICKNAME: 1, PROFILE: 2, COMPLETE: 3 } as const
 const INPUT_STEP_COUNT = 3
@@ -38,6 +40,7 @@ function SignupPage() {
 
   const isSignedUp = useAuthStore((state) => state.isSignedUp)
   const completeSignup = useAuthStore((state) => state.completeSignup)
+  const setProfileId = useProfileStore((state) => state.setProfileId)
 
   const [agreedTerms, setAgreedTerms] = useState<TermId[]>([])
   const [nickname, setNickname] = useState('')
@@ -66,17 +69,20 @@ function SignupPage() {
     setSearchParams({ step: String(step + 1) }, { replace: step === STEP.PROFILE })
 
   const start = () => {
+    // TODO: 회원가입 API 나오면 고른 책짹이도 같이 보냄 (지금은 이 기기에만 저장)
+    if (profile) setProfileId(profile)
     completeSignup()
     navigate('/', { replace: true })
   }
 
   if (step === STEP.COMPLETE) {
     return (
-      <div className="flex min-h-dvh flex-col bg-surface-page lg:items-center lg:pt-20">
-        <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col lg:h-[574px] lg:w-[520px] lg:max-w-none lg:flex-none lg:justify-between">
-          <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 lg:flex-none">
-            {/* 완료 일러스트 자리 */}
-            <div className="h-[300px] w-full rounded-2xl bg-surface-white" />
+      <div className="flex min-h-dvh flex-col bg-surface-page lg:items-center lg:justify-center">
+        <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col lg:w-[520px] lg:max-w-none lg:flex-none">
+          <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 lg:flex-none lg:gap-10">
+            <div className="flex h-[102px] items-center">
+              <img src={signupCompleteCheck} alt="" width={84} height={84} />
+            </div>
             <div className="w-full text-center">
               <StepTitle
                 title="가입이 완료되었어요!"
@@ -84,7 +90,7 @@ function SignupPage() {
               />
             </div>
           </main>
-          <footer className="px-6 pt-4 pb-[52px]">
+          <footer className="px-6 pt-4 pb-[52px] lg:pt-[50px]">
             <Button onClick={start}>버들 시작하기</Button>
           </footer>
         </div>

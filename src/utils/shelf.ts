@@ -1,5 +1,11 @@
-import { SHELF_LIST_FILTERS } from '@/constants/shelf'
-import type { ReadStatus, ShelfBook, ShelfBookAction, ShelfListFilter } from '@/types/shelf'
+import { SHELF_BOOKS_FILTERS, SHELF_LIST_FILTERS } from '@/constants/shelf'
+import type {
+  ReadStatus,
+  ShelfBook,
+  ShelfBookAction,
+  ShelfBooksFilter,
+  ShelfListFilter,
+} from '@/types/shelf'
 
 // 책등 크기 (피그마 W/Shelf/Item 책장_메인 기준, 폭 × 높이)
 const SPINE_SIZES = [
@@ -73,19 +79,40 @@ export function getSpineStyle(id: string): SpineStyle {
   }
 }
 
-export function getSpineSlotWidth(style: SpineStyle) {
-  return style.tilted ? TILTED_SPINE_SLOT : style.width
+/** 모바일 내 책장 상세 책등 크기 비율 (피그마 M_책장_내책장 상세: 192px 책등 → 130px) */
+export const MOBILE_SPINE_SCALE = 130 / 192
+
+/** 비율만큼 줄인 책등 크기 */
+export function scaleSpine(style: SpineStyle, scale: number): SpineStyle {
+  if (scale === 1) return style
+  return {
+    ...style,
+    width: Math.round(style.width * scale),
+    height: Math.round(style.height * scale),
+  }
+}
+
+export function getSpineSlotWidth(style: SpineStyle, scale = 1) {
+  return Math.round((style.tilted ? TILTED_SPINE_SLOT : style.width) * scale)
 }
 
 /**
- * 책등을 선반 폭에 맞게 줄로 나누기 (마지막 줄 끝에는 책등 장식 칸이 들어갈 자리를 남김)
- * maxRows가 있으면 그 줄 수까지만
+ * 책등을 선반 폭에 맞게 줄로 나누기 (마지막 줄 끝에는 장식 칸이 들어갈 자리를 남김)
+ * maxRows가 있으면 그 줄 수까지만, scale은 책등 크기 비율, decorationWidth는 장식 칸 폭
  */
-export function packShelfRows(books: ShelfBook[], rowWidth: number, maxRows?: number) {
+export function packShelfRows(
+  books: ShelfBook[],
+  rowWidth: number,
+  {
+    maxRows,
+    scale = 1,
+    decorationWidth = SHELF_DECORATION_WIDTH,
+  }: { maxRows?: number; scale?: number; decorationWidth?: number } = {},
+) {
   const rows: ShelfBook[][] = [[]]
   let used = 0
   for (const book of books) {
-    const width = getSpineSlotWidth(getSpineStyle(book.id))
+    const width = getSpineSlotWidth(getSpineStyle(book.id), scale)
     if (used + width > rowWidth && rows[rows.length - 1].length > 0) {
       rows.push([])
       used = 0
@@ -94,7 +121,7 @@ export function packShelfRows(books: ShelfBook[], rowWidth: number, maxRows?: nu
     used += width
   }
   // 장식 칸이 마지막 줄에 안 들어가면 새 줄
-  const hasDecorationRoom = used + SHELF_DECORATION_WIDTH <= rowWidth
+  const hasDecorationRoom = used + decorationWidth <= rowWidth
   const packed = hasDecorationRoom ? rows : [...rows, []]
   const limited = maxRows ? packed.slice(0, maxRows) : packed
   const showsDecoration = limited.length === packed.length
@@ -115,6 +142,39 @@ export function getFinishedYears(books: ShelfBook[]) {
     .filter((book) => book.status === 'done' && book.endDate)
     .map((book) => getYear(book.endDate)!)
   return [...new Set(years)].sort((a, b) => b - a)
+}
+
+/**
+ * 내 책장 상세에서 책이 속한 연도: 완독은 완독일, 읽는 중은 시작일
+ * 읽고 싶은 책은 날짜가 없어 연도가 없음
+ */
+function getShelfBookYear(book: ShelfBook) {
+  return getYear(book.status === 'done' ? book.endDate : book.startDate)
+}
+
+/** 내 책장 상세 연도 선택지 (올해 + 책이 있는 연도, 최근 연도부터) */
+export function getShelfYears(books: ShelfBook[]) {
+  const years = books.map(getShelfBookYear).filter((year) => year !== null)
+  return [...new Set([new Date().getFullYear(), ...years])].sort((a, b) => b - a)
+}
+
+/**
+ * 내 책장 상세 책장에 꽂을 책 (상태 필터 + 연도), 최근 날짜 순
+ * TODO: 연도 기준 디자인 확인 필요. 날짜가 없는 읽고 싶은 책은 연도와 상관없이 보여줌
+ */
+export function getShelfBooks(books: ShelfBook[], filter: ShelfBooksFilter, year: number) {
+  const dateOf = (book: ShelfBook) => (book.status === 'done' ? book.endDate : book.startDate) ?? ''
+  return books
+    .filter((book) => filter === 'all' || book.status === filter)
+    .filter((book) => {
+      const bookYear = getShelfBookYear(book)
+      return bookYear === null || bookYear === year
+    })
+    .sort((a, b) => dateOf(b).localeCompare(dateOf(a)) || Number(b.id) - Number(a.id))
+}
+
+export function isShelfBooksFilter(value: string | null): value is ShelfBooksFilter {
+  return SHELF_BOOKS_FILTERS.some((filter) => filter.value === value)
 }
 
 function getYear(date?: string) {

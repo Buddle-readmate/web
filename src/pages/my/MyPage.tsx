@@ -146,6 +146,7 @@ function MyPage() {
       {sheet.value === 'year' && (
         <YearSelectSheet
           years={data.years}
+          description="선택한 연도의 독서 통계를 보여줘요"
           selected={year}
           onSelect={(next) => {
             setYear(next)

@@ -1,21 +1,37 @@
-import { useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import icBack from '@/assets/icons/ic-back.svg'
+import icPlus from '@/assets/icons/ic-plus.svg'
+import YearSelectButton from '@/components/my/YearSelectButton'
+import YearSelectSheet from '@/components/my/YearSelectSheet'
+import RoomEmptyState from '@/components/room/RoomEmptyState'
 import LoadState from '@/components/shared/LoadState'
-import Bookshelf from '@/components/shelf/Bookshelf'
+import MaskIcon from '@/components/shared/MaskIcon'
+import FullBookshelf from '@/components/shelf/FullBookshelf'
 import ShelfChips from '@/components/shelf/ShelfChips'
-import ShelfTitle from '@/components/shelf/ShelfTitle'
+import { SHELF_BOOKS_FILTERS } from '@/constants/shelf'
 import { useGoBack } from '@/hooks/useGoBack'
+import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useShelf } from '@/hooks/useShelf'
-import { getFinishedBooks, getFinishedYears } from '@/utils/shelf'
+import { getShelfBooks, getShelfYears, isShelfBooksFilter } from '@/utils/shelf'
 
-/** 내 책장 상세: 완독한 책 책장 전체 (연도 필터는 주소 ?year=에 저장) */
+/**
+ * 내 책장 상세: 책장 전체 (피그마 책장_내책장 상세 / M_책장_내책장 상세)
+ * - 하단 탭바가 있는 화면 (MainLayout)
+ * - 독서 상태 필터는 주소 ?status=, 연도는 선택 시트로 고름 (책장 메인에서 ?year=로 들어올 수 있음)
+ */
 function ShelfBooksPage() {
   const goBack = useGoBack('/shelf')
   const { books, status, reload } = useShelf()
   const [searchParams, setSearchParams] = useSearchParams()
-  const years = getFinishedYears(books)
-  const yearParam = Number(searchParams.get('year'))
-  const year = years.includes(yearParam) ? yearParam : null
-  const finishedBooks = getFinishedBooks(books, year)
+  const sheet = useOverlayParam('sheet')
+  const [pickedYear, setPickedYear] = useState(() => Number(searchParams.get('year')))
+
+  const years = getShelfYears(books)
+  const year = years.includes(pickedYear) ? pickedYear : years[0]
+  const statusParam = searchParams.get('status')
+  const filter = isShelfBooksFilter(statusParam) ? statusParam : 'all'
+  const shelfBooks = getShelfBooks(books, filter, year)
 
   if (status !== 'ready') {
     return (
@@ -28,26 +44,91 @@ function ShelfBooksPage() {
     )
   }
 
+  const changeFilter = (next: string) => {
+    const params = new URLSearchParams(searchParams)
+    if (next === 'all') params.delete('status')
+    else params.set('status', next)
+    setSearchParams(params, { replace: true })
+  }
+
   return (
-    <div className="min-h-dvh bg-surface-page">
-      <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-6 pt-6 pb-20 lg:px-10 lg:pt-[100px]">
+    <>
+      {/* 모바일: 뒤로 + 제목 + 책 추가 */}
+      <header className="flex h-14 items-center gap-2 pr-6 pl-4 lg:hidden">
+        <button type="button" aria-label="뒤로" onClick={goBack}>
+          <img src={icBack} alt="" className="size-6" />
+        </button>
+        <h1 className="flex flex-1 items-center gap-1.5 text-m-head-m">
+          <span className="text-text-default">내 책장</span>
+          <span className="text-text-green">{shelfBooks.length}</span>
+        </h1>
+        <Link
+          to="/search"
+          className="flex items-center gap-1 rounded-full bg-action-green py-[7px] pr-3 pl-2.5 text-caption font-semibold text-text-contrast"
+        >
+          <MaskIcon src={icPlus} className="size-3.5 bg-text-contrast" />책 추가
+        </Link>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[1096px] flex-col gap-3 px-6 pt-1 lg:gap-6 lg:px-10 lg:pt-[100px]">
         <div className="flex flex-col gap-6">
-          <ShelfTitle as="h1" title="내 책장" count={finishedBooks.length} onBack={goBack} />
-          <ShelfChips
-            label="완독 연도"
-            options={[
-              { value: 0, label: '전체' },
-              ...years.map((value) => ({ value, label: String(value) })),
-            ]}
-            value={year ?? 0}
-            onChange={(value) =>
-              setSearchParams(value ? { year: String(value) } : {}, { replace: true })
-            }
-          />
+          {/* 웹: 뒤로 + 제목 */}
+          <div className="hidden items-center gap-3 lg:flex">
+            <button type="button" aria-label="뒤로" onClick={goBack}>
+              <img src={icBack} alt="" className="size-7" />
+            </button>
+            <h1 className="flex items-center gap-2 text-w-head-l">
+              <span className="text-text-default">내 책장</span>
+              <span className="text-text-green">{shelfBooks.length}</span>
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex-1">
+              <ShelfChips
+                label="독서 상태"
+                options={SHELF_BOOKS_FILTERS}
+                value={filter}
+                onChange={changeFilter}
+                small
+              />
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <YearSelectButton year={year} onClick={() => sheet.open('year')} small />
+              <Link
+                to="/search"
+                className="hidden h-11 items-center gap-1.5 rounded-xl bg-action-green pr-[18px] pl-4 text-w-body-l-medium font-medium text-text-contrast lg:flex"
+              >
+                <MaskIcon src={icPlus} className="size-[18px] bg-text-contrast" />책 추가하기
+              </Link>
+            </div>
+          </div>
         </div>
-        <Bookshelf books={finishedBooks} />
+
+        {shelfBooks.length === 0 ? (
+          <RoomEmptyState
+            title="아직 읽은 책이 없어요"
+            description="책을 검색하고 나의 독서를 기록해보세요"
+            smallDescription
+            className="pt-[140px] lg:py-[136px]"
+          />
+        ) : (
+          <FullBookshelf books={shelfBooks} />
+        )}
       </main>
-    </div>
+
+      {sheet.value === 'year' && (
+        <YearSelectSheet
+          years={years.map((value) => ({ year: value, hasRecords: true }))}
+          selected={year}
+          onSelect={(next) => {
+            setPickedYear(next)
+            sheet.close()
+          }}
+          onClose={sheet.close}
+        />
+      )}
+    </>
   )
 }
 

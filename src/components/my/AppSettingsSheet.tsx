@@ -24,6 +24,8 @@ type AppSettingsSheetProps = {
   onClose: () => void
   /** 모바일 앱 설정 화면 아래 '로그아웃' (웹은 마이페이지 왼쪽 목록에 있음) */
   onLogout: () => void
+  /** '회원 탈퇴' (모바일·웹 공통) */
+  onWithdraw: () => void
 }
 
 /** 앱 설정 안에서 바꿔 보는 화면 (캐릭터 선택은 시안, 알림·목표는 기존 입력 칸 재사용) */
@@ -53,6 +55,7 @@ function AppSettingsSheet({
   onSave,
   onClose,
   onLogout,
+  onWithdraw,
 }: AppSettingsSheetProps) {
   const titleId = useId()
   const { dialogRef, trapFocus } = useModal(onClose)
@@ -220,9 +223,9 @@ function AppSettingsSheet({
               <span aria-hidden className="text-caption font-normal text-border-strong lg:hidden">
                 |
               </span>
-              {/* TODO: 회원 탈퇴 화면 시안 나오면 연결 */}
               <button
                 type="button"
+                onClick={onWithdraw}
                 className="text-caption text-text-weak lg:text-m-body-m lg:font-medium"
               >
                 회원 탈퇴

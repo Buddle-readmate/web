@@ -20,7 +20,7 @@ function ExchangeSection({ rooms, className = '' }: ExchangeSectionProps) {
       <SectionHeader title="진행 중인 교환독서" count={rooms.length} onMore={goRooms} />
 
       {rooms.length === 0 ? (
-        <div className="relative flex h-32 flex-col gap-3.5 rounded-2xl bg-surface-green p-4 lg:h-[194px] lg:justify-between lg:gap-0 lg:p-6">
+        <div className="relative flex min-h-32 flex-col gap-3.5 rounded-2xl bg-surface-green p-4 lg:h-[194px] lg:justify-between lg:gap-0 lg:p-6">
           {/* 모바일: 오른쪽 위 책 읽는 책짹이 둘 */}
           <img
             src={homeInviteChakjjaki}
@@ -29,7 +29,8 @@ function ExchangeSection({ rooms, className = '' }: ExchangeSectionProps) {
             height={56}
             className="absolute top-3.5 right-[23px] lg:hidden"
           />
-          <div className="flex flex-col lg:gap-1">
+          {/* 좁은 화면에서도 글자가 오른쪽 그림과 겹치지 않게 그림 폭만큼 비움 */}
+          <div className="flex flex-col pr-[140px] lg:gap-1 lg:pr-0">
             <h3 className="text-m-label-l text-text-default lg:text-w-label-l">
               책짹이를 초대해요
             </h3>

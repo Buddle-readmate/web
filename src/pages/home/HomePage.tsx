@@ -27,8 +27,8 @@ function HomePage() {
         />
 
         <main className="flex flex-col gap-4 px-6 pt-6 pb-6 lg:gap-8 lg:px-10 lg:pt-9 lg:pb-9 desktop:px-[100px]">
-          <div className="relative flex flex-col gap-1">
-            {/* 모바일: 인사말 오른쪽 책 위 책짹이 (아래 잔디 카드에 살짝 걸침) */}
+          <div className="relative flex flex-col gap-1 pr-[91px] lg:pr-0">
+            {/* 모바일: 인사말 오른쪽 책 위 책짹이 (아래 잔디 카드에 살짝 걸침), 글자는 그림 앞에서 줄바꿈 */}
             <img
               src={homeGreetingChakjjaki}
               alt=""

@@ -17,12 +17,13 @@ const LOGIN_FAILED: Record<SocialProvider, string> = {
 const loginRequests = new Map<string, Promise<LoginResult>>()
 
 function requestLogin(provider: SocialProvider, code: string, state: string | null) {
-  let request = loginRequests.get(code)
+  const key = `${provider}:${code}`
+  let request = loginRequests.get(key)
   if (!request) {
-    request = consumeOAuthState(state)
+    request = consumeOAuthState(provider, state)
       ? loginWithSocial(provider, code)
       : Promise.reject(new Error('잘못된 로그인 요청이에요. 처음부터 다시 시도해 주세요.'))
-    loginRequests.set(code, request)
+    loginRequests.set(key, request)
   }
   return request
 }

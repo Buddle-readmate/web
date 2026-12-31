@@ -23,7 +23,7 @@ const getRedirectUri = (provider: SocialProvider) =>
 export function startSocialLogin(provider: SocialProvider) {
   const { authUrl, clientId, params: extraParams } = PROVIDERS[provider]
   const state = crypto.randomUUID()
-  sessionStorage.setItem(STATE_KEY, state)
+  sessionStorage.setItem(STATE_KEY, `${provider}:${state}`)
   const params = new URLSearchParams({
     client_id: clientId ?? '',
     redirect_uri: getRedirectUri(provider),
@@ -34,9 +34,9 @@ export function startSocialLogin(provider: SocialProvider) {
   window.location.assign(`${authUrl}?${params}`)
 }
 
-/** 콜백으로 돌아온 state가 로그인 시작 때 남긴 값과 같은지 (한 번 확인하면 지움) */
-export function consumeOAuthState(state: string | null) {
-  const saved = sessionStorage.getItem(STATE_KEY)
+/** 콜백의 제공자·state가 로그인 시작 때 남긴 값과 같은지 (맞으면 지워서 한 번만 쓰게 함) */
+export function consumeOAuthState(provider: SocialProvider, state: string | null) {
+  if (!state || sessionStorage.getItem(STATE_KEY) !== `${provider}:${state}`) return false
   sessionStorage.removeItem(STATE_KEY)
-  return Boolean(state) && state === saved
+  return true
 }

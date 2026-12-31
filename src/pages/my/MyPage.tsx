@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { logout as logoutRequest, withdraw } from '@/api/auth'
+import { logout as logoutRequest } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet from '@/components/my/AppSettingsSheet'
@@ -11,10 +11,9 @@ import { applyAddedRecords, getMyStats } from '@/utils/my'
 import NotificationModal from '@/components/shared/NotificationModal'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
+import WithdrawDialog from '@/components/my/WithdrawDialog'
 import YearSelectButton from '@/components/my/YearSelectButton'
 import YearSelectSheet from '@/components/my/YearSelectSheet'
-import ConfirmDialog from '@/components/room/ConfirmDialog'
-import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
 import { HOME_MOCK } from '@/mocks/home'
@@ -47,7 +46,6 @@ function MyPage() {
   const clearSession = useAuthStore((state) => state.clearSession)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
-  const withdrawal = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -60,10 +58,7 @@ function MyPage() {
   }
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
-  const leaveToLogin = () => {
-    clearSession()
-    navigate('/onboarding?step=login', { replace: true })
-  }
+  const goLogin = () => navigate('/onboarding?step=login', { replace: true })
   const handleLogout = async () => {
     setIsLoggingOut(true)
     setLogoutError(null)
@@ -77,12 +72,9 @@ function MyPage() {
         return
       }
     }
-    leaveToLogin()
+    clearSession()
+    goLogin()
   }
-  const handleWithdraw = () =>
-    withdrawal.run(async () => {
-      await withdraw()
-    }, leaveToLogin)
 
   return (
     <div>
@@ -175,18 +167,7 @@ function MyPage() {
         />
       )}
 
-      {/* TODO: 회원 탈퇴 확인 창 시안 나오면 맞추기 (지금은 삭제·나가기 확인 창과 같은 모양) */}
-      {sheet.value === 'withdraw' && (
-        <ConfirmDialog
-          title="정말 탈퇴하시겠어요?"
-          description="내 책장과 기록이 모두 삭제되고, 내가 방장인 진행 중인 교환독서 방도 함께 삭제돼요. 삭제한 정보는 되돌릴 수 없어요"
-          confirmLabel="탈퇴하기"
-          onConfirm={handleWithdraw}
-          onCancel={sheet.close}
-          isPending={withdrawal.isPending}
-          errorMessage={withdrawal.errorMessage}
-        />
-      )}
+      {sheet.value === 'withdraw' && <WithdrawDialog onWithdrawn={goLogin} onClose={sheet.close} />}
 
       {panel.value === 'notifications' && (
         <NotificationModal notifications={HOME_MOCK.notifications} onClose={panel.close} />

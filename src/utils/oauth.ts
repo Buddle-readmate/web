@@ -16,7 +16,7 @@ const PROVIDERS = {
 const STATE_KEY = 'buddle-oauth-state'
 
 /** 백엔드에 등록된 콜백 주소 (개발: http://localhost:3000/oauth/{google|kakao}/callback) */
-const getRedirectUri = (provider: SocialProvider) =>
+export const getRedirectUri = (provider: SocialProvider) =>
   `${window.location.origin}/oauth/${provider}/callback`
 
 /**

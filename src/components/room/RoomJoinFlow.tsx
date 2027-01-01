@@ -111,33 +111,36 @@ function RoomJoinFlow({ onClose }: RoomJoinFlowProps) {
         </div>
 
         {step === 'password' ? (
-          <form onSubmit={submitPassword} className="flex flex-col gap-4 lg:gap-6">
-            <div className="flex flex-col gap-3 lg:gap-6">
-              <p className="text-m-body-m text-text-secondary lg:text-w-body-l">
-                초대코드 <span className="font-semibold text-text-default">{inviteCode}</span>
-              </p>
-              <PinInput
-                label="방 비밀번호 4자리"
-                value={password}
-                onChange={(next) => {
-                  setPassword(next)
-                  if (passwordError) setPasswordError('')
-                }}
-                error={passwordError}
-              />
-            </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={goBackToCode} className={secondaryButtonClassName}>
-                이전
-              </button>
-              <button
-                type="submit"
-                disabled={password.length !== PIN_LENGTH || isPending}
-                className={primaryButtonClassName}
-              >
-                {isPending ? '참가하고 있어요' : '확인'}
-              </button>
-            </div>
+          <form onSubmit={submitPassword}>
+            {/* 요청 중에 바꾼 입력을 이전 응답이 덮어쓰지 않게 막음 */}
+            <fieldset disabled={isPending} className="flex min-w-0 flex-col gap-4 lg:gap-6">
+              <div className="flex flex-col gap-3 lg:gap-6">
+                <p className="text-m-body-m text-text-secondary lg:text-w-body-l">
+                  초대코드 <span className="font-semibold text-text-default">{inviteCode}</span>
+                </p>
+                <PinInput
+                  label="방 비밀번호 4자리"
+                  value={password}
+                  onChange={(next) => {
+                    setPassword(next)
+                    if (passwordError) setPasswordError('')
+                  }}
+                  error={passwordError}
+                />
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={goBackToCode} className={secondaryButtonClassName}>
+                  이전
+                </button>
+                <button
+                  type="submit"
+                  disabled={password.length !== PIN_LENGTH || isPending}
+                  className={primaryButtonClassName}
+                >
+                  {isPending ? '참가하고 있어요' : '확인'}
+                </button>
+              </div>
+            </fieldset>
           </form>
         ) : (
           <form onSubmit={submitCode} className="flex flex-col gap-4 lg:gap-6">

@@ -109,6 +109,8 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   }
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') setHovered(false)
+    // 끌기 시작 전에 밖으로 나가면 손 떼는 걸 알 수 없어서 바로 취소
+    if (isDragging && !event.currentTarget.hasPointerCapture(event.pointerId)) resetDrag()
   }
 
   // 키보드(Tab)로 점에 포커스했을 때만 멈춤. 마우스 클릭으로 옮겨간 포커스면 다시 재생

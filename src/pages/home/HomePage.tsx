@@ -6,6 +6,7 @@ import NotificationModal from '@/components/shared/NotificationModal'
 import ReadingStreakCard from '@/components/home/ReadingStreakCard'
 import RecentBooks from '@/components/home/RecentBooks'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
+import { useRooms } from '@/hooks/useRooms'
 import { HOME_MOCK, HOME_MOCK_EMPTY } from '@/mocks/home'
 import { useProfileStore } from '@/stores/profileStore'
 import homeGreetingChakjjaki from '@/assets/illustrations/home-greeting-chakjjaki.svg'
@@ -15,6 +16,7 @@ function HomePage() {
   // TODO: 홈 API 연동 전까지 더미 데이터 (개발 중 /?mock=empty 로 빈 상태 확인)
   const data =
     import.meta.env.DEV && searchParams.get('mock') === 'empty' ? HOME_MOCK_EMPTY : HOME_MOCK
+  const { rooms, status: roomStatus, reload: reloadRooms } = useRooms()
   const nickname = useProfileStore((state) => state.profile?.nickname ?? '')
   // 알림 상세는 ?panel=notifications 로 홈 위에 모달로 띄움 (뒤로가기로 닫힘)
   const panel = useOverlayParam('panel')
@@ -58,7 +60,12 @@ function HomePage() {
               onShowAll={openNotifications}
               className="hidden lg:col-start-2 lg:row-start-1 lg:flex"
             />
-            <ExchangeSection rooms={data.exchanges} className="lg:col-start-2 lg:row-start-2" />
+            <ExchangeSection
+              rooms={rooms.filter((room) => !room.isDone)}
+              status={roomStatus}
+              onRetry={reloadRooms}
+              className="lg:col-start-2 lg:row-start-2"
+            />
             <RecentBooks books={data.recentBooks} className="lg:col-start-1 lg:row-start-2" />
           </div>
         </main>

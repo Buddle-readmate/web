@@ -1,10 +1,19 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react'
 import ExchangeCard from '@/components/home/ExchangeCard'
-import type { ExchangeRoom } from '@/types/home'
+import type { RoomSummary } from '@/types/room'
 
 const AUTO_SLIDE_INTERVAL = 5000
 /** 이만큼(px) 이상 끌거나 옆으로 밀면 다음/이전 카드로 */
 const SWIPE_THRESHOLD = 60
+/** 이만큼(px) 움직이면 카드 클릭이 아니라 끌기로 봄 */
+const DRAG_START_THRESHOLD = 5
 /** 트랙패드 관성 때문에 한 번 밀었을 때 여러 장 넘어가지 않도록 잠시 막는 시간 */
 const WHEEL_LOCK_TIME = 600
 /** 트랙패드를 이 시간 동안 안 밀면 쌓인 이동량 초기화 (작은 흔들림이 쌓여 넘어가는 것 방지) */
@@ -29,7 +38,7 @@ function usePrefersReducedMotion() {
 }
 
 type ExchangeCarouselProps = {
-  rooms: ExchangeRoom[]
+  rooms: RoomSummary[]
 }
 
 /**
@@ -45,6 +54,7 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const dragStartX = useRef(0)
+  const hasDragged = useRef(false)
   const viewportRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
 
@@ -53,9 +63,6 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   const activeIndex = count > 0 ? current % count : 0
   const canSlide = count > 1
   const autoPlay = canSlide && !reducedMotion && !hovered && !keyboardFocused && !isDragging
-
-  const move = (direction: 1 | -1) =>
-    setCurrent((prev) => wrapIndex(prev % count, direction, count))
 
   // 5초마다 다음 카드로. 직접 넘기면 그때부터 다시 5초
   useEffect(() => {
@@ -118,27 +125,46 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    hasDragged.current = false
     if (!canSlide || event.button !== 0) return
     dragStartX.current = event.clientX
     setIsDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  // 카드 밖으로 나가서 움직이거나 손을 떼도 놓치지 않게, 누르고 있는 동안은 window에서 받음
+  useEffect(() => {
     if (!isDragging) return
-    setDragOffset(event.clientX - dragStartX.current)
-  }
+    const resetDrag = () => {
+      setDragOffset(0)
+      setIsDragging(false)
+    }
+    const handleMove = (event: globalThis.PointerEvent) => {
+      const offset = event.clientX - dragStartX.current
+      if (Math.abs(offset) > DRAG_START_THRESHOLD) hasDragged.current = true
+      setDragOffset(offset)
+    }
+    const handleUp = (event: globalThis.PointerEvent) => {
+      const offset = event.clientX - dragStartX.current
+      if (Math.abs(offset) >= SWIPE_THRESHOLD) {
+        const direction = offset < 0 ? 1 : -1
+        setCurrent((prev) => wrapIndex(prev % count, direction, count))
+      }
+      resetDrag()
+    }
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleUp)
+    // 브라우저가 세로 스크롤로 가져가며 취소된 경우엔 넘기지 않고 제자리로
+    window.addEventListener('pointercancel', resetDrag)
+    return () => {
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', resetDrag)
+    }
+  }, [isDragging, count])
 
-  const resetDrag = () => {
-    setDragOffset(0)
-    setIsDragging(false)
-  }
-
-  const handlePointerUp = () => {
-    if (!isDragging) return
-    if (dragOffset <= -SWIPE_THRESHOLD) move(1)
-    else if (dragOffset >= SWIPE_THRESHOLD) move(-1)
-    resetDrag()
+  // 끌고 나서 손을 뗄 때 카드 링크가 눌리지 않게 함
+  const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (hasDragged.current) event.preventDefault()
   }
 
   return (
@@ -152,10 +178,7 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
       <div
         ref={viewportRef}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        // 브라우저가 세로 스크롤로 가져가며 취소된 경우엔 넘기지 않고 제자리로
-        onPointerCancel={resetDrag}
+        onClickCapture={handleClickCapture}
         className={`w-full touch-pan-y overflow-hidden select-none ${canSlide ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''}`}
       >
         <ul
@@ -163,7 +186,8 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
           style={{ transform: `translateX(calc(${-activeIndex * 100}% + ${dragOffset}px))` }}
         >
           {rooms.map((room, index) => (
-            <li key={room.id} aria-hidden={index !== activeIndex} className="w-full shrink-0">
+            // 안 보이는 카드는 키보드로도 못 들어가게
+            <li key={room.id} inert={index !== activeIndex} className="w-full shrink-0">
               <ExchangeCard room={room} className="w-full" />
             </li>
           ))}

@@ -3,59 +3,9 @@ import contradiction from '@/assets/mocks/covers/contradiction.jpg'
 import convenienceStore from '@/assets/mocks/covers/convenience-store.jpg'
 import demian from '@/assets/mocks/covers/demian.jpg'
 import humanActs from '@/assets/mocks/covers/human-acts.jpg'
-import type { JoinableRoom, RoomDetail, RoomSummary, ShelfBook, Thought } from '@/types/room'
-import { toPageRanges } from '@/utils/room'
+import type { JoinableRoom, RoomDetail, ShelfBook, Thought } from '@/types/room'
 
 // TODO: 교환독서 API 나오면 교체 (피그마 "교환독서_메인" / "교환독서방" 시안 기준 더미 데이터)
-export const ROOMS_MOCK: RoomSummary[] = [
-  {
-    id: 1,
-    name: '혼모노들의 교환독서',
-    bookTitle: '혼모노',
-    author: '성해나',
-    totalPages: 268,
-    memberAvatarUrls: Array(6).fill(undefined),
-    progress: 64,
-    isDone: false,
-    lastActivity: '1시간 전',
-  },
-  {
-    id: 2,
-    name: '수요일 데미안 클럽',
-    bookTitle: '데미안',
-    author: '헤르만 헤세',
-    totalPages: 345,
-    coverUrl: demian,
-    memberAvatarUrls: Array(6).fill(undefined),
-    progress: 78,
-    isDone: false,
-    lastActivity: '3시간 전',
-  },
-  {
-    id: 3,
-    name: '한강 읽기 모임',
-    bookTitle: '소년이 온다',
-    author: '한강',
-    totalPages: 216,
-    coverUrl: humanActs,
-    memberAvatarUrls: Array(3).fill(undefined),
-    progress: 30,
-    isDone: false,
-    lastActivity: '어제',
-  },
-  ...Array.from({ length: 4 }, (_, index) => ({
-    id: 10 + index,
-    name: '혼모노들의 교환독서',
-    bookTitle: '혼모노',
-    author: '성해나',
-    totalPages: 268,
-    memberAvatarUrls: Array(6).fill(undefined),
-    progress: 100,
-    isDone: true,
-    lastActivity: `${index + 2}주 전`,
-  })),
-]
-
 /** 더미 데이터 속 내 id */
 export const MY_ID = 1
 
@@ -153,32 +103,9 @@ const DEMIAN_ROOM: RoomDetail = {
   ],
 }
 
-/** 데미안 방 외에는 아직 이야기가 없는 방 (피그마 "교환독서방_처음") */
+/** 방 상세 API 연동 전까지 확인용 방 하나만 */
 export function getRoomDetailMock(roomId: number): RoomDetail | undefined {
-  if (roomId === DEMIAN_ROOM.id) return DEMIAN_ROOM
-  const summary = ROOMS_MOCK.find((room) => room.id === roomId)
-  if (!summary) return undefined
-  return {
-    id: summary.id,
-    name: summary.name,
-    bookTitle: summary.bookTitle,
-    author: summary.author,
-    totalPages: summary.totalPages,
-    coverUrl: summary.coverUrl,
-    myId: DEMIAN_ROOM.myId,
-    // 나머지 방은 다른 사람이 방장 (설정: 일반 멤버 나가기 확인용)
-    hostId: 2,
-    inviteCode: `BDL-${String(summary.id).padStart(4, '0')}`,
-    password: '0000',
-    dailyGoal: 20,
-    // 나는 목록 진행률만큼, 다른 멤버는 조금씩 덜 읽은 상태
-    members: DEMIAN_ROOM.members.map((member, index) => ({
-      ...member,
-      readPage: Math.round(((summary.totalPages * summary.progress) / 100) * (1 - index * 0.15)),
-    })),
-    pageRanges: toPageRanges(summary.totalPages),
-    stories: [],
-  }
+  return roomId === DEMIAN_ROOM.id ? DEMIAN_ROOM : undefined
 }
 
 /** 방 만들기 1단계 "내 책장에서 고르기" (피그마 "교환독서 만들기_01") */

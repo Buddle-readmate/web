@@ -88,7 +88,14 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
   const myPage = room.members.find((member) => member.id === room.myId)?.readPage ?? 0
   const currentRange = findCurrentRange(room.pageRanges, myPage)
 
-  const { stories, status: storiesStatus, reload: reloadStories } = useRoomStories(room.id)
+  const {
+    stories,
+    status: storiesStatus,
+    hasReloadFailed,
+    reload: reloadStories,
+  } = useRoomStories(room.id)
+  // 응답에 작성자가 없어서, 이번 접속에서 내가 쓴 이야기만 따로 기억 (안 읽은 쪽이어도 바로 보임)
+  const [myStoryIds, setMyStoryIds] = useState<Set<number>>(() => new Set())
   const [showUnread, setShowUnread] = useState(true)
   const [sort, setSort] = useState<SortOrder>('desc')
   const [revealedIds, setRevealedIds] = useState<Set<number>>(() => new Set())
@@ -113,7 +120,7 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
     members: null,
   })
 
-  const isUnread = (story: Story) => story.page > myPage
+  const isUnread = (story: Story) => story.page > myPage && !myStoryIds.has(story.id)
   const visibleStories = showUnread ? stories : stories.filter((story) => !isUnread(story))
   const ranges = sortRanges(room.pageRanges, sort)
   const selectedRange =
@@ -153,8 +160,7 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
   const addStory = async (story: NewStory) => {
     const { page } = story
     const { storyId } = await createStory(room.id, story)
-    // 방금 내가 쓴 이야기는 가리지 않음
-    reveal(storyId)
+    setMyStoryIds((prev) => new Set(prev).add(storyId))
     reloadStories()
     // 방금 쓴 이야기가 보이도록 해당 구간 열기 (ALL을 보고 있으면 그대로)
     const range = room.pageRanges.find((item) => isInRange(page, item))
@@ -187,6 +193,15 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
     </li>
   )
 
+  const reloadError = hasReloadFailed && (
+    <p role="alert" className="text-m-caption text-text-error lg:text-w-caption">
+      최신 이야기를 불러오지 못했어요.{' '}
+      <button type="button" onClick={reloadStories} className="font-semibold underline">
+        다시 시도
+      </button>
+    </p>
+  )
+
   const storiesLoadState = storiesStatus !== 'ready' && (
     <LoadState
       status={storiesStatus}
@@ -208,12 +223,15 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
   )
 
   const toolbar = (
-    <StoryToolbar
-      showUnread={showUnread}
-      onShowUnreadChange={setShowUnread}
-      sort={sort}
-      onSortChange={setSort}
-    />
+    <>
+      <StoryToolbar
+        showUnread={showUnread}
+        onShowUnreadChange={setShowUnread}
+        sort={sort}
+        onSortChange={setSort}
+      />
+      {reloadError}
+    </>
   )
 
   const settingButton = (
@@ -334,6 +352,7 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
               aria-labelledby="room-tab-stories"
               hidden={tab !== 'stories'}
             >
+              {!hasStories && reloadError}
               {storiesLoadState ||
                 (!hasStories ? (
                   <RoomEmptyState

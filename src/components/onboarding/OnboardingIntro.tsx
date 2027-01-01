@@ -24,8 +24,8 @@ function OnboardingIntro({
   return (
     <div className="flex flex-1 flex-col lg:flex-none lg:gap-16">
       <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 lg:flex-none lg:px-0">
-        {/* 모바일 일러스트 (PC는 왼쪽 큰 칸) */}
-        <div className="flex h-[300px] w-full shrink-0 items-center justify-center rounded-3xl bg-surface-brown lg:hidden">
+        {/* 모바일 일러스트: 화면 폭이 바뀌어도 시안 비율(342:300) 유지 (PC는 왼쪽 큰 칸) */}
+        <div className="flex aspect-[342/300] w-full shrink-0 items-center justify-center rounded-3xl bg-surface-brown lg:hidden">
           <img src={illustration} alt="" className={`h-auto ${illustrationClassName}`} />
         </div>
 

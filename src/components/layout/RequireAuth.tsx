@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
-import { reissueAccessToken } from '@/api/client'
+import { ApiError, reissueAccessToken } from '@/api/client'
 import { getMyProfile } from '@/api/users'
 import LoadState from '@/components/shared/LoadState'
 import { useAuthStore } from '@/stores/authStore'
@@ -9,7 +9,13 @@ import { useProfileStore } from '@/stores/profileStore'
 /** 새로고침·새 탭이라 Access Token이 없으면 재발급받은 뒤 내 프로필 조회 */
 async function loadProfile() {
   if (!useAuthStore.getState().accessToken) await reissueAccessToken()
-  return getMyProfile()
+  try {
+    return await getMyProfile()
+  } catch (error) {
+    // 조회하는 사이 다른 탭에서 계정이 바뀌었으면 새 계정으로 다시 조회
+    if (error instanceof ApiError && error.code === 'ACCOUNT_CHANGED') return getMyProfile()
+    throw error
+  }
 }
 
 /**

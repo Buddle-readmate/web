@@ -60,6 +60,18 @@ async function send<T>(path: string, { method = 'GET', body }: RequestOptions): 
   return json.data
 }
 
+/** Access Token의 회원 번호 (읽을 수 없으면 null) */
+function getTokenUserId(token: string): string | null {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return (JSON.parse(atob(payload)) as { sub?: string }).sub ?? null
+  } catch {
+    return null
+  }
+}
+
+const isSameUser = (a: string, b: string) => getTokenUserId(a) === getTokenUserId(b)
+
 // Refresh Token은 한 번 쓰면 폐기되므로, 여러 요청이 동시에 401을 받아도 재발급은 한 번만
 let reissuePromise: Promise<string> | null = null
 
@@ -73,7 +85,10 @@ function sendReissue() {
 export function reissueAccessToken() {
   reissuePromise ??= sendReissue()
     .then(({ accessToken }) => {
-      useAuthStore.getState().setAccessToken(accessToken)
+      const { accessToken: previous, clearSession, setAccessToken } = useAuthStore.getState()
+      // 다른 탭에서 다른 계정으로 로그인했으면 이전 계정 정보를 비움 (RequireAuth가 새 계정의 프로필부터 다시 불러옴)
+      if (previous && !isSameUser(previous, accessToken)) clearSession()
+      setAccessToken(accessToken)
       return accessToken
     })
     .catch((error: unknown) => {
@@ -92,13 +107,22 @@ const PUBLIC_PATHS = ['/auth/login/', '/auth/reissue']
 
 /** 백엔드 API 요청. Access Token이 만료(401)되면 재발급 후 한 번 더 요청 */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const sentToken = useAuthStore.getState().accessToken
   try {
     return await send<T>(path, options)
   } catch (error) {
     const isPublic = PUBLIC_PATHS.some((publicPath) => path.startsWith(publicPath))
     if (!(error instanceof ApiError) || error.status !== 401 || isPublic) throw error
 
-    await reissueAccessToken()
+    const newToken = await reissueAccessToken()
+    // 이전 계정 화면에서 누른 저장·탈퇴 등이 새 계정에 적용되지 않게 다시 보내지 않음
+    if (sentToken && !isSameUser(sentToken, newToken)) {
+      throw new ApiError(
+        0,
+        'ACCOUNT_CHANGED',
+        '다른 계정으로 로그인되어 있어요. 다시 시도해 주세요.',
+      )
+    }
     return send<T>(path, options)
   }
 }

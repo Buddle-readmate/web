@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import icBack from '@/assets/icons/ic-back.svg'
 import icClose from '@/assets/icons/ic-close.svg'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { useModal } from '@/hooks/useModal'
 
 type ResponsiveModalProps = {
@@ -29,11 +30,12 @@ function ResponsiveModal({
   const titleId = useId()
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
+  const backdropProps = useBackdropClose(onClose)
 
   return (
     <div
       className={`fixed inset-0 z-50 flex flex-col bg-surface-page lg:items-center lg:bg-dim ${webPosition === 'center' ? 'lg:justify-center' : 'lg:pt-8'}`}
-      onClick={onClose}
+      {...backdropProps}
     >
       <div
         ref={dialogRef}
@@ -42,7 +44,6 @@ function ResponsiveModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
         className={`flex min-h-0 flex-1 flex-col outline-none lg:max-h-[calc(100dvh-64px)] lg:w-[554px] lg:flex-none lg:gap-9 lg:rounded-3xl lg:bg-surface-page lg:px-9 lg:pt-9 lg:pb-8 lg:shadow-weak ${webHeightClassName}`}
       >
         {/* 모바일: 뒤로가기 + 제목 / 웹: 제목 + 닫기 */}

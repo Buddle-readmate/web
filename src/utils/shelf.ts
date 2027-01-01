@@ -1,4 +1,4 @@
-import { SHELF_BOOKS_FILTERS, SHELF_LIST_FILTERS } from '@/constants/shelf'
+import { SHELF_BOOKS_FILTERS } from '@/constants/shelf'
 import type {
   ReadStatus,
   ShelfBook,
@@ -145,7 +145,7 @@ export function getFinishedYears(books: ShelfBook[]) {
 }
 
 /**
- * 내 책장 상세에서 책이 속한 연도: 완독은 완독일, 읽는 중은 시작일
+ * 책장 상세에서 책이 속한 연도: 완독은 완독일, 읽는 중은 시작일
  * 읽고 싶은 책은 날짜가 없어 연도가 없음
  */
 function getShelfBookYear(book: ShelfBook) {
@@ -153,20 +153,23 @@ function getShelfBookYear(book: ShelfBook) {
 }
 
 /**
- * 내 책장 상세 연도 선택지 (올해 + 책이 있는 연도, 최근 연도부터)
- * 기본 연도: 책이 있는 가장 최근 연도 (없으면 올해)
+ * 책장 상세 연도 선택지 (올해 + 책이 있는 연도, 최근 연도부터)
+ * 기본 연도: 화면의 기본 상태(defaultFilter) 책이 있는 가장 최근 연도 (없으면 전체 책 기준, 책이 없으면 올해)
  */
-export function getShelfYears(books: ShelfBook[]) {
-  const recordYears = [
-    ...new Set(books.map(getShelfBookYear).filter((year) => year !== null)),
-  ].sort((a, b) => b - a)
+export function getShelfYears(books: ShelfBook[], defaultFilter: ShelfBooksFilter = 'all') {
+  const yearsOf = (list: ShelfBook[]) =>
+    [...new Set(list.map(getShelfBookYear).filter((year) => year !== null))].sort((a, b) => b - a)
+  const recordYears = yearsOf(books)
+  const [filterYear] = yearsOf(
+    books.filter((book) => defaultFilter === 'all' || book.status === defaultFilter),
+  )
   const thisYear = new Date().getFullYear()
   const years = [...new Set([thisYear, ...recordYears])].sort((a, b) => b - a)
-  return { years, recordYears, defaultYear: recordYears[0] ?? thisYear }
+  return { years, recordYears, defaultYear: filterYear ?? recordYears[0] ?? thisYear }
 }
 
 /**
- * 내 책장 상세 책장에 꽂을 책 (상태 필터 + 연도), 최근 날짜 순
+ * 책장 상세에 보여줄 책 (상태 필터 + 연도), 최근 날짜 순
  * TODO: 연도 기준 디자인 확인 필요. 날짜가 없는 읽고 싶은 책은 연도와 상관없이 보여줌
  */
 export function getShelfBooks(books: ShelfBook[], filter: ShelfBooksFilter, year: number) {
@@ -194,10 +197,6 @@ export function getListBooks(books: ShelfBook[], filter: ShelfListFilter) {
   return books
     .filter((book) => statuses.includes(book.status))
     .sort((a, b) => Number(b.id) - Number(a.id))
-}
-
-export function isShelfListFilter(value: string | null): value is ShelfListFilter {
-  return SHELF_LIST_FILTERS.some((filter) => filter.value === value)
 }
 
 export const isShelfBookAction = (value: string | null | undefined): value is ShelfBookAction =>

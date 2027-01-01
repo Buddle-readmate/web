@@ -9,19 +9,27 @@ import { useOverlayParam } from '@/hooks/useOverlayParam'
 import type { ShelfBook, ShelfBookAction } from '@/types/shelf'
 import ShelfMenu from './ShelfMenu'
 
+type ShelfCoverCardProps = {
+  book: ShelfBook
+  /** 모바일에서 칸 폭에 맞춘 작은 카드 (읽는 중 상세, 시안 98×147) */
+  small?: boolean
+}
+
 /**
  * 책장 오른쪽 목록의 표지 카드 (128×192). 표지를 누르면 책장 상세로
  * - 좋아요한 책: 오른쪽 위 하트
  * - 교환독서 중인 책: 아래 '교환독서 >' 띠 (누르면 그 교환독서방으로)
  * - 제목 옆 ⋮: 책 정보 수정 · 독서 상태 변경 · 책장에서 삭제 (모달은 ShelfMenuModalHost가 띄움)
  */
-function ShelfCoverCard({ book }: { book: ShelfBook }) {
+function ShelfCoverCard({ book, small = false }: ShelfCoverCardProps) {
   const modal = useOverlayParam('modal')
   const openModal = (action: ShelfBookAction) => () => modal.open(`${action}:${book.id}`)
 
   return (
-    <li className="flex w-32 flex-col gap-2">
-      <div className="relative flex h-48 w-32 flex-col justify-between overflow-hidden rounded-lg border-[1.5px] border-border-strong bg-border-strong shadow-weak">
+    <li className={`flex flex-col gap-2 lg:w-32 ${small ? 'min-w-0' : 'w-32'}`}>
+      <div
+        className={`relative flex flex-col justify-between overflow-hidden rounded-lg border-[1.5px] border-border-strong bg-border-strong shadow-weak lg:h-48 lg:w-32 ${small ? 'aspect-[2/3]' : 'h-48 w-32'}`}
+      >
         {book.coverUrl && (
           <img
             src={book.coverUrl}
@@ -42,7 +50,7 @@ function ShelfCoverCard({ book }: { book: ShelfBook }) {
         {book.roomId !== undefined && (
           <Link
             to={`/rooms/${book.roomId}`}
-            className="relative flex h-7 items-center justify-between bg-[rgb(161_214_36/0.7)] px-2 text-w-caption text-text-contrast"
+            className={`relative flex items-center justify-between bg-[rgb(161_214_36/0.7)] text-text-contrast lg:h-7 lg:px-2 lg:text-w-caption ${small ? 'h-[22px] px-1.5 text-m-caption' : 'h-7 px-2 text-w-caption'}`}
           >
             교환독서
             <MaskIcon src={icChevronRight} className="size-4 bg-text-contrast" />
@@ -50,7 +58,9 @@ function ShelfCoverCard({ book }: { book: ShelfBook }) {
         )}
       </div>
       <div className="flex items-center gap-1">
-        <p className="min-w-0 flex-1 truncate px-0.5 text-w-body-l-medium font-medium text-text-default">
+        <p
+          className={`min-w-0 flex-1 truncate font-medium text-text-default lg:px-0.5 lg:text-w-body-l-medium ${small ? 'text-caption' : 'px-0.5 text-w-body-l-medium'}`}
+        >
           {book.title}
         </p>
         <ShelfMenu

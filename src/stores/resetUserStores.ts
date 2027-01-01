@@ -2,7 +2,6 @@ import type { StoreApi } from 'zustand'
 import { useProfileStore } from '@/stores/profileStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
 import { useRecentSearchStore } from '@/stores/recentSearchStore'
-import { useRoomEditStore } from '@/stores/roomEditStore'
 import { useRoomStoryStore } from '@/stores/roomStoryStore'
 import { useThoughtStore } from '@/stores/thoughtStore'
 
@@ -17,7 +16,6 @@ export function resetUserStores() {
   reset(useProfileStore)
   reset(useReadingRecordStore)
   reset(useRecentSearchStore)
-  reset(useRoomEditStore)
   reset(useRoomStoryStore)
   reset(useThoughtStore)
 }

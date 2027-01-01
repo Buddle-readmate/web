@@ -1,5 +1,8 @@
 import { apiRequest } from '@/api/client'
-import type { RoomSummary } from '@/types/room'
+import { toProfileId, type ProfileImage } from '@/api/users'
+import { PROFILE_IMAGES } from '@/constants/profile'
+import type { RoomDetail, RoomInvite, RoomSummary } from '@/types/room'
+import { toPageRanges } from '@/utils/room'
 
 type RoomItemResponse = {
   roomId: number
@@ -53,5 +56,61 @@ export function joinRoom(inviteCode: string, password: string) {
   return apiRequest<{ roomId: number }>('/rooms/join', {
     method: 'POST',
     body: { inviteCode, password },
+  })
+}
+
+type RoomDetailResponse = {
+  roomId: number
+  name: string
+  isOwner: boolean
+  roomsEnd: boolean
+  bookId: number
+  bookTitle: string
+  author: string
+  coverImageUrl: string | null
+  totalPage: number
+  dailyGoalPage: number
+  members: {
+    userId: number
+    /** 가입을 안 마친 회원이면 null */
+    nickname: string | null
+    profileImage: ProfileImage | null
+    currentPage: number
+  }[]
+}
+
+/** 방 정보와 멤버별 읽은 쪽수 (참여한 방만) */
+export async function getRoomDetail(roomId: number): Promise<Omit<RoomDetail, 'myId'>> {
+  const room = await apiRequest<RoomDetailResponse>(`/rooms/${roomId}`)
+  return {
+    id: room.roomId,
+    name: room.name,
+    bookTitle: room.bookTitle,
+    author: room.author,
+    totalPages: room.totalPage,
+    coverUrl: room.coverImageUrl || undefined,
+    isHost: room.isOwner,
+    isEnded: room.roomsEnd,
+    dailyGoal: room.dailyGoalPage,
+    members: room.members.map((member) => ({
+      id: member.userId,
+      nickname: member.nickname ?? '알 수 없음',
+      avatarUrl: PROFILE_IMAGES[toProfileId(member.profileImage)].avatar,
+      readPage: member.currentPage,
+    })),
+    pageRanges: toPageRanges(room.totalPage),
+  }
+}
+
+/** 초대코드와 비밀번호 (방장만, 진행 중인 방만 볼 수 있음) */
+export async function getRoomInvite(roomId: number): Promise<RoomInvite> {
+  const { inviteCode, password } = await apiRequest<RoomInvite>(`/rooms/${roomId}/settings`)
+  return { inviteCode, password }
+}
+
+/** 방 종료 (방장만). 기록은 남고 읽기 전용이 됨 */
+export function endRoom(roomId: number) {
+  return apiRequest<{ roomId: number; roomsEnd: boolean }>(`/rooms/${roomId}/end`, {
+    method: 'PATCH',
   })
 }

@@ -32,6 +32,11 @@ function RoomBookInfo({ room }: RoomBookInfoProps) {
             <span aria-hidden className="h-4 w-px shrink-0 bg-text-weak" />
             <span className="truncate">{room.author}</span>
           </p>
+          {room.isEnded && (
+            <p className="text-m-caption text-text-green lg:text-w-caption">
+              종료된 방이라 읽기만 할 수 있어요
+            </p>
+          )}
         </div>
         {/* TODO: 책장 상세 화면 나오면 해당 책으로 연결 */}
         <Link

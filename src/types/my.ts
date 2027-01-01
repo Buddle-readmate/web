@@ -37,7 +37,6 @@ export type YearStats = {
 }
 
 export type MyPageData = {
-  nickname: string
   /** 연간 독서 목표 (권) */
   yearlyGoal: number
   years: YearOption[]

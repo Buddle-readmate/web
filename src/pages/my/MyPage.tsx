@@ -20,6 +20,7 @@ import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
 import { HOME_MOCK } from '@/mocks/home'
 import { MY_PAGE_MOCK, MY_PAGE_MOCK_EMPTY } from '@/mocks/my'
 import { useAuthStore } from '@/stores/authStore'
+import { useProfileStore } from '@/stores/profileStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
 import type { NotificationSettings } from '@/types/my'
 
@@ -30,6 +31,9 @@ function MyPage() {
   const [baseData, setBaseData] = useState(() =>
     import.meta.env.DEV && searchParams.get('mock') === 'empty' ? MY_PAGE_MOCK_EMPTY : MY_PAGE_MOCK,
   )
+  const profile = useProfileStore((state) => state.profile)
+  const setProfile = useProfileStore((state) => state.setProfile)
+  const nickname = profile?.nickname ?? ''
   // 캘린더에서 추가한 기록까지 통계에 반영
   const addedRecords = useReadingRecordStore((state) => state.addedRecords)
   const data = applyAddedRecords(baseData, addedRecords, EXCHANGE_BOOKS_MOCK)
@@ -103,7 +107,7 @@ function MyPage() {
         <main className="flex flex-col gap-[18px] px-6 pt-3 pb-6 lg:hidden">
           <section className="flex flex-col items-center gap-2.5">
             <CharacterAvatar className="size-24" />
-            <h2 className="text-m-head-m font-medium text-text-default">{data.nickname}</h2>
+            <h2 className="text-m-head-m font-medium text-text-default">{nickname}</h2>
           </section>
 
           <div className="flex items-center justify-between">
@@ -126,7 +130,7 @@ function MyPage() {
             <aside className="flex w-[264px] shrink-0 flex-col gap-6 rounded-2xl bg-surface-gray-light px-5 pt-8 pb-5">
               <div className="flex flex-1 flex-col items-center justify-center gap-5">
                 <CharacterAvatar className="size-[140px]" />
-                <p className="text-w-label-m font-semibold text-text-default">{data.nickname}</p>
+                <p className="text-w-label-m font-semibold text-text-default">{nickname}</p>
               </div>
               <SettingsList onSettingsClick={openSettings} onLogout={openLogout} />
             </aside>
@@ -145,15 +149,16 @@ function MyPage() {
 
       {sheet.value === 'settings' && (
         <AppSettingsSheet
-          nickname={data.nickname}
+          nickname={nickname}
           yearlyGoal={data.yearlyGoal}
           finishedThisYear={thisYearData.stats.finished}
           notificationSettings={notificationSettings}
           onLogout={openLogout}
           onWithdraw={openWithdraw}
-          onSave={({ notificationSettings: nextSettings, ...profile }) => {
+          onSave={({ notificationSettings: nextSettings, yearlyGoal, ...changes }) => {
             // TODO: 프로필·알림 설정 저장 API 연동
-            setBaseData((prev) => ({ ...prev, ...profile }))
+            if (profile) setProfile({ ...profile, ...changes })
+            setBaseData((prev) => ({ ...prev, yearlyGoal }))
             setNotificationSettings(nextSettings)
             sheet.close()
           }}

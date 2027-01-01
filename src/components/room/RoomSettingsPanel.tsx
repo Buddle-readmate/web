@@ -73,7 +73,8 @@ function RoomSettingsPanel({
   const myPercent =
     room.totalPages > 0 ? Math.min(100, Math.round((myPage / room.totalPages) * 100)) : 0
   const currentBook: ShelfBook = {
-    id: -1,
+    id: 'current',
+    bookId: -1,
     title: room.bookTitle,
     author: room.author,
     coverUrl: room.coverUrl,

@@ -4,7 +4,7 @@ import icCancel from '@/assets/icons/ic-cancel.svg'
 import { RoomInfoCard } from '@/components/room/BookCards'
 import PinInput, { PIN_LENGTH } from '@/components/room/PinInput'
 import RoomFlowModal from '@/components/room/RoomFlowModal'
-import { normalizeInviteCode } from '@/stores/createdRoomStore'
+import { normalizeInviteCode } from '@/utils/room'
 import type { JoinableRoom } from '@/types/room'
 
 type RoomJoinFlowProps = {

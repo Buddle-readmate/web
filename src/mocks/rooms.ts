@@ -1,9 +1,6 @@
-import almond from '@/assets/mocks/covers/almond.jpg'
-import contradiction from '@/assets/mocks/covers/contradiction.jpg'
-import convenienceStore from '@/assets/mocks/covers/convenience-store.jpg'
 import demian from '@/assets/mocks/covers/demian.jpg'
 import humanActs from '@/assets/mocks/covers/human-acts.jpg'
-import type { JoinableRoom, RoomDetail, ShelfBook, Thought } from '@/types/room'
+import type { JoinableRoom, RoomDetail, Thought } from '@/types/room'
 
 // TODO: 교환독서 API 나오면 교체 (피그마 "교환독서_메인" / "교환독서방" 시안 기준 더미 데이터)
 /** 더미 데이터 속 내 id */
@@ -107,54 +104,6 @@ const DEMIAN_ROOM: RoomDetail = {
 export function getRoomDetailMock(roomId: number): RoomDetail | undefined {
   return roomId === DEMIAN_ROOM.id ? DEMIAN_ROOM : undefined
 }
-
-/** 방 만들기 1단계 "내 책장에서 고르기" (피그마 "교환독서 만들기_01") */
-export const MY_SHELF_BOOKS_MOCK: ShelfBook[] = [
-  {
-    id: 1,
-    title: '혼모노',
-    author: '성해나',
-    totalPages: 268,
-    status: 'reading',
-    progress: 45,
-  },
-  {
-    id: 2,
-    title: '불편한 편의점',
-    author: '김호연',
-    coverUrl: convenienceStore,
-    totalPages: 268,
-    status: 'reading',
-    progress: 30,
-  },
-  {
-    id: 3,
-    title: '아몬드',
-    author: '손원평',
-    coverUrl: almond,
-    totalPages: 264,
-    status: 'done',
-    progress: 100,
-  },
-  {
-    id: 4,
-    title: '데미안',
-    author: '헤르만 헤세',
-    coverUrl: demian,
-    totalPages: 345,
-    status: 'done',
-    progress: 100,
-  },
-  {
-    id: 5,
-    title: '모순',
-    author: '양귀자',
-    coverUrl: contradiction,
-    totalPages: 296,
-    status: 'done',
-    progress: 100,
-  },
-]
 
 /** 초대코드로 참가할 수 있는 방 (피그마 "교환독서 참여하기" 시안: BDL-8K2Q / 1234) */
 export const JOINABLE_ROOMS_MOCK: JoinableRoom[] = [

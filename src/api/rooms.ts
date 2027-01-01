@@ -30,3 +30,20 @@ export async function getRooms(): Promise<RoomSummary[]> {
     isDone: room.roomsEnd,
   }))
 }
+
+type NewRoom = {
+  bookId: number
+  name: string
+  totalPages: number
+  dailyGoal: number
+  /** 숫자 4자리 */
+  password: string
+}
+
+/** 방 만들기. 서버가 발급한 초대코드(6자리)를 돌려줌 */
+export function createRoom({ bookId, name, totalPages, dailyGoal, password }: NewRoom) {
+  return apiRequest<{ roomId: number; inviteCode: string }>('/rooms', {
+    method: 'POST',
+    body: { bookId, name, totalPage: totalPages, dailyGoalPage: dailyGoal, password },
+  })
+}

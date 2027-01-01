@@ -19,6 +19,7 @@ type AppSettingsSheetProps = {
   notificationSettings: NotificationSettings
   onSave: (settings: {
     nickname: string
+    profileId: ProfileId
     yearlyGoal: number
     notificationSettings: NotificationSettings
   }) => void
@@ -64,17 +65,19 @@ function AppSettingsSheet({
   const [nickname, setNickname] = useState(initialNickname)
   const [goal, setGoal] = useState(String(initialGoal))
   const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
-  const savedProfileId = useProfileStore((state) => state.profileId)
-  const saveProfileId = useProfileStore((state) => state.setProfileId)
+  const savedProfileId = useProfileStore((state) => state.profile?.profileId ?? 1)
   const [profileId, setProfileId] = useState<ProfileId>(savedProfileId)
   const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
 
   const handleSave = () => {
     // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
     if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
-    // TODO: 프로필 API 나오면 캐릭터도 같이 저장 요청
-    saveProfileId(profileId)
-    onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
+    onSave({
+      nickname: nickname.trim(),
+      profileId,
+      yearlyGoal: Number(goal),
+      notificationSettings,
+    })
   }
 
   const openStep = (next: Exclude<Step, 'main'>) => {

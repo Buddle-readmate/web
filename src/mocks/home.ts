@@ -7,7 +7,6 @@ import type { HomeData } from '@/types/home'
 
 // TODO: 홈 API 나오면 교체 (피그마 "홈_교환독서 2개 이상" 기준 더미 데이터)
 export const HOME_MOCK: HomeData = {
-  nickname: '김버들',
   hasUnreadNotification: true,
   streak: {
     year: 2026,

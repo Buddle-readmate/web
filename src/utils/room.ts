@@ -53,6 +53,7 @@ export function formatToday() {
 }
 
 export const MAX_ROOM_MEMBERS = 6
+export const INVITE_CODE_LENGTH = 6
 export const ROOM_NAME_MAX = 20
 export const ROOM_PAGES_MAX = 9999
 export const DAILY_GOAL_PRESETS = [10, 20, 30] as const

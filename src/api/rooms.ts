@@ -47,3 +47,11 @@ export function createRoom({ bookId, name, totalPages, dailyGoal, password }: Ne
     body: { bookId, name, totalPage: totalPages, dailyGoalPage: dailyGoal, password },
   })
 }
+
+/** 초대코드와 비밀번호로 방 참여. 내 책장에 없는 책이면 서버가 책장에도 담음 */
+export function joinRoom(inviteCode: string, password: string) {
+  return apiRequest<{ roomId: number }>('/rooms/join', {
+    method: 'POST',
+    body: { inviteCode, password },
+  })
+}

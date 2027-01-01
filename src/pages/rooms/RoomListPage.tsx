@@ -12,7 +12,6 @@ import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useRooms } from '@/hooks/useRooms'
-import { JOINABLE_ROOMS_MOCK } from '@/mocks/rooms'
 import { applySummaryEdit, useRoomEditStore } from '@/stores/roomEditStore'
 import type { RoomFilter } from '@/types/room'
 
@@ -128,7 +127,7 @@ function RoomListPage() {
       </main>
 
       {modal.value === 'create' && <RoomCreateFlow onClose={modal.close} />}
-      {modal.value === 'join' && <RoomJoinFlow rooms={JOINABLE_ROOMS_MOCK} onClose={modal.close} />}
+      {modal.value === 'join' && <RoomJoinFlow onClose={modal.close} />}
     </div>
   )
 }

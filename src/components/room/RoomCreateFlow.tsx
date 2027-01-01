@@ -39,6 +39,16 @@ const ROOM_RULES = [
 
 const labelClassName = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
+/** 만든 방 (요청할 때 보낸 값과 서버가 발급한 초대코드) */
+type CreatedRoom = {
+  id: number
+  inviteCode: string
+  book: ShelfBook
+  name: string
+  totalPages: number
+  password: string
+}
+
 type RoomCreateFlowProps = {
   onClose: () => void
 }
@@ -62,7 +72,7 @@ function RoomCreateFlow({ onClose }: RoomCreateFlowProps) {
   const [goalPreset, setGoalPreset] = useState<DailyGoalPreset | null>(null)
   const [customGoal, setCustomGoal] = useState('')
   const [password, setPassword] = useState('')
-  const [createdRoom, setCreatedRoom] = useState<{ id: number; inviteCode: string } | null>(null)
+  const [createdRoom, setCreatedRoom] = useState<CreatedRoom | null>(null)
 
   const roomInfo = validateRoomInfo(name, pages, goalPreset, customGoal)
   const { totalPages, dailyGoal } = roomInfo
@@ -93,7 +103,7 @@ function RoomCreateFlow({ onClose }: RoomCreateFlowProps) {
         dailyGoal,
         password,
       })
-      setCreatedRoom({ id: roomId, inviteCode })
+      setCreatedRoom({ id: roomId, inviteCode, book, name: name.trim(), totalPages, password })
       setStep(INPUT_STEPS)
       // 창을 닫으면 바로 보이게 목록도 새로 불러옴
       void useRoomStore.getState().load()
@@ -113,7 +123,7 @@ function RoomCreateFlow({ onClose }: RoomCreateFlowProps) {
   )
 
   // ───────── 완료 ─────────
-  if (step === INPUT_STEPS && createdRoom && book) {
+  if (step === INPUT_STEPS && createdRoom) {
     return (
       <RoomFlowModal labelledBy={titleId} onClose={onClose} mobileVariant="fullscreen">
         <div className="hidden justify-end lg:flex">{closeButton}</div>
@@ -129,19 +139,19 @@ function RoomCreateFlow({ onClose }: RoomCreateFlowProps) {
 
           <div className="flex w-full flex-col rounded-3xl bg-green-50">
             <RoomInfoCard
-              name={name.trim()}
-              bookTitle={book.title}
-              author={book.author}
-              totalPages={totalPages}
-              coverUrl={book.coverUrl}
+              name={createdRoom.name}
+              bookTitle={createdRoom.book.title}
+              author={createdRoom.book.author}
+              totalPages={createdRoom.totalPages}
+              coverUrl={createdRoom.book.coverUrl}
               memberCount={1}
               maxMembers={MAX_ROOM_MEMBERS}
               className="px-5 pt-6 pb-5"
             />
             <InviteCodeBox
-              roomName={name.trim()}
+              roomName={createdRoom.name}
               inviteCode={createdRoom.inviteCode}
-              password={password}
+              password={createdRoom.password}
             />
           </div>
         </div>

@@ -39,21 +39,15 @@ function RoomCard({ room }: RoomCardProps) {
                 <span className="shrink-0">{room.totalPages}쪽</span>
               </p>
             </div>
-            <ul aria-label={`멤버 ${room.memberAvatarUrls.length}명`} className="flex">
-              {room.memberAvatarUrls.map((url, index) => (
+            <ul aria-label={`멤버 ${room.memberCount}명`} className="flex">
+              {/* 목록 응답에 멤버 프로필이 없어 인원수만큼 기본 그림 */}
+              {Array.from({ length: room.memberCount }, (_, index) => (
                 <li key={index} className="-mr-1 size-5 last:mr-0 lg:-mr-1.5 lg:size-7">
-                  {url ? (
-                    <img src={url} alt="" className="size-full rounded-full" />
-                  ) : (
-                    <span className="block size-full rounded-full border border-surface-white bg-surface-gray" />
-                  )}
+                  <span className="block size-full rounded-full border border-surface-white bg-surface-gray" />
                 </li>
               ))}
             </ul>
           </div>
-          <span className="shrink-0 text-m-caption text-text-weak lg:text-w-body-m lg:font-medium">
-            {room.lastActivity}
-          </span>
         </div>
 
         <div className="flex items-center gap-1 lg:gap-2">

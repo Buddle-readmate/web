@@ -3,15 +3,19 @@ import homeInviteChakjjaki from '@/assets/illustrations/home-invite-chakjjaki.sv
 import ExchangeCard from '@/components/home/ExchangeCard'
 import ExchangeCarousel from '@/components/home/ExchangeCarousel'
 import SectionHeader from '@/components/home/SectionHeader'
-import type { ExchangeRoom } from '@/types/home'
+import LoadState from '@/components/shared/LoadState'
+import type { RoomSummary } from '@/types/room'
 
 type ExchangeSectionProps = {
-  rooms: ExchangeRoom[]
+  /** 진행 중인 방 */
+  rooms: RoomSummary[]
+  status: 'loading' | 'ready' | 'error'
+  onRetry: () => void
   className?: string
 }
 
 /** 진행 중인 교환독서 (모바일: 가로 스크롤 / 웹: 한 장씩 넘기는 카드 + 점) */
-function ExchangeSection({ rooms, className = '' }: ExchangeSectionProps) {
+function ExchangeSection({ rooms, status, onRetry, className = '' }: ExchangeSectionProps) {
   const navigate = useNavigate()
   const goRooms = () => navigate('/rooms')
 
@@ -19,7 +23,15 @@ function ExchangeSection({ rooms, className = '' }: ExchangeSectionProps) {
     <section className={`flex min-w-0 flex-col gap-3 lg:gap-4 ${className}`}>
       <SectionHeader title="진행 중인 교환독서" count={rooms.length} onMore={goRooms} />
 
-      {rooms.length === 0 ? (
+      {status !== 'ready' ? (
+        <LoadState
+          status={status}
+          loadingMessage="교환독서를 불러오고 있어요"
+          errorMessage="교환독서를 불러오지 못했어요"
+          onRetry={onRetry}
+          className="min-h-32 rounded-2xl bg-surface-gray-light lg:h-[194px]"
+        />
+      ) : rooms.length === 0 ? (
         <div className="relative flex min-h-32 flex-col gap-3.5 rounded-2xl bg-surface-green p-4 lg:h-[194px] lg:justify-between lg:gap-0 lg:p-6">
           {/* 모바일: 오른쪽 위 책 읽는 책짹이 둘 */}
           <img

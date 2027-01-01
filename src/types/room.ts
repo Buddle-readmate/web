@@ -8,12 +8,11 @@ export type RoomSummary = {
   author: string
   totalPages: number
   coverUrl?: string
-  memberAvatarUrls: (string | undefined)[]
+  memberCount: number
   /** 0~100 */
   progress: number
+  /** 종료된 방 */
   isDone: boolean
-  /** 마지막 활동 시각 표시용 문구 (예: 1시간 전) */
-  lastActivity: string
 }
 
 export type RoomMember = {

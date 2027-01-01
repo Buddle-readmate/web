@@ -69,10 +69,9 @@ export function toRoomSummary(room: CreatedRoom): RoomSummary {
     author: room.author,
     totalPages: room.totalPages,
     coverUrl: room.coverUrl,
-    memberAvatarUrls: [undefined],
+    memberCount: 1,
     progress: 0,
     isDone: false,
-    lastActivity: '방금 전',
   }
 }
 

@@ -7,10 +7,12 @@ import RoomCreateMenu from '@/components/room/RoomCreateMenu'
 import RoomEmptyState from '@/components/room/RoomEmptyState'
 import RoomFilterChips from '@/components/room/RoomFilterChips'
 import RoomJoinFlow from '@/components/room/RoomJoinFlow'
+import LoadState from '@/components/shared/LoadState'
 import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
-import { JOINABLE_ROOMS_MOCK, MY_SHELF_BOOKS_MOCK, ROOMS_MOCK } from '@/mocks/rooms'
+import { useRooms } from '@/hooks/useRooms'
+import { JOINABLE_ROOMS_MOCK, MY_SHELF_BOOKS_MOCK } from '@/mocks/rooms'
 import { toJoinableRoom, toRoomSummary, useCreatedRoomStore } from '@/stores/createdRoomStore'
 import { applySummaryEdit, useRoomEditStore } from '@/stores/roomEditStore'
 import type { RoomFilter } from '@/types/room'
@@ -29,14 +31,13 @@ const headerButtonClassName =
 
 function RoomListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  // TODO: 교환독서 목록 API 연동 전까지 더미 데이터 (개발 중 /rooms?mock=empty 로 빈 상태·빈 책장 확인)
-  const isEmptyMock = import.meta.env.DEV && searchParams.get('mock') === 'empty'
+  const { rooms: savedRooms, status, reload } = useRooms()
   // 이번 접속에서 만든 방은 맨 앞에
   const createdRooms = useCreatedRoomStore((state) => state.rooms)
   // 설정에서 바꾼 이름·책 반영, 삭제했거나 나간 방은 빼기
   const edits = useRoomEditStore((state) => state.edits)
   const closedRoomIds = useRoomEditStore((state) => state.closedRoomIds)
-  const rooms = [...createdRooms.map(toRoomSummary), ...(isEmptyMock ? [] : ROOMS_MOCK)]
+  const rooms = [...createdRooms.map(toRoomSummary), ...savedRooms]
     .filter((room) => !closedRoomIds.includes(room.id))
     .map((room) => applySummaryEdit(room, edits[room.id]))
   // 방 만들기·코드로 참가하기는 ?modal= 로 목록 위에 띄움 (뒤로가기로 닫힘)
@@ -96,7 +97,14 @@ function RoomListPage() {
       <main className="flex flex-col gap-3 px-6 pt-3 lg:gap-6 lg:px-10 lg:py-3 desktop:px-[100px]">
         <RoomFilterChips value={filter} counts={counts} onChange={changeFilter} />
 
-        {visibleRooms.length === 0 ? (
+        {status !== 'ready' ? (
+          <LoadState
+            status={status}
+            loadingMessage="교환독서방을 불러오고 있어요"
+            errorMessage="교환독서방을 불러오지 못했어요"
+            onRetry={reload}
+          />
+        ) : visibleRooms.length === 0 ? (
           <RoomEmptyState
             {...EMPTY_TEXT[filter]}
             smallDescription
@@ -123,7 +131,7 @@ function RoomListPage() {
       </main>
 
       {modal.value === 'create' && (
-        <RoomCreateFlow shelfBooks={isEmptyMock ? [] : MY_SHELF_BOOKS_MOCK} onClose={modal.close} />
+        <RoomCreateFlow shelfBooks={MY_SHELF_BOOKS_MOCK} onClose={modal.close} />
       )}
       {modal.value === 'join' && (
         <RoomJoinFlow

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
 import ExchangeCard from '@/components/home/ExchangeCard'
-import type { ExchangeRoom } from '@/types/home'
+import type { RoomSummary } from '@/types/room'
 
 const AUTO_SLIDE_INTERVAL = 5000
 /** 이만큼(px) 이상 끌거나 옆으로 밀면 다음/이전 카드로 */
 const SWIPE_THRESHOLD = 60
+/** 이만큼(px) 움직이면 카드 클릭이 아니라 끌기로 봄 */
+const DRAG_START_THRESHOLD = 5
 /** 트랙패드 관성 때문에 한 번 밀었을 때 여러 장 넘어가지 않도록 잠시 막는 시간 */
 const WHEEL_LOCK_TIME = 600
 /** 트랙패드를 이 시간 동안 안 밀면 쌓인 이동량 초기화 (작은 흔들림이 쌓여 넘어가는 것 방지) */
@@ -29,7 +31,7 @@ function usePrefersReducedMotion() {
 }
 
 type ExchangeCarouselProps = {
-  rooms: ExchangeRoom[]
+  rooms: RoomSummary[]
 }
 
 /**
@@ -121,12 +123,19 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
     if (!canSlide || event.button !== 0) return
     dragStartX.current = event.clientX
     setIsDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return
-    setDragOffset(event.clientX - dragStartX.current)
+    const offset = event.clientX - dragStartX.current
+    // 끌기 시작하면 포인터를 잡아서, 손을 뗄 때 카드 링크가 눌리지 않게 함
+    if (
+      Math.abs(offset) > DRAG_START_THRESHOLD &&
+      !event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    setDragOffset(offset)
   }
 
   const resetDrag = () => {
@@ -163,7 +172,8 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
           style={{ transform: `translateX(calc(${-activeIndex * 100}% + ${dragOffset}px))` }}
         >
           {rooms.map((room, index) => (
-            <li key={room.id} aria-hidden={index !== activeIndex} className="w-full shrink-0">
+            // 안 보이는 카드는 키보드로도 못 들어가게
+            <li key={room.id} inert={index !== activeIndex} className="w-full shrink-0">
               <ExchangeCard room={room} className="w-full" />
             </li>
           ))}

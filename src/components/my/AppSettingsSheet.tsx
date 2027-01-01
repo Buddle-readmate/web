@@ -6,22 +6,34 @@ import icPen from '@/assets/icons/ic-pen.svg'
 import icRight from '@/assets/icons/ic-right.svg'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
-import { NICKNAME_MAX, NICKNAME_MIN, PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
+import {
+  NICKNAME_MAX,
+  NICKNAME_MIN,
+  PROFILE_OPTIONS,
+  READING_GOAL_MAX,
+  type ProfileId,
+} from '@/constants/profile'
 import { useProfileStore } from '@/stores/profileStore'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useModal } from '@/hooks/useModal'
-import type { NotificationSettings } from '@/types/my'
+import type { NotificationSettings, ReadingGoal } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
+
+/** 저장할 때 바뀐 항목만 담음 */
+export type SettingsChanges = {
+  profile?: { nickname?: string; profileId?: ProfileId }
+  notification?: Partial<NotificationSettings>
+  goal?: { year: number; target: number }
+}
 
 type AppSettingsSheetProps = {
   nickname: string
-  yearlyGoal: number
-  finishedThisYear: number
-  notificationSettings: NotificationSettings
-  onSave: (settings: {
-    nickname: string
-    yearlyGoal: number
-    notificationSettings: NotificationSettings
-  }) => void
+  /** 서버에 저장된 올해 독서 목표 · 알림 설정 (아직 못 불러왔으면 null) */
+  goal: ReadingGoal | null
+  notificationSettings: NotificationSettings | null
+  hasLoadFailed: boolean
+  onRetryLoad: () => void
+  onSave: (changes: SettingsChanges) => Promise<void>
   onClose: () => void
   /** 모바일 앱 설정 화면 아래 '로그아웃' (웹은 마이페이지 왼쪽 목록에 있음) */
   onLogout: () => void
@@ -43,6 +55,12 @@ const rowClass =
 const rowTextClass = 'min-w-0 flex-1 text-m-label-m font-medium text-text-default lg:text-w-label-m'
 const sectionLabelClass = 'text-m-body-m font-semibold text-text-secondary lg:text-w-label-s'
 
+/** 저장된 값과 다른 것만 고르기 (없으면 undefined) */
+function pickChanged<T extends object>(next: T, saved: T): Partial<T> | undefined {
+  const changed = Object.entries(next).filter(([key, value]) => saved[key as keyof T] !== value)
+  return changed.length > 0 ? (Object.fromEntries(changed) as Partial<T>) : undefined
+}
+
 /**
  * 앱 설정: 닉네임 · 프로필 캐릭터 · 알림 설정 · 독서 목표
  * - 모바일: 전체 화면 (뒤로가기 + 제목, 아래 고정 저장 버튼). 캐릭터 선택 등은 바텀시트
@@ -50,9 +68,10 @@ const sectionLabelClass = 'text-m-body-m font-semibold text-text-secondary lg:te
  */
 function AppSettingsSheet({
   nickname: initialNickname,
-  yearlyGoal: initialGoal,
-  finishedThisYear,
-  notificationSettings: initialNotificationSettings,
+  goal: savedGoal,
+  notificationSettings: savedNotification,
+  hasLoadFailed,
+  onRetryLoad,
   onSave,
   onClose,
   onLogout,
@@ -62,19 +81,34 @@ function AppSettingsSheet({
   const { dialogRef, trapFocus } = useModal(onClose)
   const [step, setStep] = useState<Step>('main')
   const [nickname, setNickname] = useState(initialNickname)
-  const [goal, setGoal] = useState(String(initialGoal))
-  const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
-  const savedProfileId = useProfileStore((state) => state.profileId)
-  const saveProfileId = useProfileStore((state) => state.setProfileId)
+  // 아직 안 바꿨으면 서버 값 그대로
+  const [editedGoal, setEditedGoal] = useState<string | null>(null)
+  const goal = editedGoal ?? String(savedGoal?.target ?? '')
+  const target = Number(goal)
+  const isGoalChanged = editedGoal !== null && target !== (savedGoal?.target ?? 0)
+  const isGoalValid = !isGoalChanged || (target >= 1 && target <= READING_GOAL_MAX)
+  const [editedNotification, setEditedNotification] = useState<NotificationSettings | null>(null)
+  const notification = editedNotification ?? savedNotification
+  const { isPending, errorMessage, run } = useAsyncAction()
+  const savedProfileId = useProfileStore((state) => state.profile?.profileId ?? 1)
   const [profileId, setProfileId] = useState<ProfileId>(savedProfileId)
   const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
 
   const handleSave = () => {
-    // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
-    if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
-    // TODO: 프로필 API 나오면 캐릭터도 같이 저장 요청
-    saveProfileId(profileId)
-    onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
+    // TODO: 닉네임 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
+    if (nickname.trim().length < NICKNAME_MIN || !isGoalValid) return
+    const changes: SettingsChanges = {
+      profile: pickChanged(
+        { nickname: nickname.trim(), profileId },
+        { nickname: initialNickname, profileId: savedProfileId },
+      ),
+      notification:
+        notification && savedNotification
+          ? pickChanged(notification, savedNotification)
+          : undefined,
+      goal: isGoalChanged && savedGoal ? { year: savedGoal.year, target } : undefined,
+    }
+    void run(() => onSave(changes), onClose)
   }
 
   const openStep = (next: Exclude<Step, 'main'>) => {
@@ -82,14 +116,18 @@ function AppSettingsSheet({
     setStep(next)
   }
 
-  const backToMain = () => setStep('main')
+  const backToMain = () => {
+    // 잘못 입력한 목표는 적용하지 않고 원래 값으로
+    if (!isGoalValid) setEditedGoal(null)
+    setStep('main')
+  }
 
   const stepBody: Record<Exclude<Step, 'main'>, ReactNode> = {
     character: <CharacterGrid selected={pendingProfileId} onSelect={setPendingProfileId} />,
-    notification: (
+    notification: notification && (
       <NotificationSettingsFields
-        value={notificationSettings}
-        onChange={setNotificationSettings}
+        value={notification}
+        onChange={setEditedNotification}
         labelClassName="sr-only"
       />
     ),
@@ -104,15 +142,22 @@ function AppSettingsSheet({
             type="text"
             inputMode="numeric"
             value={goal}
-            onChange={(event) => setGoal(event.target.value.replace(/\D/g, '').slice(0, 3))}
+            aria-invalid={!isGoalValid}
+            aria-describedby="settings-goal-help"
+            onChange={(event) => setEditedGoal(event.target.value.replace(/\D/g, '').slice(0, 3))}
             className={`bg-transparent outline-none ${rowTextClass}`}
           />
           <span className="text-m-label-m font-medium text-text-secondary lg:text-w-label-m">
             권
           </span>
         </div>
-        <p className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption">
-          올해 {finishedThisYear}권을 읽었어요. 목표를 바꾸면 마이페이지 진행률이 다시 계산돼요
+        <p
+          id="settings-goal-help"
+          className={`text-m-caption lg:text-w-caption min-[80rem]:text-caption ${isGoalValid ? 'text-text-weak' : 'text-text-error'}`}
+        >
+          {isGoalValid
+            ? `올해 ${savedGoal?.finished ?? 0}권을 읽었어요. 목표를 바꾸면 마이페이지 진행률이 다시 계산돼요`
+            : `1~${READING_GOAL_MAX}권 사이로 입력해주세요`}
         </p>
       </div>
     ),
@@ -124,6 +169,13 @@ function AppSettingsSheet({
   }
 
   const subStep = step === 'main' ? null : step
+  const loadMessage = hasLoadFailed ? '불러오지 못했어요 · 다시 시도' : '불러오는 중'
+  const saveLabel = isPending ? '저장하고 있어요' : '변경사항 저장하기'
+  const saveError = errorMessage && (
+    <p role="alert" className="text-center text-m-caption text-text-error lg:text-w-caption">
+      {errorMessage}
+    </p>
+  )
 
   return (
     <div
@@ -202,17 +254,28 @@ function AppSettingsSheet({
 
           <div className="flex flex-col gap-2">
             <h3 className={sectionLabelClass}>기타</h3>
-            <button type="button" onClick={() => openStep('notification')} className={rowClass}>
+            <button
+              type="button"
+              // 못 불러왔으면 누를 때 다시 불러옴
+              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('notification'))}
+              disabled={!notification && !hasLoadFailed}
+              className={rowClass}
+            >
               <span className={rowTextClass}>알림 설정</span>
               <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                {getNotificationSummary(notificationSettings)}
+                {notification ? getNotificationSummary(notification) : loadMessage}
               </span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
-            <button type="button" onClick={() => openStep('goal')} className={rowClass}>
+            <button
+              type="button"
+              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('goal'))}
+              disabled={!savedGoal && !hasLoadFailed}
+              className={rowClass}
+            >
               <span className={rowTextClass}>독서 목표</span>
               <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                연 {goal || 0}권
+                {savedGoal ? (goal ? `연 ${goal}권` : '정하지 않음') : loadMessage}
               </span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
@@ -237,6 +300,7 @@ function AppSettingsSheet({
             </div>
           </div>
 
+          {saveError && <div className="hidden lg:block">{saveError}</div>}
           <div className="hidden gap-2.5 lg:flex">
             <button
               type="button"
@@ -248,9 +312,10 @@ function AppSettingsSheet({
             <button
               type="button"
               onClick={handleSave}
-              className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast"
+              disabled={isPending}
+              className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast disabled:bg-action-disabled"
             >
-              변경사항 저장하기
+              {saveLabel}
             </button>
           </div>
         </div>
@@ -262,10 +327,12 @@ function AppSettingsSheet({
           <button
             type="button"
             onClick={handleSave}
-            className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast"
+            disabled={isPending}
+            className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast disabled:bg-action-disabled"
           >
-            변경사항 저장하기
+            {saveLabel}
           </button>
+          {saveError && <div className="pt-1.5">{saveError}</div>}
         </div>
 
         {subStep && (
@@ -273,6 +340,7 @@ function AppSettingsSheet({
             title={STEP_TITLE[subStep]}
             onBack={backToMain}
             onClose={onClose}
+            isConfirmDisabled={subStep === 'goal' && !isGoalValid}
             confirmLabel={subStep === 'character' ? '선택 완료' : '적용하기'}
             onConfirm={confirmStep}
           >
@@ -289,12 +357,21 @@ type SubStepProps = {
   onBack: () => void
   onClose: () => void
   confirmLabel: string
+  isConfirmDisabled: boolean
   onConfirm: () => void
   children: ReactNode
 }
 
 /** 모바일: 앱 설정 위 바텀시트 / 웹: 모달 안 화면 전환 (뒤로 + 제목 + 닫기) */
-function SubStep({ title, onBack, onClose, confirmLabel, onConfirm, children }: SubStepProps) {
+function SubStep({
+  title,
+  onBack,
+  onClose,
+  confirmLabel,
+  isConfirmDisabled,
+  onConfirm,
+  children,
+}: SubStepProps) {
   return (
     <div className="absolute inset-0 z-10 flex items-end bg-gray-900/50 lg:static lg:block lg:bg-transparent">
       <div className="flex w-full flex-col gap-4 rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:gap-6 lg:rounded-none lg:p-0">
@@ -318,7 +395,8 @@ function SubStep({ title, onBack, onClose, confirmLabel, onConfirm, children }: 
         <button
           type="button"
           onClick={onConfirm}
-          className="h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast lg:text-w-label-l/6 lg:font-semibold"
+          disabled={isConfirmDisabled}
+          className="h-14 w-full rounded-2xl bg-action-green disabled:bg-action-disabled text-m-body-l/[26px] font-semibold text-text-contrast lg:text-w-label-l/6 lg:font-semibold"
         >
           {confirmLabel}
         </button>

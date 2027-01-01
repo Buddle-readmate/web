@@ -15,6 +15,9 @@ import profile6Tile from '@/assets/characters/profile/profile-6-tile.svg'
 export const NICKNAME_MIN = 2
 export const NICKNAME_MAX = 10
 
+// 연간 독서 목표로 정할 수 있는 최대 권수
+export const READING_GOAL_MAX = 365
+
 export const PROFILE_OPTIONS = [1, 2, 3, 4, 5, 6] as const
 
 export type ProfileId = (typeof PROFILE_OPTIONS)[number]

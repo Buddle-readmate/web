@@ -2,8 +2,14 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { logout as logoutRequest, withdraw as withdrawRequest } from '@/api/auth'
 import { ApiError } from '@/api/client'
+import {
+  getMySettings,
+  updateMyProfile,
+  updateNotificationSettings,
+  updateReadingGoal,
+} from '@/api/users'
 import AppHeader from '@/components/shared/AppHeader'
-import AppSettingsSheet from '@/components/my/AppSettingsSheet'
+import AppSettingsSheet, { type SettingsChanges } from '@/components/my/AppSettingsSheet'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import LogoutConfirmSheet from '@/components/my/LogoutConfirmSheet'
 import MobileStats from '@/components/my/MobileStats'
@@ -14,32 +20,31 @@ import WebStatsCard from '@/components/my/WebStatsCard'
 import WithdrawDialog from '@/components/my/WithdrawDialog'
 import YearSelectButton from '@/components/my/YearSelectButton'
 import YearSelectSheet from '@/components/my/YearSelectSheet'
+import { useApiData } from '@/hooks/useApiData'
 import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
 import { HOME_MOCK } from '@/mocks/home'
 import { MY_PAGE_MOCK, MY_PAGE_MOCK_EMPTY } from '@/mocks/my'
 import { useAuthStore } from '@/stores/authStore'
+import { useProfileStore } from '@/stores/profileStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
-import type { NotificationSettings } from '@/types/my'
 
 function MyPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   // TODO: 마이페이지 API 연동 전까지 더미 데이터 (개발 중 /my?mock=empty 로 빈 상태 확인)
-  const [baseData, setBaseData] = useState(() =>
+  const [baseData] = useState(() =>
     import.meta.env.DEV && searchParams.get('mock') === 'empty' ? MY_PAGE_MOCK_EMPTY : MY_PAGE_MOCK,
   )
+  const setProfile = useProfileStore((state) => state.setProfile)
+  const nickname = useProfileStore((state) => state.profile?.nickname ?? '')
   // 캘린더에서 추가한 기록까지 통계에 반영
   const addedRecords = useReadingRecordStore((state) => state.addedRecords)
   const data = applyAddedRecords(baseData, addedRecords, EXCHANGE_BOOKS_MOCK)
   // TODO: 연도별 통계 API 연동 (지금은 연도별 더미 데이터)
   const [year, setYear] = useState(data.years[0].year)
-  // TODO: 알림 설정 API 연동 (지금은 화면 안에서만 저장)
-  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
-    newStory: true,
-    reply: 'mine',
-  })
+  const settings = useApiData(getMySettings)
   // 앱 설정(닉네임·캐릭터·알림·독서 목표)·연도 선택·로그아웃·탈퇴 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
@@ -51,7 +56,19 @@ function MyPage() {
   const withdrawal = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
-  const thisYearData = data.byYear[data.years[0].year]
+
+  // 바뀐 항목만 저장. 하나씩 저장할 때마다 반영해서, 중간에 실패하면 남은 것만 다시 보냄
+  const saveSettings = async ({ profile, notification, goal }: SettingsChanges) => {
+    if (profile) setProfile(await updateMyProfile(profile))
+    if (notification) {
+      const saved = await updateNotificationSettings(notification)
+      settings.setData((prev) => prev && { ...prev, notification: saved })
+    }
+    if (goal) {
+      const saved = await updateReadingGoal(goal.year, goal.target)
+      settings.setData((prev) => prev && { ...prev, goal: saved })
+    }
+  }
 
   const openSettings = () => sheet.open('settings')
   const openYear = () => sheet.open('year')
@@ -103,7 +120,7 @@ function MyPage() {
         <main className="flex flex-col gap-[18px] px-6 pt-3 pb-6 lg:hidden">
           <section className="flex flex-col items-center gap-2.5">
             <CharacterAvatar className="size-24" />
-            <h2 className="text-m-head-m font-medium text-text-default">{data.nickname}</h2>
+            <h2 className="text-m-head-m font-medium text-text-default">{nickname}</h2>
           </section>
 
           <div className="flex items-center justify-between">
@@ -126,7 +143,7 @@ function MyPage() {
             <aside className="flex w-[264px] shrink-0 flex-col gap-6 rounded-2xl bg-surface-gray-light px-5 pt-8 pb-5">
               <div className="flex flex-1 flex-col items-center justify-center gap-5">
                 <CharacterAvatar className="size-[140px]" />
-                <p className="text-w-label-m font-semibold text-text-default">{data.nickname}</p>
+                <p className="text-w-label-m font-semibold text-text-default">{nickname}</p>
               </div>
               <SettingsList onSettingsClick={openSettings} onLogout={openLogout} />
             </aside>
@@ -145,18 +162,14 @@ function MyPage() {
 
       {sheet.value === 'settings' && (
         <AppSettingsSheet
-          nickname={data.nickname}
-          yearlyGoal={data.yearlyGoal}
-          finishedThisYear={thisYearData.stats.finished}
-          notificationSettings={notificationSettings}
+          nickname={nickname}
+          goal={settings.data?.goal ?? null}
+          notificationSettings={settings.data?.notification ?? null}
+          hasLoadFailed={settings.status === 'error'}
+          onRetryLoad={settings.reload}
           onLogout={openLogout}
           onWithdraw={openWithdraw}
-          onSave={({ notificationSettings: nextSettings, ...profile }) => {
-            // TODO: 프로필·알림 설정 저장 API 연동
-            setBaseData((prev) => ({ ...prev, ...profile }))
-            setNotificationSettings(nextSettings)
-            sheet.close()
-          }}
+          onSave={saveSettings}
           onClose={sheet.close}
         />
       )}

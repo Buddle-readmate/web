@@ -89,9 +89,10 @@ function AppSettingsSheet({
   const [editedNickname, setEditedNickname] = useState<string | null>(null)
   const nickname = editedNickname ?? initialNickname
   const [editedGoal, setEditedGoal] = useState<string | null>(null)
-  const goal = editedGoal ?? String(savedGoal?.target ?? '')
+  const savedGoalText = String(savedGoal?.target ?? '')
+  const goal = editedGoal ?? savedGoalText
   const target = Number(goal)
-  const isGoalChanged = editedGoal !== null && target !== (savedGoal?.target ?? 0)
+  const isGoalChanged = goal !== savedGoalText
   const isGoalValid = !isGoalChanged || (target >= 1 && target <= READING_GOAL_MAX)
   const [editedNotification, setEditedNotification] = useState<NotificationSettings | null>(null)
   const notification = editedNotification ?? savedNotification

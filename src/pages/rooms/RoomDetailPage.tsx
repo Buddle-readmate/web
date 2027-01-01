@@ -23,8 +23,7 @@ import SheetModal from '@/components/shared/SheetModal'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useRoom, useRoomStories } from '@/hooks/useRoom'
-import { MY_SHELF_BOOKS_MOCK } from '@/mocks/rooms'
-import { MAX_ROOM_MEMBERS } from '@/stores/createdRoomStore'
+import { useShelf } from '@/hooks/useShelf'
 import { useRoomEditStore } from '@/stores/roomEditStore'
 import { useRoomStoryStore } from '@/stores/roomStoryStore'
 import type { PageRange, RoomDetail, RoomMember, Story } from '@/types/room'
@@ -34,7 +33,9 @@ import {
   formatToday,
   getStoriesInRange,
   isInRange,
+  MAX_ROOM_MEMBERS,
   sortRanges,
+  toRoomBook,
   type SortOrder,
 } from '@/utils/room'
 
@@ -59,6 +60,7 @@ type RoomDetailViewProps = {
 
 function RoomDetailView({ room }: RoomDetailViewProps) {
   const navigate = useNavigate()
+  const { books } = useShelf()
   // 주소로 바로 들어와 앱 안 이전 기록이 없으면 목록으로
   const goBack = useGoBack('/rooms')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -464,7 +466,7 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
           <RoomSettingsPanel
             room={room}
             isHost={isHost}
-            shelfBooks={MY_SHELF_BOOKS_MOCK}
+            shelfBooks={books.map(toRoomBook)}
             onClose={panel.close}
             onSave={(next) => editRoom(room.id, next)}
             onDelete={leaveRoom}

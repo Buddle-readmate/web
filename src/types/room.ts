@@ -1,3 +1,5 @@
+import type { ReadStatus } from '@/types/shelf'
+
 /** 교환독서 목록 필터: 전체 / 참여중 / 완독 */
 export type RoomFilter = 'all' | 'reading' | 'done'
 
@@ -62,12 +64,14 @@ export type RoomDetail = {
 
 /** 방 만들기에서 고르는 내 책장 책 */
 export type ShelfBook = {
-  id: number
+  /** 책장 id (userBookId) */
+  id: string
+  bookId: number
   title: string
   author: string
   coverUrl?: string
   totalPages: number
-  status: 'reading' | 'done'
+  status: ReadStatus
   /** 0~100 (읽는 중일 때) */
   progress: number
 }
@@ -85,15 +89,6 @@ export type JoinableRoom = {
   coverUrl?: string
   memberCount: number
   maxMembers: number
-}
-
-/** 방 만들기 입력값 */
-export type NewRoomInput = {
-  book: ShelfBook
-  name: string
-  totalPages: number
-  dailyGoal: number
-  password: string
 }
 
 /** 페이지별 이야기에 남긴 생각 (답글이면 parentId) */

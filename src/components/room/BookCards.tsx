@@ -38,8 +38,10 @@ function MetaLine({ items }: { items: string[] }) {
   )
 }
 
-const bookStatus = (book: ShelfBook) =>
-  book.status === 'done' ? '완독' : `읽는 중 ${book.progress}%`
+const bookStatus = (book: ShelfBook) => {
+  if (book.status === 'want') return '읽고 싶은'
+  return book.status === 'done' ? '완독' : `읽는 중 ${book.progress}%`
+}
 
 type BookOptionProps = {
   book: ShelfBook

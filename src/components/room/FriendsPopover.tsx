@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type RefObject } from 'react'
 import icCancel from '@/assets/icons/ic-cancel.svg'
 import InviteCodeBox from '@/components/room/InviteCodeBox'
 import MemberList from '@/components/room/MemberList'
-import { MAX_ROOM_MEMBERS } from '@/stores/createdRoomStore'
+import { MAX_ROOM_MEMBERS } from '@/utils/room'
 import type { RoomDetail, RoomMember } from '@/types/room'
 
 type FriendsPopoverProps = {

@@ -14,10 +14,11 @@ const LOGIN_FAILED: Record<SocialProvider, string> = {
 }
 
 // 인가 코드는 한 번만 쓸 수 있어서, 개발 모드(StrictMode)에서 effect가 두 번 돌아도 요청은 한 번만
+// state까지 같은 로그인일 때만 결과를 다시 씀 (state 확인을 건너뛰지 않게)
 const loginRequests = new Map<string, Promise<LoginResult>>()
 
 function requestLogin(provider: SocialProvider, code: string, state: string | null) {
-  const key = `${provider}:${code}`
+  const key = JSON.stringify([provider, code, state])
   let request = loginRequests.get(key)
   if (!request) {
     request = consumeOAuthState(provider, state)

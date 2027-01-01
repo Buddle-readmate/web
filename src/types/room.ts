@@ -76,21 +76,6 @@ export type ShelfBook = {
   progress: number
 }
 
-/** 초대코드로 찾은 방 정보 */
-export type JoinableRoom = {
-  roomId: number
-  /** 하이픈 없이 대문자 (예: BDL8K2Q) */
-  code: string
-  password: string
-  name: string
-  bookTitle: string
-  author: string
-  totalPages: number
-  coverUrl?: string
-  memberCount: number
-  maxMembers: number
-}
-
 /** 페이지별 이야기에 남긴 생각 (답글이면 parentId) */
 export type Thought = {
   id: number

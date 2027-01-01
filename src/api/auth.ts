@@ -1,4 +1,5 @@
 import { apiRequest } from '@/api/client'
+import type { SocialProvider } from '@/utils/oauth'
 
 export type LoginResult = {
   accessToken: string
@@ -6,9 +7,9 @@ export type LoginResult = {
   onboarded: boolean
 }
 
-/** 구글에서 받은 인가 코드로 로그인 (처음이면 자동 가입). Refresh Token은 쿠키로 옴 */
-export function loginWithGoogle(code: string) {
-  return apiRequest<LoginResult>('/auth/login/google', { method: 'POST', body: { code } })
+/** 구글·카카오에서 받은 인가 코드로 로그인 (처음이면 자동 가입). Refresh Token은 쿠키로 옴 */
+export function loginWithSocial(provider: SocialProvider, code: string) {
+  return apiRequest<LoginResult>(`/auth/login/${provider}`, { method: 'POST', body: { code } })
 }
 
 export function logout() {

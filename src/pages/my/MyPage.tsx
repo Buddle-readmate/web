@@ -49,6 +49,8 @@ function MyPage() {
   const [logoutError, setLogoutError] = useState<string | null>(null)
   // 확인 창이 뒤로가기로 닫혀도 진행 상태가 남아 탈퇴 요청이 두 번 가지 않게 여기서 관리
   const withdrawal = useAsyncAction()
+  // 설정 창을 닫았다 다시 열어도 저장이 겹치지 않게 여기서 관리
+  const saving = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -63,7 +65,10 @@ function MyPage() {
     if (yearlyGoal) setBaseData((prev) => ({ ...prev, yearlyGoal }))
   }
 
-  const openSettings = () => sheet.open('settings')
+  const openSettings = () => {
+    saving.clearError()
+    sheet.open('settings')
+  }
   const openYear = () => sheet.open('year')
   const openLogout = () => {
     setLogoutError(null)
@@ -163,7 +168,9 @@ function MyPage() {
           onRetryLoad={settings.reload}
           onLogout={openLogout}
           onWithdraw={openWithdraw}
-          onSave={saveSettings}
+          onSave={(changes, onSaved) => void saving.run(() => saveSettings(changes), onSaved)}
+          isSaving={saving.isPending}
+          saveErrorMessage={saving.errorMessage}
           onClose={sheet.close}
         />
       )}

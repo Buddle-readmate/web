@@ -8,21 +8,27 @@ import CharacterAvatar from '@/components/my/CharacterAvatar'
 import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
 import { NICKNAME_MAX, NICKNAME_MIN, PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
 import { useProfileStore } from '@/stores/profileStore'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useModal } from '@/hooks/useModal'
 import type { NotificationSettings } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
+
+/** 저장할 때 바뀐 항목만 담음 */
+export type SettingsChanges = {
+  profile?: { nickname?: string; profileId?: ProfileId }
+  notification?: Partial<NotificationSettings>
+  yearlyGoal?: number
+}
 
 type AppSettingsSheetProps = {
   nickname: string
   yearlyGoal: number
   finishedThisYear: number
-  notificationSettings: NotificationSettings
-  onSave: (settings: {
-    nickname: string
-    profileId: ProfileId
-    yearlyGoal: number
-    notificationSettings: NotificationSettings
-  }) => void
+  /** 서버에 저장된 알림 설정 (아직 못 불러왔으면 null) */
+  notificationSettings: NotificationSettings | null
+  hasLoadFailed: boolean
+  onRetryLoad: () => void
+  onSave: (changes: SettingsChanges) => Promise<void>
   onClose: () => void
   /** 모바일 앱 설정 화면 아래 '로그아웃' (웹은 마이페이지 왼쪽 목록에 있음) */
   onLogout: () => void
@@ -44,6 +50,12 @@ const rowClass =
 const rowTextClass = 'min-w-0 flex-1 text-m-label-m font-medium text-text-default lg:text-w-label-m'
 const sectionLabelClass = 'text-m-body-m font-semibold text-text-secondary lg:text-w-label-s'
 
+/** 저장된 값과 다른 것만 고르기 (없으면 undefined) */
+function pickChanged<T extends object>(next: T, saved: T): Partial<T> | undefined {
+  const changed = Object.entries(next).filter(([key, value]) => saved[key as keyof T] !== value)
+  return changed.length > 0 ? (Object.fromEntries(changed) as Partial<T>) : undefined
+}
+
 /**
  * 앱 설정: 닉네임 · 프로필 캐릭터 · 알림 설정 · 독서 목표
  * - 모바일: 전체 화면 (뒤로가기 + 제목, 아래 고정 저장 버튼). 캐릭터 선택 등은 바텀시트
@@ -53,7 +65,9 @@ function AppSettingsSheet({
   nickname: initialNickname,
   yearlyGoal: initialGoal,
   finishedThisYear,
-  notificationSettings: initialNotificationSettings,
+  notificationSettings: savedNotification,
+  hasLoadFailed,
+  onRetryLoad,
   onSave,
   onClose,
   onLogout,
@@ -64,7 +78,10 @@ function AppSettingsSheet({
   const [step, setStep] = useState<Step>('main')
   const [nickname, setNickname] = useState(initialNickname)
   const [goal, setGoal] = useState(String(initialGoal))
-  const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
+  // 아직 안 바꿨으면 서버 값 그대로
+  const [editedNotification, setEditedNotification] = useState<NotificationSettings | null>(null)
+  const notification = editedNotification ?? savedNotification
+  const { isPending, errorMessage, run } = useAsyncAction()
   const savedProfileId = useProfileStore((state) => state.profile?.profileId ?? 1)
   const [profileId, setProfileId] = useState<ProfileId>(savedProfileId)
   const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
@@ -72,12 +89,18 @@ function AppSettingsSheet({
   const handleSave = () => {
     // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
     if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
-    onSave({
-      nickname: nickname.trim(),
-      profileId,
-      yearlyGoal: Number(goal),
-      notificationSettings,
-    })
+    const changes: SettingsChanges = {
+      profile: pickChanged(
+        { nickname: nickname.trim(), profileId },
+        { nickname: initialNickname, profileId: savedProfileId },
+      ),
+      notification:
+        notification && savedNotification
+          ? pickChanged(notification, savedNotification)
+          : undefined,
+      yearlyGoal: Number(goal) === initialGoal ? undefined : Number(goal),
+    }
+    void run(() => onSave(changes), onClose)
   }
 
   const openStep = (next: Exclude<Step, 'main'>) => {
@@ -89,10 +112,10 @@ function AppSettingsSheet({
 
   const stepBody: Record<Exclude<Step, 'main'>, ReactNode> = {
     character: <CharacterGrid selected={pendingProfileId} onSelect={setPendingProfileId} />,
-    notification: (
+    notification: notification && (
       <NotificationSettingsFields
-        value={notificationSettings}
-        onChange={setNotificationSettings}
+        value={notification}
+        onChange={setEditedNotification}
         labelClassName="sr-only"
       />
     ),
@@ -127,6 +150,13 @@ function AppSettingsSheet({
   }
 
   const subStep = step === 'main' ? null : step
+  const loadMessage = hasLoadFailed ? '불러오지 못했어요 · 다시 시도' : '불러오는 중'
+  const saveLabel = isPending ? '저장하고 있어요' : '변경사항 저장하기'
+  const saveError = errorMessage && (
+    <p role="alert" className="text-center text-m-caption text-text-error lg:text-w-caption">
+      {errorMessage}
+    </p>
+  )
 
   return (
     <div
@@ -205,10 +235,16 @@ function AppSettingsSheet({
 
           <div className="flex flex-col gap-2">
             <h3 className={sectionLabelClass}>기타</h3>
-            <button type="button" onClick={() => openStep('notification')} className={rowClass}>
+            <button
+              type="button"
+              // 못 불러왔으면 누를 때 다시 불러옴
+              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('notification'))}
+              disabled={!notification && !hasLoadFailed}
+              className={rowClass}
+            >
               <span className={rowTextClass}>알림 설정</span>
               <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                {getNotificationSummary(notificationSettings)}
+                {notification ? getNotificationSummary(notification) : loadMessage}
               </span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
@@ -240,6 +276,7 @@ function AppSettingsSheet({
             </div>
           </div>
 
+          {saveError && <div className="hidden lg:block">{saveError}</div>}
           <div className="hidden gap-2.5 lg:flex">
             <button
               type="button"
@@ -251,9 +288,10 @@ function AppSettingsSheet({
             <button
               type="button"
               onClick={handleSave}
-              className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast"
+              disabled={isPending}
+              className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast disabled:bg-action-disabled"
             >
-              변경사항 저장하기
+              {saveLabel}
             </button>
           </div>
         </div>
@@ -265,10 +303,12 @@ function AppSettingsSheet({
           <button
             type="button"
             onClick={handleSave}
-            className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast"
+            disabled={isPending}
+            className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast disabled:bg-action-disabled"
           >
-            변경사항 저장하기
+            {saveLabel}
           </button>
+          {saveError && <div className="pt-1.5">{saveError}</div>}
         </div>
 
         {subStep && (

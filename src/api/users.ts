@@ -1,5 +1,6 @@
 import { apiRequest } from '@/api/client'
 import type { ProfileId } from '@/constants/profile'
+import type { NotificationSettings } from '@/types/my'
 import type { UserProfile } from '@/types/user'
 
 /** 서버에 저장하는 책짹이 값 */
@@ -46,4 +47,32 @@ export async function completeOnboarding({ agreements, nickname, profileId }: On
     body: { agreements, nickname, profileImage: toProfileImage(profileId) },
   })
   return toUserProfile(response)
+}
+
+/** 바꿀 값만 보냄 (빈 요청은 서버에서 400) */
+export async function updateMyProfile({
+  nickname,
+  profileId,
+}: Partial<Pick<UserProfile, 'nickname' | 'profileId'>>) {
+  const response = await apiRequest<UserProfileResponse>('/users/me', {
+    method: 'PATCH',
+    body: { nickname, profileImage: profileId && toProfileImage(profileId) },
+  })
+  return toUserProfile(response)
+}
+
+/** 알림 설정 조회 */
+export async function getMySettings() {
+  const { notification } = await apiRequest<{ notification: NotificationSettings }>(
+    '/users/me/settings',
+  )
+  return { notification }
+}
+
+/** 바꿀 값만 보냄 (빈 요청은 서버에서 400) */
+export function updateNotificationSettings(changes: Partial<NotificationSettings>) {
+  return apiRequest<NotificationSettings>('/users/me/settings/notifications', {
+    method: 'PATCH',
+    body: changes,
+  })
 }

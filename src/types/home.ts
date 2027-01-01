@@ -27,7 +27,6 @@ export type RecentBook = {
 }
 
 export type HomeData = {
-  nickname: string
   hasUnreadNotification: boolean
   streak: ReadingStreak
   notifications: HomeNotification[]

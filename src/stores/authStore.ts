@@ -7,14 +7,15 @@ type AuthState = {
   accessToken: string | null
   /** 온보딩(회원가입)까지 마친 회원인지 */
   isSignedUp: boolean
-  /** 로그인은 했지만 가입(닉네임·프로필)을 안 마친 회원인지 (새 탭에서는 알 수 없어 false) */
+  /** 로그인은 했지만 가입(닉네임·프로필)을 안 마친 회원인지 (새 탭에서는 프로필을 조회한 뒤 알 수 있음) */
   needsSignup: boolean
   /** 로그아웃·탈퇴·로그인 만료로 로그인이 끝났는지 (true면 재발급하지 않고 바로 로그인 화면으로) */
   isSessionEnded: boolean
   /** 로그인 성공 */
   setSession: (session: { accessToken: string; onboarded: boolean }) => void
   setAccessToken: (accessToken: string) => void
-  completeSignup: () => void
+  /** 가입을 마쳤는지 반영 (프로필 조회·가입 완료) */
+  setOnboarded: (onboarded: boolean) => void
   /** 로그아웃·탈퇴·로그인 만료 */
   clearSession: () => void
 }
@@ -35,8 +36,7 @@ export const useAuthStore = create<AuthState>()(
           isSessionEnded: false,
         }),
       setAccessToken: (accessToken) => set({ accessToken, isSessionEnded: false }),
-      // TODO: 온보딩 정보 저장 API(/users) 나오면 가입 요청 성공 후 호출
-      completeSignup: () => set({ isSignedUp: true, needsSignup: false }),
+      setOnboarded: (onboarded) => set({ isSignedUp: onboarded, needsSignup: !onboarded }),
       clearSession: () => {
         resetUserStores()
         set({ accessToken: null, isSignedUp: false, needsSignup: false, isSessionEnded: true })

@@ -127,9 +127,8 @@ export function getMyStats(data: YearStats) {
   }
 }
 
-/** 알림 설정 요약 (마이페이지·앱 설정 목록 오른쪽 글자) */
-export function getNotificationSummary(settings: NotificationSettings) {
-  return `${settings.newStory ? '새 이야기 · ' : ''}${
-    settings.reply === 'mine' ? '내 이야기 답글' : '전체 답글'
-  }`
+/** 알림 설정 요약 (앱 설정 목록 오른쪽 글자) */
+export function getNotificationSummary({ newStory, reply }: NotificationSettings) {
+  const enabled = [newStory && '새 이야기', reply && '답글'].filter(Boolean)
+  return enabled.length > 0 ? enabled.join(' · ') : '꺼짐'
 }

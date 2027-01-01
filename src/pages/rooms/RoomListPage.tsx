@@ -12,7 +12,6 @@ import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useRooms } from '@/hooks/useRooms'
-import { applySummaryEdit, useRoomEditStore } from '@/stores/roomEditStore'
 import type { RoomFilter } from '@/types/room'
 
 const EMPTY_TEXT: Record<RoomFilter, { title: string; description: string }> = {
@@ -29,13 +28,7 @@ const headerButtonClassName =
 
 function RoomListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { rooms: savedRooms, status, reload } = useRooms()
-  // 설정에서 바꾼 이름·책 반영, 삭제했거나 나간 방은 빼기
-  const edits = useRoomEditStore((state) => state.edits)
-  const closedRoomIds = useRoomEditStore((state) => state.closedRoomIds)
-  const rooms = savedRooms
-    .filter((room) => !closedRoomIds.includes(room.id))
-    .map((room) => applySummaryEdit(room, edits[room.id]))
+  const { rooms, status, reload } = useRooms()
   // 방 만들기·코드로 참가하기는 ?modal= 로 목록 위에 띄움 (뒤로가기로 닫힘)
   const modal = useOverlayParam('modal')
   // 필터는 주소(?filter=)에 남겨서 새로고침·뒤로가기에도 유지 (시안 기본: 참여중)

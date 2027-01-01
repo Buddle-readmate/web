@@ -49,17 +49,29 @@ export type RoomDetail = {
   totalPages: number
   coverUrl?: string
   myId: number
-  /** 방장 */
-  hostId: number
-  /** 화면 표시용 "BDL-8K2Q" */
-  inviteCode: string
-  password: string
+  /** 내가 방장인지 */
+  isHost: boolean
+  /** 종료된 방 (읽기 전용) */
+  isEnded: boolean
   /** 하루 목표 쪽수 */
   dailyGoal: number
   members: RoomMember[]
   /** 이야기를 묶어 보여주는 쪽 구간 */
   pageRanges: PageRange[]
-  stories: Story[]
+}
+
+/** 친구를 초대할 때 알려주는 값 */
+export type RoomInvite = {
+  inviteCode: string
+  password: string
+}
+
+/** 설정에서 바꾼 방 정보 */
+export type RoomInfoEdit = {
+  name?: string
+  totalPages?: number
+  dailyGoal?: number
+  book?: Pick<ShelfBook, 'title' | 'author' | 'coverUrl'>
 }
 
 /** 방 만들기에서 고르는 내 책장 책 */

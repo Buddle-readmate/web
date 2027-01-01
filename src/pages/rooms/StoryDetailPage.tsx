@@ -1,28 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import icBack from '@/assets/icons/ic-back.svg'
 import icBubbleTailLeft from '@/assets/icons/ic-bubble-tail-left.svg'
 import icChevronRight16 from '@/assets/icons/ic-chevron-right-16.svg'
+import RoomLoad from '@/components/room/RoomLoad'
 import ThoughtInput, { type ThoughtTarget } from '@/components/room/ThoughtInput'
 import ThoughtList from '@/components/room/ThoughtList'
 import NotFound from '@/components/shared/NotFound'
 import { useGoBack } from '@/hooks/useGoBack'
-import { useRoom, useRoomStories } from '@/hooks/useRoom'
-import { getThoughtsMock } from '@/mocks/rooms'
+import { useRoomStories } from '@/hooks/useRoom'
 import { mergeThoughts, storyKey, useThoughtStore } from '@/stores/thoughtStore'
 import type { RoomDetail, Story, StoryLinkState, Thought } from '@/types/room'
 import { formatPageRange, formatToday, getStoriesInRange, sortRanges } from '@/utils/room'
 
 function StoryDetailPage() {
-  const { roomId, storyId } = useParams()
-  const { room, isClosed } = useRoom(Number(roomId))
-
-  if (isClosed) return <Navigate to="/rooms" replace />
-  if (!room) {
-    return <NotFound message="교환독서방을 찾을 수 없어요" to="/rooms" label="교환독서 목록으로" />
-  }
-
-  return <StoryDetailRoom key={room.id} room={room} storyId={Number(storyId)} />
+  const { storyId } = useParams()
+  return <RoomLoad>{(room) => <StoryDetailRoom room={room} storyId={Number(storyId)} />}</RoomLoad>
 }
 
 type StoryDetailRoomProps = {
@@ -84,14 +77,8 @@ function StoryDetailView({ room, story, stories }: StoryDetailViewProps) {
   useEffect(() => () => window.clearTimeout(statusTimerRef.current), [])
 
   const membersById = new Map(room.members.map((member) => [member.id, member]))
-  // TODO: 생각 목록 API 연동 (지금은 더미 + 이번 접속에서 남긴 생각)
-  const allThoughts = mergeThoughts(
-    getThoughtsMock(room.id, story.id),
-    addedThoughts,
-    myLikes,
-    key,
-    room.myId,
-  )
+  // TODO: 생각 목록 API 연동 (지금은 이번 접속에서 남긴 생각만)
+  const allThoughts = mergeThoughts([], addedThoughts, myLikes, key, room.myId)
   // 내보냈거나 나간 멤버의 생각은 빼고 보여줌
   const thoughts = allThoughts.filter((thought) => membersById.has(thought.authorId))
   const isMine = story.authorId === room.myId

@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react'
 import ExchangeCard from '@/components/home/ExchangeCard'
 import type { RoomSummary } from '@/types/room'
 
@@ -47,6 +54,7 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const dragStartX = useRef(0)
+  const hasDragged = useRef(false)
   const viewportRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
 
@@ -55,9 +63,6 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   const activeIndex = count > 0 ? current % count : 0
   const canSlide = count > 1
   const autoPlay = canSlide && !reducedMotion && !hovered && !keyboardFocused && !isDragging
-
-  const move = (direction: 1 | -1) =>
-    setCurrent((prev) => wrapIndex(prev % count, direction, count))
 
   // 5초마다 다음 카드로. 직접 넘기면 그때부터 다시 5초
   useEffect(() => {
@@ -109,8 +114,6 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   }
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse') setHovered(false)
-    // 끌기 시작 전에 밖으로 나가면 손 떼는 걸 알 수 없어서 바로 취소
-    if (isDragging && !event.currentTarget.hasPointerCapture(event.pointerId)) resetDrag()
   }
 
   // 키보드(Tab)로 점에 포커스했을 때만 멈춤. 마우스 클릭으로 옮겨간 포커스면 다시 재생
@@ -122,34 +125,46 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    hasDragged.current = false
     if (!canSlide || event.button !== 0) return
     dragStartX.current = event.clientX
     setIsDragging(true)
   }
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  // 카드 밖으로 나가서 움직이거나 손을 떼도 놓치지 않게, 누르고 있는 동안은 window에서 받음
+  useEffect(() => {
     if (!isDragging) return
-    const offset = event.clientX - dragStartX.current
-    // 끌기 시작하면 포인터를 잡아서, 손을 뗄 때 카드 링크가 눌리지 않게 함
-    if (
-      Math.abs(offset) > DRAG_START_THRESHOLD &&
-      !event.currentTarget.hasPointerCapture(event.pointerId)
-    ) {
-      event.currentTarget.setPointerCapture(event.pointerId)
+    const resetDrag = () => {
+      setDragOffset(0)
+      setIsDragging(false)
     }
-    setDragOffset(offset)
-  }
+    const handleMove = (event: globalThis.PointerEvent) => {
+      const offset = event.clientX - dragStartX.current
+      if (Math.abs(offset) > DRAG_START_THRESHOLD) hasDragged.current = true
+      setDragOffset(offset)
+    }
+    const handleUp = (event: globalThis.PointerEvent) => {
+      const offset = event.clientX - dragStartX.current
+      if (Math.abs(offset) >= SWIPE_THRESHOLD) {
+        const direction = offset < 0 ? 1 : -1
+        setCurrent((prev) => wrapIndex(prev % count, direction, count))
+      }
+      resetDrag()
+    }
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleUp)
+    // 브라우저가 세로 스크롤로 가져가며 취소된 경우엔 넘기지 않고 제자리로
+    window.addEventListener('pointercancel', resetDrag)
+    return () => {
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', resetDrag)
+    }
+  }, [isDragging, count])
 
-  const resetDrag = () => {
-    setDragOffset(0)
-    setIsDragging(false)
-  }
-
-  const handlePointerUp = () => {
-    if (!isDragging) return
-    if (dragOffset <= -SWIPE_THRESHOLD) move(1)
-    else if (dragOffset >= SWIPE_THRESHOLD) move(-1)
-    resetDrag()
+  // 끌고 나서 손을 뗄 때 카드 링크가 눌리지 않게 함
+  const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (hasDragged.current) event.preventDefault()
   }
 
   return (
@@ -163,10 +178,7 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
       <div
         ref={viewportRef}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        // 브라우저가 세로 스크롤로 가져가며 취소된 경우엔 넘기지 않고 제자리로
-        onPointerCancel={resetDrag}
+        onClickCapture={handleClickCapture}
         className={`w-full touch-pan-y overflow-hidden select-none ${canSlide ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''}`}
       >
         <ul

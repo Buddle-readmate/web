@@ -43,7 +43,8 @@ export function useModal<T extends HTMLElement = HTMLDivElement>(onClose: () => 
   const trapFocus = (event: ReactKeyboardEvent<T>) => {
     if (event.key !== 'Tab' || !dialogRef.current) return
     const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (element) => element.offsetParent !== null,
+      // 비활성 fieldset 안의 요소처럼 포커스를 못 받는 것도 제외
+      (element) => element.offsetParent !== null && !element.matches(':disabled'),
     )
     if (focusables.length === 0) return
     const first = focusables[0]

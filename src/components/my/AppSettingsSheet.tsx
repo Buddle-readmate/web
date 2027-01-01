@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import icBack from '@/assets/icons/ic-back.svg'
 import icCheckWhite from '@/assets/icons/ic-check-white.svg'
 import icClose from '@/assets/icons/ic-close.svg'
@@ -14,7 +14,6 @@ import {
   type ProfileId,
 } from '@/constants/profile'
 import { useProfileStore } from '@/stores/profileStore'
-import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useModal } from '@/hooks/useModal'
 import type { NotificationSettings, ReadingGoal } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
@@ -33,7 +32,11 @@ type AppSettingsSheetProps = {
   notificationSettings: NotificationSettings | null
   hasLoadFailed: boolean
   onRetryLoad: () => void
-  onSave: (changes: SettingsChanges) => Promise<void>
+  /** 저장에 성공하면 onSaved를 부름 */
+  onSave: (changes: SettingsChanges, onSaved: () => void) => void
+  /** 저장 중 (창을 닫았다 다시 열어도 이어짐) */
+  isSaving: boolean
+  saveErrorMessage: string | null
   onClose: () => void
   /** 모바일 앱 설정 화면 아래 '로그아웃' (웹은 마이페이지 왼쪽 목록에 있음) */
   onLogout: () => void
@@ -73,6 +76,8 @@ function AppSettingsSheet({
   hasLoadFailed,
   onRetryLoad,
   onSave,
+  isSaving,
+  saveErrorMessage,
   onClose,
   onLogout,
   onWithdraw,
@@ -80,8 +85,9 @@ function AppSettingsSheet({
   const titleId = useId()
   const { dialogRef, trapFocus } = useModal(onClose)
   const [step, setStep] = useState<Step>('main')
-  const [nickname, setNickname] = useState(initialNickname)
-  // 아직 안 바꿨으면 서버 값 그대로
+  // 아직 안 바꾼 항목은 서버 값 그대로 (다시 연 사이 저장이 끝나도 맞게)
+  const [editedNickname, setEditedNickname] = useState<string | null>(null)
+  const nickname = editedNickname ?? initialNickname
   const [editedGoal, setEditedGoal] = useState<string | null>(null)
   const goal = editedGoal ?? String(savedGoal?.target ?? '')
   const target = Number(goal)
@@ -89,9 +95,17 @@ function AppSettingsSheet({
   const isGoalValid = !isGoalChanged || (target >= 1 && target <= READING_GOAL_MAX)
   const [editedNotification, setEditedNotification] = useState<NotificationSettings | null>(null)
   const notification = editedNotification ?? savedNotification
-  const { isPending, errorMessage, run } = useAsyncAction()
+  const isMountedRef = useRef(false)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
   const savedProfileId = useProfileStore((state) => state.profile?.profileId ?? 1)
-  const [profileId, setProfileId] = useState<ProfileId>(savedProfileId)
+  const [editedProfileId, setEditedProfileId] = useState<ProfileId | null>(null)
+  const profileId = editedProfileId ?? savedProfileId
   const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
 
   const handleSave = () => {
@@ -108,7 +122,10 @@ function AppSettingsSheet({
           : undefined,
       goal: isGoalChanged && savedGoal ? { year: savedGoal.year, target } : undefined,
     }
-    void run(() => onSave(changes), onClose)
+    onSave(changes, () => {
+      // 뒤로가기로 이미 닫혔으면 또 닫지 않음
+      if (isMountedRef.current) onClose()
+    })
   }
 
   const openStep = (next: Exclude<Step, 'main'>) => {
@@ -164,16 +181,16 @@ function AppSettingsSheet({
   }
 
   const confirmStep = () => {
-    if (step === 'character') setProfileId(pendingProfileId)
+    if (step === 'character') setEditedProfileId(pendingProfileId)
     backToMain()
   }
 
   const subStep = step === 'main' ? null : step
   const loadMessage = hasLoadFailed ? '불러오지 못했어요 · 다시 시도' : '불러오는 중'
-  const saveLabel = isPending ? '저장하고 있어요' : '변경사항 저장하기'
-  const saveError = errorMessage && (
+  const saveLabel = isSaving ? '저장하고 있어요' : '변경사항 저장하기'
+  const saveError = saveErrorMessage && (
     <p role="alert" className="text-center text-m-caption text-text-error lg:text-w-caption">
-      {errorMessage}
+      {saveErrorMessage}
     </p>
   )
 
@@ -210,95 +227,98 @@ function AppSettingsSheet({
         <div
           className={`scrollbar-slim flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-2 pb-[140px] lg:overflow-visible lg:p-0 ${subStep ? 'lg:hidden' : ''}`}
         >
-          {/* 모바일: 가운데 세로 / 웹: 왼쪽 가로 */}
-          <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-5">
-            <CharacterAvatar profileId={profileId} className="size-24" />
-            <p className="text-m-head-m font-medium text-text-default lg:font-semibold">
-              {nickname.trim() || initialNickname}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="settings-nickname" className={sectionLabelClass}>
-              닉네임 변경
-            </label>
-            <div className={rowClass}>
-              <input
-                id="settings-nickname"
-                type="text"
-                value={nickname}
-                maxLength={NICKNAME_MAX}
-                onChange={(event) => setNickname(event.target.value)}
-                autoComplete="off"
-                aria-describedby="settings-nickname-help"
-                className={`bg-transparent outline-none ${rowTextClass}`}
-              />
-              <img src={icPen} alt="" className="size-[18px] shrink-0" />
+          {/* 저장 중에 더 바꾼 값이 사라지지 않게 입력을 막음 */}
+          <fieldset disabled={isSaving} className="contents">
+            {/* 모바일: 가운데 세로 / 웹: 왼쪽 가로 */}
+            <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-5">
+              <CharacterAvatar profileId={profileId} className="size-24" />
+              <p className="text-m-head-m font-medium text-text-default lg:font-semibold">
+                {nickname.trim() || initialNickname}
+              </p>
             </div>
-            <p
-              id="settings-nickname-help"
-              className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption"
-            >
-              {NICKNAME_MIN}~{NICKNAME_MAX}자로 입력해주세요
-            </p>
-          </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className={sectionLabelClass}>프로필 캐릭터 변경</h3>
-            <button type="button" onClick={() => openStep('character')} className={rowClass}>
-              <CharacterAvatar profileId={profileId} className="size-6 lg:size-[26px]" />
-              <span className={rowTextClass}>캐릭터 선택하기</span>
-              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
-            </button>
-          </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="settings-nickname" className={sectionLabelClass}>
+                닉네임 변경
+              </label>
+              <div className={rowClass}>
+                <input
+                  id="settings-nickname"
+                  type="text"
+                  value={nickname}
+                  maxLength={NICKNAME_MAX}
+                  onChange={(event) => setEditedNickname(event.target.value)}
+                  autoComplete="off"
+                  aria-describedby="settings-nickname-help"
+                  className={`bg-transparent outline-none ${rowTextClass}`}
+                />
+                <img src={icPen} alt="" className="size-[18px] shrink-0" />
+              </div>
+              <p
+                id="settings-nickname-help"
+                className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption"
+              >
+                {NICKNAME_MIN}~{NICKNAME_MAX}자로 입력해주세요
+              </p>
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className={sectionLabelClass}>기타</h3>
-            <button
-              type="button"
-              // 못 불러왔으면 누를 때 다시 불러옴
-              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('notification'))}
-              disabled={!notification && !hasLoadFailed}
-              className={rowClass}
-            >
-              <span className={rowTextClass}>알림 설정</span>
-              <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                {notification ? getNotificationSummary(notification) : loadMessage}
-              </span>
-              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('goal'))}
-              disabled={!savedGoal && !hasLoadFailed}
-              className={rowClass}
-            >
-              <span className={rowTextClass}>독서 목표</span>
-              <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                {savedGoal ? (goal ? `연 ${goal}권` : '정하지 않음') : loadMessage}
-              </span>
-              <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
-            </button>
-            <div className="flex items-center gap-3 px-1 pt-1">
-              <button
-                type="button"
-                onClick={onLogout}
-                className="text-caption text-text-weak-brown lg:hidden"
-              >
-                로그아웃
-              </button>
-              <span aria-hidden className="text-caption font-normal text-border-strong lg:hidden">
-                |
-              </span>
-              <button
-                type="button"
-                onClick={onWithdraw}
-                className="text-caption text-text-weak lg:text-m-body-m lg:font-medium"
-              >
-                회원 탈퇴
+            <div className="flex flex-col gap-2">
+              <h3 className={sectionLabelClass}>프로필 캐릭터 변경</h3>
+              <button type="button" onClick={() => openStep('character')} className={rowClass}>
+                <CharacterAvatar profileId={profileId} className="size-6 lg:size-[26px]" />
+                <span className={rowTextClass}>캐릭터 선택하기</span>
+                <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
               </button>
             </div>
-          </div>
+
+            <div className="flex flex-col gap-2">
+              <h3 className={sectionLabelClass}>기타</h3>
+              <button
+                type="button"
+                // 못 불러왔으면 누를 때 다시 불러옴
+                onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('notification'))}
+                disabled={!notification && !hasLoadFailed}
+                className={rowClass}
+              >
+                <span className={rowTextClass}>알림 설정</span>
+                <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
+                  {notification ? getNotificationSummary(notification) : loadMessage}
+                </span>
+                <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('goal'))}
+                disabled={!savedGoal && !hasLoadFailed}
+                className={rowClass}
+              >
+                <span className={rowTextClass}>독서 목표</span>
+                <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
+                  {savedGoal ? (goal ? `연 ${goal}권` : '정하지 않음') : loadMessage}
+                </span>
+                <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
+              </button>
+              <div className="flex items-center gap-3 px-1 pt-1">
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="text-caption text-text-weak-brown lg:hidden"
+                >
+                  로그아웃
+                </button>
+                <span aria-hidden className="text-caption font-normal text-border-strong lg:hidden">
+                  |
+                </span>
+                <button
+                  type="button"
+                  onClick={onWithdraw}
+                  className="text-caption text-text-weak lg:text-m-body-m lg:font-medium"
+                >
+                  회원 탈퇴
+                </button>
+              </div>
+            </div>
+          </fieldset>
 
           {saveError && <div className="hidden lg:block">{saveError}</div>}
           <div className="hidden gap-2.5 lg:flex">
@@ -312,7 +332,7 @@ function AppSettingsSheet({
             <button
               type="button"
               onClick={handleSave}
-              disabled={isPending}
+              disabled={isSaving}
               className="h-14 flex-1 rounded-2xl bg-action-green text-w-label-l/6 font-medium text-text-contrast disabled:bg-action-disabled"
             >
               {saveLabel}
@@ -327,7 +347,7 @@ function AppSettingsSheet({
           <button
             type="button"
             onClick={handleSave}
-            disabled={isPending}
+            disabled={isSaving}
             className="pointer-events-auto h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast disabled:bg-action-disabled"
           >
             {saveLabel}

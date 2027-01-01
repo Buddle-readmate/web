@@ -14,6 +14,7 @@ import {
   type ProfileId,
 } from '@/constants/profile'
 import { useProfileStore } from '@/stores/profileStore'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { useModal } from '@/hooks/useModal'
 import type { NotificationSettings, ReadingGoal } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
@@ -84,6 +85,7 @@ function AppSettingsSheet({
 }: AppSettingsSheetProps) {
   const titleId = useId()
   const { dialogRef, trapFocus } = useModal(onClose)
+  const backdropProps = useBackdropClose(onClose)
   const [step, setStep] = useState<Step>('main')
   // 아직 안 바꾼 항목은 서버 값 그대로 (다시 연 사이 저장이 끝나도 맞게)
   const [editedNickname, setEditedNickname] = useState<string | null>(null)
@@ -198,7 +200,7 @@ function AppSettingsSheet({
   return (
     <div
       className="fixed inset-0 z-50 flex flex-col bg-surface-page lg:items-center lg:justify-center lg:bg-gray-900/50"
-      onClick={onClose}
+      {...backdropProps}
     >
       <div
         ref={dialogRef}
@@ -207,7 +209,6 @@ function AppSettingsSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
         className="relative flex min-h-0 flex-1 flex-col outline-none lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:flex-none lg:gap-6 lg:overflow-y-auto lg:rounded-3xl lg:bg-surface-page lg:px-8 lg:py-7 lg:shadow-modal"
       >
         {/* 웹에서 캐릭터 선택 등을 열면 같은 모달 안에서 화면이 바뀜 */}

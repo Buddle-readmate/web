@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import icClose from '@/assets/icons/ic-close.svg'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { useModal } from '@/hooks/useModal'
 
 type ShelfModalFrameProps = {
@@ -28,11 +29,12 @@ function ShelfModalFrame({
     if (!isPending) onClose()
   }
   const { dialogRef, trapFocus } = useModal(handleClose)
+  const backdropProps = useBackdropClose(handleClose)
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end bg-dim lg:items-center lg:justify-center lg:px-6"
-      onClick={handleClose}
+      {...backdropProps}
     >
       <div
         ref={dialogRef}
@@ -41,7 +43,6 @@ function ShelfModalFrame({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
         className="flex max-h-[calc(100dvh-24px)] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] shadow-strong outline-none lg:max-h-[calc(100dvh-48px)] lg:max-w-[520px] lg:gap-6 lg:rounded-3xl lg:p-8"
       >
         <div className="flex justify-center lg:hidden">

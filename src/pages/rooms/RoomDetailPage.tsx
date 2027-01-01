@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { endRoom, getRoomInvite } from '@/api/rooms'
+import { createStory, type NewStory } from '@/api/stories'
 import icBack from '@/assets/icons/ic-back.svg'
 import icMembers from '@/assets/icons/ic-members.svg'
 import icPlus from '@/assets/icons/ic-plus.svg'
@@ -24,14 +25,12 @@ import SheetModal from '@/components/shared/SheetModal'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useApiData } from '@/hooks/useApiData'
-import { useRoomStories } from '@/hooks/useRoom'
+import { useRoomStories } from '@/hooks/useRoomStories'
 import { useRoomStore } from '@/stores/roomStore'
-import { useRoomStoryStore } from '@/stores/roomStoryStore'
-import type { PageRange, RoomDetail, RoomMember, Story } from '@/types/room'
+import type { PageRange, RoomDetail, Story } from '@/types/room'
 import {
   findCurrentRange,
   formatPageRange,
-  formatToday,
   getStoriesInRange,
   isInRange,
   MAX_ROOM_MEMBERS,
@@ -89,9 +88,7 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
   const myPage = room.members.find((member) => member.id === room.myId)?.readPage ?? 0
   const currentRange = findCurrentRange(room.pageRanges, myPage)
 
-  // TODO: 이야기 등록 API 연동 (지금은 더미 데이터 + 이번 접속에서 등록한 이야기)
-  const saveStory = useRoomStoryStore((state) => state.addStory)
-  const stories = useRoomStories(room)
+  const { stories, status: storiesStatus, reload: reloadStories } = useRoomStories(room.id)
   const [showUnread, setShowUnread] = useState(true)
   const [sort, setSort] = useState<SortOrder>('desc')
   const [revealedIds, setRevealedIds] = useState<Set<number>>(() => new Set())
@@ -116,8 +113,7 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
     members: null,
   })
 
-  const membersById = new Map(room.members.map((member) => [member.id, member]))
-  const isUnread = (story: Story) => story.authorId !== room.myId && story.page > myPage
+  const isUnread = (story: Story) => story.page > myPage
   const visibleStories = showUnread ? stories : stories.filter((story) => !isUnread(story))
   const ranges = sortRanges(room.pageRanges, sort)
   const selectedRange =
@@ -154,15 +150,12 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
     void useRoomStore.getState().load()
   }
 
-  const addStory = ({ page, content }: { page: number; content: string }) => {
-    saveStory(room.id, {
-      id: Math.max(0, ...stories.map((story) => story.id)) + 1,
-      page,
-      content,
-      authorId: room.myId,
-      replierIds: [],
-      myRepliedAt: formatToday(),
-    })
+  const addStory = async (story: NewStory) => {
+    const { page } = story
+    const { storyId } = await createStory(room.id, story)
+    // 방금 내가 쓴 이야기는 가리지 않음
+    reveal(storyId)
+    reloadStories()
     // 방금 쓴 이야기가 보이도록 해당 구간 열기 (ALL을 보고 있으면 그대로)
     const range = room.pageRanges.find((item) => isInRange(page, item))
     if (range) {
@@ -172,7 +165,6 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
     // 같은 문구가 연달아 와도 스크린리더가 다시 읽도록 비웠다가 채우기
     setStatusMessage('')
     window.setTimeout(() => setStatusMessage(`P. ${page} 이야기를 등록했어요`), 100)
-    sheet.close()
   }
 
   // 탭: 좌우 방향키로 이동 (탭이 2개라 서로 바꾸기)
@@ -189,15 +181,20 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
       <StoryBubble
         roomId={room.id}
         story={story}
-        author={membersById.get(story.authorId)}
-        repliers={story.replierIds
-          .map((id) => membersById.get(id))
-          .filter((member): member is RoomMember => member !== undefined)}
-        isMine={story.authorId === room.myId}
         isHidden={isUnread(story) && !revealedIds.has(story.id)}
         onReveal={() => reveal(story.id)}
       />
     </li>
+  )
+
+  const storiesLoadState = storiesStatus !== 'ready' && (
+    <LoadState
+      status={storiesStatus}
+      loadingMessage="이야기를 불러오고 있어요"
+      errorMessage="이야기를 불러오지 못했어요"
+      onRetry={reloadStories}
+      className="min-h-[300px]"
+    />
   )
 
   const createButton = !room.isEnded && (
@@ -337,25 +334,26 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
               aria-labelledby="room-tab-stories"
               hidden={tab !== 'stories'}
             >
-              {!hasStories ? (
-                <RoomEmptyState
-                  title="페이지별 이야기"
-                  description="책 속 장면에 대해 이야기할 수 있어요"
-                  action={createButton}
-                  className="py-[88px]"
-                />
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {toolbar}
-                  <MobileRangeList
-                    ranges={ranges}
-                    openStarts={openStarts}
-                    onToggle={toggleRange}
-                    getStories={(range) => getStoriesInRange(visibleStories, range, sort)}
-                    renderBubble={renderBubble}
+              {storiesLoadState ||
+                (!hasStories ? (
+                  <RoomEmptyState
+                    title="페이지별 이야기"
+                    description="책 속 장면에 대해 이야기할 수 있어요"
+                    action={createButton}
+                    className="py-[88px]"
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {toolbar}
+                    <MobileRangeList
+                      ranges={ranges}
+                      openStarts={openStarts}
+                      onToggle={toggleRange}
+                      getStories={(range) => getStoriesInRange(visibleStories, range, sort)}
+                      renderBubble={renderBubble}
+                    />
+                  </div>
+                ))}
             </div>
           </div>
         </div>
@@ -436,13 +434,15 @@ function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
       <main className="hidden min-w-0 flex-1 flex-col gap-6 px-10 pt-[52px] pb-[180px] lg:flex desktop:pr-[100px] desktop:pl-[72px]">
         <ReadingProgress totalPages={room.totalPages} members={room.members} myId={room.myId} />
         {toolbar}
-        <WebStoryList
-          hasStories={hasStories}
-          range={selectedStart === 'all' ? undefined : selectedRange}
-          stories={selectedRange ? getStoriesInRange(visibleStories, selectedRange, sort) : []}
-          renderBubble={renderBubble}
-          createButton={createButton}
-        />
+        {storiesLoadState || (
+          <WebStoryList
+            hasStories={hasStories}
+            range={selectedStart === 'all' ? undefined : selectedRange}
+            stories={selectedRange ? getStoriesInRange(visibleStories, selectedRange, sort) : []}
+            renderBubble={renderBubble}
+            createButton={createButton}
+          />
+        )}
       </main>
 
       {!room.isEnded && (

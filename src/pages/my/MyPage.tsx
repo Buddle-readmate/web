@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { logout as logoutRequest } from '@/api/auth'
+import { logout as logoutRequest, withdraw as withdrawRequest } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet from '@/components/my/AppSettingsSheet'
@@ -11,8 +11,10 @@ import { applyAddedRecords, getMyStats } from '@/utils/my'
 import NotificationModal from '@/components/shared/NotificationModal'
 import SettingsList from '@/components/my/SettingsList'
 import WebStatsCard from '@/components/my/WebStatsCard'
+import WithdrawDialog from '@/components/my/WithdrawDialog'
 import YearSelectButton from '@/components/my/YearSelectButton'
 import YearSelectSheet from '@/components/my/YearSelectSheet'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
 import { HOME_MOCK } from '@/mocks/home'
@@ -38,13 +40,15 @@ function MyPage() {
     newStory: true,
     reply: 'mine',
   })
-  // 앱 설정(닉네임·캐릭터·알림·독서 목표)·연도 선택·로그아웃 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
+  // 앱 설정(닉네임·캐릭터·알림·독서 목표)·연도 선택·로그아웃·탈퇴 확인은 ?sheet= 로 띄움 (뒤로가기로 닫힘)
   const sheet = useOverlayParam('sheet')
   // 알림은 홈으로 이동하지 않고 이 화면 위에 ?panel=notifications 로 띄움
   const panel = useOverlayParam('panel')
   const clearSession = useAuthStore((state) => state.clearSession)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
+  // 확인 창이 뒤로가기로 닫혀도 진행 상태가 남아 탈퇴 요청이 두 번 가지 않게 여기서 관리
+  const withdrawal = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -55,8 +59,13 @@ function MyPage() {
     setLogoutError(null)
     sheet.open('logout')
   }
+  const openWithdraw = () => {
+    withdrawal.clearError()
+    sheet.open('withdraw')
+  }
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
+  const goLogin = () => navigate('/onboarding?step=login', { replace: true })
   const handleLogout = async () => {
     setIsLoggingOut(true)
     setLogoutError(null)
@@ -71,8 +80,15 @@ function MyPage() {
       }
     }
     clearSession()
-    navigate('/onboarding?step=login', { replace: true })
+    goLogin()
   }
+  const handleWithdraw = () =>
+    withdrawal.run(async () => {
+      await withdrawRequest()
+      // 요청 중에 확인 창이나 이 화면을 벗어났어도 로그인 정보를 비우고 로그인 화면으로
+      clearSession()
+      goLogin()
+    })
 
   return (
     <div>
@@ -134,6 +150,7 @@ function MyPage() {
           finishedThisYear={thisYearData.stats.finished}
           notificationSettings={notificationSettings}
           onLogout={openLogout}
+          onWithdraw={openWithdraw}
           onSave={({ notificationSettings: nextSettings, ...profile }) => {
             // TODO: 프로필·알림 설정 저장 API 연동
             setBaseData((prev) => ({ ...prev, ...profile }))
@@ -162,6 +179,15 @@ function MyPage() {
           onClose={sheet.close}
           isPending={isLoggingOut}
           errorMessage={logoutError}
+        />
+      )}
+
+      {sheet.value === 'withdraw' && (
+        <WithdrawDialog
+          onConfirm={handleWithdraw}
+          onClose={sheet.close}
+          isPending={withdrawal.isPending}
+          errorMessage={withdrawal.errorMessage}
         />
       )}
 

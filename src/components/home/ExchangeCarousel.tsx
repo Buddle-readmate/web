@@ -54,6 +54,7 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const dragStartX = useRef(0)
+  const dragPointerId = useRef(-1)
   const hasDragged = useRef(false)
   const viewportRef = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
@@ -128,22 +129,27 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
     hasDragged.current = false
     if (!canSlide || event.button !== 0) return
     dragStartX.current = event.clientX
+    dragPointerId.current = event.pointerId
     setIsDragging(true)
   }
 
   // 카드 밖으로 나가서 움직이거나 손을 떼도 놓치지 않게, 누르고 있는 동안은 window에서 받음
   useEffect(() => {
     if (!isDragging) return
+    // 두 번째 손가락처럼 끌기를 시작하지 않은 포인터는 무시
+    const isOther = (event: globalThis.PointerEvent) => event.pointerId !== dragPointerId.current
     const resetDrag = () => {
       setDragOffset(0)
       setIsDragging(false)
     }
     const handleMove = (event: globalThis.PointerEvent) => {
+      if (isOther(event)) return
       const offset = event.clientX - dragStartX.current
       if (Math.abs(offset) > DRAG_START_THRESHOLD) hasDragged.current = true
       setDragOffset(offset)
     }
     const handleUp = (event: globalThis.PointerEvent) => {
+      if (isOther(event)) return
       const offset = event.clientX - dragStartX.current
       if (Math.abs(offset) >= SWIPE_THRESHOLD) {
         const direction = offset < 0 ? 1 : -1
@@ -151,20 +157,23 @@ function ExchangeCarousel({ rooms }: ExchangeCarouselProps) {
       }
       resetDrag()
     }
+    const handleCancel = (event: globalThis.PointerEvent) => {
+      if (!isOther(event)) resetDrag()
+    }
     window.addEventListener('pointermove', handleMove)
     window.addEventListener('pointerup', handleUp)
     // 브라우저가 세로 스크롤로 가져가며 취소된 경우엔 넘기지 않고 제자리로
-    window.addEventListener('pointercancel', resetDrag)
+    window.addEventListener('pointercancel', handleCancel)
     return () => {
       window.removeEventListener('pointermove', handleMove)
       window.removeEventListener('pointerup', handleUp)
-      window.removeEventListener('pointercancel', resetDrag)
+      window.removeEventListener('pointercancel', handleCancel)
     }
   }, [isDragging, count])
 
-  // 끌고 나서 손을 뗄 때 카드 링크가 눌리지 않게 함
+  // 끌고 나서 손을 뗄 때 카드 링크가 눌리지 않게 함 (키보드로 누른 건 detail이 0)
   const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (hasDragged.current) event.preventDefault()
+    if (hasDragged.current && event.detail > 0) event.preventDefault()
   }
 
   return (

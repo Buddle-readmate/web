@@ -87,7 +87,6 @@ const LAST_YEAR: YearStats = {
 }
 
 export const MY_PAGE_MOCK: MyPageData = {
-  yearlyGoal: 30,
   years: [
     { year: thisYear, hasRecords: true },
     { year: thisYear - 1, hasRecords: true },

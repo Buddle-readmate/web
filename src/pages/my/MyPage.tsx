@@ -2,7 +2,12 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { logout as logoutRequest, withdraw as withdrawRequest } from '@/api/auth'
 import { ApiError } from '@/api/client'
-import { getMySettings, updateMyProfile, updateNotificationSettings } from '@/api/users'
+import {
+  getMySettings,
+  updateMyProfile,
+  updateNotificationSettings,
+  updateReadingGoal,
+} from '@/api/users'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet, { type SettingsChanges } from '@/components/my/AppSettingsSheet'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
@@ -29,7 +34,7 @@ function MyPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   // TODO: 마이페이지 API 연동 전까지 더미 데이터 (개발 중 /my?mock=empty 로 빈 상태 확인)
-  const [baseData, setBaseData] = useState(() =>
+  const [baseData] = useState(() =>
     import.meta.env.DEV && searchParams.get('mock') === 'empty' ? MY_PAGE_MOCK_EMPTY : MY_PAGE_MOCK,
   )
   const setProfile = useProfileStore((state) => state.setProfile)
@@ -51,16 +56,18 @@ function MyPage() {
   const withdrawal = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
-  const thisYearData = data.byYear[data.years[0].year]
 
   // 바뀐 항목만 저장. 하나씩 저장할 때마다 반영해서, 중간에 실패하면 남은 것만 다시 보냄
-  const saveSettings = async ({ profile, notification, yearlyGoal }: SettingsChanges) => {
+  const saveSettings = async ({ profile, notification, goal }: SettingsChanges) => {
     if (profile) setProfile(await updateMyProfile(profile))
     if (notification) {
       const saved = await updateNotificationSettings(notification)
-      settings.setData({ notification: saved })
+      settings.setData((prev) => prev && { ...prev, notification: saved })
     }
-    if (yearlyGoal) setBaseData((prev) => ({ ...prev, yearlyGoal }))
+    if (goal) {
+      const saved = await updateReadingGoal(goal.year, goal.target)
+      settings.setData((prev) => prev && { ...prev, goal: saved })
+    }
   }
 
   const openSettings = () => sheet.open('settings')
@@ -156,8 +163,7 @@ function MyPage() {
       {sheet.value === 'settings' && (
         <AppSettingsSheet
           nickname={nickname}
-          yearlyGoal={data.yearlyGoal}
-          finishedThisYear={thisYearData.stats.finished}
+          goal={settings.data?.goal ?? null}
           notificationSettings={settings.data?.notification ?? null}
           hasLoadFailed={settings.status === 'error'}
           onRetryLoad={settings.reload}

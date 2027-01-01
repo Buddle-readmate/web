@@ -6,25 +6,30 @@ import icPen from '@/assets/icons/ic-pen.svg'
 import icRight from '@/assets/icons/ic-right.svg'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
-import { NICKNAME_MAX, NICKNAME_MIN, PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
+import {
+  NICKNAME_MAX,
+  NICKNAME_MIN,
+  PROFILE_OPTIONS,
+  READING_GOAL_MAX,
+  type ProfileId,
+} from '@/constants/profile'
 import { useProfileStore } from '@/stores/profileStore'
 import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useModal } from '@/hooks/useModal'
-import type { NotificationSettings } from '@/types/my'
+import type { NotificationSettings, ReadingGoal } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
 
 /** 저장할 때 바뀐 항목만 담음 */
 export type SettingsChanges = {
   profile?: { nickname?: string; profileId?: ProfileId }
   notification?: Partial<NotificationSettings>
-  yearlyGoal?: number
+  goal?: { year: number; target: number }
 }
 
 type AppSettingsSheetProps = {
   nickname: string
-  yearlyGoal: number
-  finishedThisYear: number
-  /** 서버에 저장된 알림 설정 (아직 못 불러왔으면 null) */
+  /** 서버에 저장된 올해 독서 목표 · 알림 설정 (아직 못 불러왔으면 null) */
+  goal: ReadingGoal | null
   notificationSettings: NotificationSettings | null
   hasLoadFailed: boolean
   onRetryLoad: () => void
@@ -63,8 +68,7 @@ function pickChanged<T extends object>(next: T, saved: T): Partial<T> | undefine
  */
 function AppSettingsSheet({
   nickname: initialNickname,
-  yearlyGoal: initialGoal,
-  finishedThisYear,
+  goal: savedGoal,
   notificationSettings: savedNotification,
   hasLoadFailed,
   onRetryLoad,
@@ -77,8 +81,12 @@ function AppSettingsSheet({
   const { dialogRef, trapFocus } = useModal(onClose)
   const [step, setStep] = useState<Step>('main')
   const [nickname, setNickname] = useState(initialNickname)
-  const [goal, setGoal] = useState(String(initialGoal))
   // 아직 안 바꿨으면 서버 값 그대로
+  const [editedGoal, setEditedGoal] = useState<string | null>(null)
+  const goal = editedGoal ?? String(savedGoal?.target ?? '')
+  const target = Number(goal)
+  const isGoalChanged = editedGoal !== null && target !== (savedGoal?.target ?? 0)
+  const isGoalValid = !isGoalChanged || (target >= 1 && target <= READING_GOAL_MAX)
   const [editedNotification, setEditedNotification] = useState<NotificationSettings | null>(null)
   const notification = editedNotification ?? savedNotification
   const { isPending, errorMessage, run } = useAsyncAction()
@@ -87,8 +95,8 @@ function AppSettingsSheet({
   const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
 
   const handleSave = () => {
-    // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
-    if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
+    // TODO: 닉네임 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
+    if (nickname.trim().length < NICKNAME_MIN || !isGoalValid) return
     const changes: SettingsChanges = {
       profile: pickChanged(
         { nickname: nickname.trim(), profileId },
@@ -98,7 +106,7 @@ function AppSettingsSheet({
         notification && savedNotification
           ? pickChanged(notification, savedNotification)
           : undefined,
-      yearlyGoal: Number(goal) === initialGoal ? undefined : Number(goal),
+      goal: isGoalChanged && savedGoal ? { year: savedGoal.year, target } : undefined,
     }
     void run(() => onSave(changes), onClose)
   }
@@ -108,7 +116,11 @@ function AppSettingsSheet({
     setStep(next)
   }
 
-  const backToMain = () => setStep('main')
+  const backToMain = () => {
+    // 잘못 입력한 목표는 적용하지 않고 원래 값으로
+    if (!isGoalValid) setEditedGoal(null)
+    setStep('main')
+  }
 
   const stepBody: Record<Exclude<Step, 'main'>, ReactNode> = {
     character: <CharacterGrid selected={pendingProfileId} onSelect={setPendingProfileId} />,
@@ -130,15 +142,22 @@ function AppSettingsSheet({
             type="text"
             inputMode="numeric"
             value={goal}
-            onChange={(event) => setGoal(event.target.value.replace(/\D/g, '').slice(0, 3))}
+            aria-invalid={!isGoalValid}
+            aria-describedby="settings-goal-help"
+            onChange={(event) => setEditedGoal(event.target.value.replace(/\D/g, '').slice(0, 3))}
             className={`bg-transparent outline-none ${rowTextClass}`}
           />
           <span className="text-m-label-m font-medium text-text-secondary lg:text-w-label-m">
             권
           </span>
         </div>
-        <p className="text-m-caption text-text-weak lg:text-w-caption min-[80rem]:text-caption">
-          올해 {finishedThisYear}권을 읽었어요. 목표를 바꾸면 마이페이지 진행률이 다시 계산돼요
+        <p
+          id="settings-goal-help"
+          className={`text-m-caption lg:text-w-caption min-[80rem]:text-caption ${isGoalValid ? 'text-text-weak' : 'text-text-error'}`}
+        >
+          {isGoalValid
+            ? `올해 ${savedGoal?.finished ?? 0}권을 읽었어요. 목표를 바꾸면 마이페이지 진행률이 다시 계산돼요`
+            : `1~${READING_GOAL_MAX}권 사이로 입력해주세요`}
         </p>
       </div>
     ),
@@ -248,10 +267,15 @@ function AppSettingsSheet({
               </span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
-            <button type="button" onClick={() => openStep('goal')} className={rowClass}>
+            <button
+              type="button"
+              onClick={() => (hasLoadFailed ? onRetryLoad() : openStep('goal'))}
+              disabled={!savedGoal && !hasLoadFailed}
+              className={rowClass}
+            >
               <span className={rowTextClass}>독서 목표</span>
               <span className="text-m-body-m font-medium text-text-weak-brown lg:text-w-body-m">
-                연 {goal || 0}권
+                {savedGoal ? (goal ? `연 ${goal}권` : '정하지 않음') : loadMessage}
               </span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
@@ -316,6 +340,7 @@ function AppSettingsSheet({
             title={STEP_TITLE[subStep]}
             onBack={backToMain}
             onClose={onClose}
+            isConfirmDisabled={subStep === 'goal' && !isGoalValid}
             confirmLabel={subStep === 'character' ? '선택 완료' : '적용하기'}
             onConfirm={confirmStep}
           >
@@ -332,12 +357,21 @@ type SubStepProps = {
   onBack: () => void
   onClose: () => void
   confirmLabel: string
+  isConfirmDisabled: boolean
   onConfirm: () => void
   children: ReactNode
 }
 
 /** 모바일: 앱 설정 위 바텀시트 / 웹: 모달 안 화면 전환 (뒤로 + 제목 + 닫기) */
-function SubStep({ title, onBack, onClose, confirmLabel, onConfirm, children }: SubStepProps) {
+function SubStep({
+  title,
+  onBack,
+  onClose,
+  confirmLabel,
+  isConfirmDisabled,
+  onConfirm,
+  children,
+}: SubStepProps) {
   return (
     <div className="absolute inset-0 z-10 flex items-end bg-gray-900/50 lg:static lg:block lg:bg-transparent">
       <div className="flex w-full flex-col gap-4 rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:gap-6 lg:rounded-none lg:p-0">
@@ -361,7 +395,8 @@ function SubStep({ title, onBack, onClose, confirmLabel, onConfirm, children }: 
         <button
           type="button"
           onClick={onConfirm}
-          className="h-14 w-full rounded-2xl bg-action-green text-m-body-l/[26px] font-semibold text-text-contrast lg:text-w-label-l/6 lg:font-semibold"
+          disabled={isConfirmDisabled}
+          className="h-14 w-full rounded-2xl bg-action-green disabled:bg-action-disabled text-m-body-l/[26px] font-semibold text-text-contrast lg:text-w-label-l/6 lg:font-semibold"
         >
           {confirmLabel}
         </button>

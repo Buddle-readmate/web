@@ -37,10 +37,17 @@ export type YearStats = {
 }
 
 export type MyPageData = {
-  /** 연간 독서 목표 (권) */
-  yearlyGoal: number
   years: YearOption[]
   byYear: Record<number, YearStats>
+}
+
+/** 연간 독서 목표 */
+export type ReadingGoal = {
+  year: number
+  /** 목표 권수 (아직 안 정했으면 null) */
+  target: number | null
+  /** 완독한 권수 */
+  finished: number
 }
 
 export type NotificationSettings = {

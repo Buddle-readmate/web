@@ -1,6 +1,6 @@
 import { apiRequest } from '@/api/client'
 import type { ProfileId } from '@/constants/profile'
-import type { NotificationSettings } from '@/types/my'
+import type { NotificationSettings, ReadingGoal } from '@/types/my'
 import type { UserProfile } from '@/types/user'
 
 /** 서버에 저장하는 책짹이 값 */
@@ -61,12 +61,13 @@ export async function updateMyProfile({
   return toUserProfile(response)
 }
 
-/** 알림 설정 조회 */
+/** 알림 설정과 올해 독서 목표 (올해는 서버 시각 기준) */
 export async function getMySettings() {
-  const { notification } = await apiRequest<{ notification: NotificationSettings }>(
-    '/users/me/settings',
-  )
-  return { notification }
+  const { notification, readingGoal } = await apiRequest<{
+    notification: NotificationSettings
+    readingGoal: { year: number }
+  }>('/users/me/settings')
+  return { notification, goal: await getReadingGoal(readingGoal.year) }
 }
 
 /** 바꿀 값만 보냄 (빈 요청은 서버에서 400) */
@@ -75,4 +76,32 @@ export function updateNotificationSettings(changes: Partial<NotificationSettings
     method: 'PATCH',
     body: changes,
   })
+}
+
+type ReadingGoalResponse = {
+  year: number
+  /** 아직 안 정했으면 null */
+  targetBookCount: number | null
+  finishedBookCount: number
+  progressRate: number | null
+}
+
+const toReadingGoal = (response: ReadingGoalResponse): ReadingGoal => ({
+  year: response.year,
+  target: response.targetBookCount,
+  finished: response.finishedBookCount,
+})
+
+/** 그 해 독서 목표와 완독 권수 */
+export async function getReadingGoal(year: number) {
+  return toReadingGoal(await apiRequest<ReadingGoalResponse>(`/users/me/reading-goals/${year}`))
+}
+
+/** 독서 목표 저장 (올해만 가능) */
+export async function updateReadingGoal(year: number, target: number) {
+  const response = await apiRequest<ReadingGoalResponse>(`/users/me/reading-goals/${year}`, {
+    method: 'PUT',
+    body: { targetBookCount: target },
+  })
+  return toReadingGoal(response)
 }

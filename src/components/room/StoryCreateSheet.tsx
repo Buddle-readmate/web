@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react'
+import type { NewStory } from '@/api/stories'
 import SheetModal from '@/components/shared/SheetModal'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 
-const CONTENT_MAX = 200
+const QUOTE_MAX = 300
+const QUESTION_MAX = 200
 
 type StoryCreateSheetProps = {
   totalPages: number
   onClose: () => void
-  onSubmit: (story: { page: number; content: string }) => void
+  onSubmit: (story: NewStory) => Promise<void>
 }
 
 const inputClassName =
@@ -14,21 +17,26 @@ const inputClassName =
 
 /**
  * 새로운 이야기 생성 (모바일: 바텀시트 / 웹: 가운데 모달)
- * 페이지 번호(1~총 쪽수)와 이야기할 내용을 모두 채워야 등록 가능
+ * 페이지 번호(1~총 쪽수)·책 속 문장·이야기할 내용을 모두 채워야 등록 가능
  */
 function StoryCreateSheet({ totalPages, onClose, onSubmit }: StoryCreateSheetProps) {
   const [page, setPage] = useState('')
-  const [content, setContent] = useState('')
+  const [quote, setQuote] = useState('')
+  const [question, setQuestion] = useState('')
+  const { isPending, errorMessage, run } = useAsyncAction()
 
   const pageNumber = Number(page)
   const isPageValid = Number.isInteger(pageNumber) && pageNumber >= 1 && pageNumber <= totalPages
   const hasPageError = page !== '' && !isPageValid
-  const canSubmit = isPageValid && content.trim().length > 0
+  const canSubmit = isPageValid && quote.trim().length > 0 && question.trim().length > 0
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!canSubmit) return
-    onSubmit({ page: pageNumber, content: content.trim() })
+    void run(
+      () => onSubmit({ page: pageNumber, quote: quote.trim(), question: question.trim() }),
+      onClose,
+    )
   }
 
   return (
@@ -65,6 +73,24 @@ function StoryCreateSheet({ totalPages, onClose, onSubmit }: StoryCreateSheetPro
 
           <div className="flex flex-col gap-1">
             <label
+              htmlFor="story-quote"
+              className="text-m-label-s text-text-secondary lg:text-w-label-s"
+            >
+              책 속 문장
+            </label>
+            <textarea
+              id="story-quote"
+              name="quote"
+              value={quote}
+              maxLength={QUOTE_MAX}
+              onChange={(event) => setQuote(event.target.value)}
+              placeholder="함께 이야기하고 싶은 문장을 옮겨 적어주세요"
+              className={`h-[84px] resize-none py-3 ${inputClassName} border-border-default focus:border-border-green`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label
               htmlFor="story-content"
               className="text-m-label-s text-text-secondary lg:text-w-label-s"
             >
@@ -73,15 +99,20 @@ function StoryCreateSheet({ totalPages, onClose, onSubmit }: StoryCreateSheetPro
             <textarea
               id="story-content"
               name="content"
-              value={content}
-              maxLength={CONTENT_MAX}
-              onChange={(event) => setContent(event.target.value)}
+              value={question}
+              maxLength={QUESTION_MAX}
+              onChange={(event) => setQuestion(event.target.value)}
               placeholder="예) 가장 오래 머물렀던 문장은 무엇인가요?"
               className={`h-[84px] resize-none py-3 ${inputClassName} border-border-default focus:border-border-green`}
             />
           </div>
         </div>
 
+        {errorMessage && (
+          <p role="alert" className="text-center text-m-caption text-text-error lg:text-w-caption">
+            {errorMessage}
+          </p>
+        )}
         <div className="flex gap-2">
           <button
             type="button"
@@ -92,10 +123,10 @@ function StoryCreateSheet({ totalPages, onClose, onSubmit }: StoryCreateSheetPro
           </button>
           <button
             type="submit"
-            disabled={!canSubmit}
+            disabled={!canSubmit || isPending}
             className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-action-green text-m-label-m text-text-contrast disabled:bg-action-disabled lg:text-w-label-m"
           >
-            등록
+            {isPending ? '등록하고 있어요' : '등록'}
           </button>
         </div>
       </form>

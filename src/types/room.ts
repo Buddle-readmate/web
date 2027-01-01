@@ -17,10 +17,13 @@ export type RoomSummary = {
   isDone: boolean
 }
 
-export type RoomMember = {
+export type MemberProfile = {
   id: number
   nickname: string
   avatarUrl?: string
+}
+
+export type RoomMember = MemberProfile & {
   /** 지금까지 읽은 쪽수 */
   readPage: number
 }
@@ -28,12 +31,15 @@ export type RoomMember = {
 export type Story = {
   id: number
   page: number
-  content: string
-  authorId: number
-  /** 내 생각을 남긴 멤버 */
-  replierIds: number[]
-  /** 내가 생각을 남긴 날짜 (YYYY.MM.DD). 없으면 아직 안 남김 */
-  myRepliedAt?: string
+  /** 책 속 문장 */
+  quote: string
+  question: string
+  /** 내가 생각을 남겼는지 */
+  hasMyThought: boolean
+  /** 생각을 남긴 멤버 수 */
+  participantCount: number
+  /** 생각을 남긴 멤버 (앞의 2명만) */
+  participants: MemberProfile[]
 }
 
 export type PageRange = {

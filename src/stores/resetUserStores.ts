@@ -2,7 +2,6 @@ import type { StoreApi } from 'zustand'
 import { useProfileStore } from '@/stores/profileStore'
 import { useReadingRecordStore } from '@/stores/readingRecordStore'
 import { useRecentSearchStore } from '@/stores/recentSearchStore'
-import { useRoomStoryStore } from '@/stores/roomStoryStore'
 import { useThoughtStore } from '@/stores/thoughtStore'
 
 const reset = <T>(store: StoreApi<T>) => store.setState(store.getInitialState(), true)
@@ -18,6 +17,5 @@ export function resetUserStores() {
   reset(useProfileStore)
   reset(useReadingRecordStore)
   reset(useRecentSearchStore)
-  reset(useRoomStoryStore)
   reset(useThoughtStore)
 }

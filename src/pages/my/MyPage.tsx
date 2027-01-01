@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { logout as logoutRequest } from '@/api/auth'
+import { logout as logoutRequest, withdraw as withdrawRequest } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import AppHeader from '@/components/shared/AppHeader'
 import AppSettingsSheet from '@/components/my/AppSettingsSheet'
@@ -14,6 +14,7 @@ import WebStatsCard from '@/components/my/WebStatsCard'
 import WithdrawDialog from '@/components/my/WithdrawDialog'
 import YearSelectButton from '@/components/my/YearSelectButton'
 import YearSelectSheet from '@/components/my/YearSelectSheet'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { EXCHANGE_BOOKS_MOCK } from '@/mocks/calendar'
 import { HOME_MOCK } from '@/mocks/home'
@@ -46,6 +47,8 @@ function MyPage() {
   const clearSession = useAuthStore((state) => state.clearSession)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
+  // 확인 창이 뒤로가기로 닫혀도 진행 상태가 남아 탈퇴 요청이 두 번 가지 않게 여기서 관리
+  const withdrawal = useAsyncAction()
   const yearData = data.byYear[year]
   const stats = getMyStats(yearData)
   const thisYearData = data.byYear[data.years[0].year]
@@ -55,6 +58,10 @@ function MyPage() {
   const openLogout = () => {
     setLogoutError(null)
     sheet.open('logout')
+  }
+  const openWithdraw = () => {
+    withdrawal.clearError()
+    sheet.open('withdraw')
   }
   // TODO: 첫 기록 시작 동선 확정되면 맞추기 (지금은 교환독서 만들기로)
   const startReading = () => navigate('/rooms/new')
@@ -75,6 +82,13 @@ function MyPage() {
     clearSession()
     goLogin()
   }
+  const handleWithdraw = () =>
+    withdrawal.run(async () => {
+      await withdrawRequest()
+      // 요청 중에 확인 창이나 이 화면을 벗어났어도 로그인 정보를 비우고 로그인 화면으로
+      clearSession()
+      goLogin()
+    })
 
   return (
     <div>
@@ -136,7 +150,7 @@ function MyPage() {
           finishedThisYear={thisYearData.stats.finished}
           notificationSettings={notificationSettings}
           onLogout={openLogout}
-          onWithdraw={() => sheet.open('withdraw')}
+          onWithdraw={openWithdraw}
           onSave={({ notificationSettings: nextSettings, ...profile }) => {
             // TODO: 프로필·알림 설정 저장 API 연동
             setBaseData((prev) => ({ ...prev, ...profile }))
@@ -167,7 +181,14 @@ function MyPage() {
         />
       )}
 
-      {sheet.value === 'withdraw' && <WithdrawDialog onWithdrawn={goLogin} onClose={sheet.close} />}
+      {sheet.value === 'withdraw' && (
+        <WithdrawDialog
+          onConfirm={handleWithdraw}
+          onClose={sheet.close}
+          isPending={withdrawal.isPending}
+          errorMessage={withdrawal.errorMessage}
+        />
+      )}
 
       {panel.value === 'notifications' && (
         <NotificationModal notifications={HOME_MOCK.notifications} onClose={panel.close} />

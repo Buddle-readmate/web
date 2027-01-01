@@ -8,6 +8,7 @@ import RecentBooks from '@/components/home/RecentBooks'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
 import { useRooms } from '@/hooks/useRooms'
 import { HOME_MOCK, HOME_MOCK_EMPTY } from '@/mocks/home'
+import { useProfileStore } from '@/stores/profileStore'
 import homeGreetingChakjjaki from '@/assets/illustrations/home-greeting-chakjjaki.svg'
 
 function HomePage() {
@@ -16,6 +17,7 @@ function HomePage() {
   const data =
     import.meta.env.DEV && searchParams.get('mock') === 'empty' ? HOME_MOCK_EMPTY : HOME_MOCK
   const { rooms, status: roomStatus, reload: reloadRooms } = useRooms()
+  const nickname = useProfileStore((state) => state.profile?.nickname ?? '')
   // 알림 상세는 ?panel=notifications 로 홈 위에 모달로 띄움 (뒤로가기로 닫힘)
   const panel = useOverlayParam('panel')
   const openNotifications = () => panel.open('notifications')
@@ -39,7 +41,7 @@ function HomePage() {
               className="absolute right-[7px] -top-6 z-10 lg:hidden"
             />
             <h2 className="text-m-head-l text-text-default lg:text-w-head-l">
-              {data.nickname}님, 반가워요!
+              {nickname}님, 반가워요!
             </h2>
             <p className="text-m-body-l text-text-secondary lg:text-w-body-l-medium lg:font-medium">
               이번달의 독서 잔디를 확인해보세요
@@ -49,7 +51,7 @@ function HomePage() {
           {/* 모바일: 잔디 → 교환독서 → 최근 읽은 책 / 웹: 2단 (잔디·알림, 최근 읽은 책·교환독서) */}
           <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,720fr)_minmax(0,484fr)] lg:gap-x-9 lg:gap-y-8">
             <ReadingStreakCard
-              nickname={data.nickname}
+              nickname={nickname}
               streak={data.streak}
               className="lg:col-start-1 lg:row-start-1"
             />

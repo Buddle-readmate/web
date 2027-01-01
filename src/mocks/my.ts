@@ -87,8 +87,6 @@ const LAST_YEAR: YearStats = {
 }
 
 export const MY_PAGE_MOCK: MyPageData = {
-  nickname: '김버들',
-  yearlyGoal: 30,
   years: [
     { year: thisYear, hasRecords: true },
     { year: thisYear - 1, hasRecords: true },

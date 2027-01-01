@@ -1,3 +1,5 @@
+import type { ReadStatus } from '@/types/shelf'
+
 /** 교환독서 목록 필터: 전체 / 참여중 / 완독 */
 export type RoomFilter = 'all' | 'reading' | 'done'
 
@@ -8,18 +10,20 @@ export type RoomSummary = {
   author: string
   totalPages: number
   coverUrl?: string
-  memberAvatarUrls: (string | undefined)[]
+  memberCount: number
   /** 0~100 */
   progress: number
+  /** 종료된 방 */
   isDone: boolean
-  /** 마지막 활동 시각 표시용 문구 (예: 1시간 전) */
-  lastActivity: string
 }
 
-export type RoomMember = {
+export type MemberProfile = {
   id: number
   nickname: string
   avatarUrl?: string
+}
+
+export type RoomMember = MemberProfile & {
   /** 지금까지 읽은 쪽수 */
   readPage: number
 }
@@ -27,12 +31,15 @@ export type RoomMember = {
 export type Story = {
   id: number
   page: number
-  content: string
-  authorId: number
-  /** 내 생각을 남긴 멤버 */
-  replierIds: number[]
-  /** 내가 생각을 남긴 날짜 (YYYY.MM.DD). 없으면 아직 안 남김 */
-  myRepliedAt?: string
+  /** 책 속 문장 */
+  quote: string
+  question: string
+  /** 내가 생각을 남겼는지 */
+  hasMyThought: boolean
+  /** 생각을 남긴 멤버 수 */
+  participantCount: number
+  /** 생각을 남긴 멤버 (앞의 2명만) */
+  participants: MemberProfile[]
 }
 
 export type PageRange = {
@@ -48,53 +55,43 @@ export type RoomDetail = {
   totalPages: number
   coverUrl?: string
   myId: number
-  /** 방장 */
-  hostId: number
-  /** 화면 표시용 "BDL-8K2Q" */
-  inviteCode: string
-  password: string
+  /** 내가 방장인지 */
+  isHost: boolean
+  /** 종료된 방 (읽기 전용) */
+  isEnded: boolean
   /** 하루 목표 쪽수 */
   dailyGoal: number
   members: RoomMember[]
   /** 이야기를 묶어 보여주는 쪽 구간 */
   pageRanges: PageRange[]
-  stories: Story[]
+}
+
+/** 친구를 초대할 때 알려주는 값 */
+export type RoomInvite = {
+  inviteCode: string
+  password: string
+}
+
+/** 설정에서 바꾼 방 정보 */
+export type RoomInfoEdit = {
+  name?: string
+  totalPages?: number
+  dailyGoal?: number
+  book?: Pick<ShelfBook, 'title' | 'author' | 'coverUrl'>
 }
 
 /** 방 만들기에서 고르는 내 책장 책 */
 export type ShelfBook = {
-  id: number
+  /** 책장 id (userBookId) */
+  id: string
+  bookId: number
   title: string
   author: string
   coverUrl?: string
   totalPages: number
-  status: 'reading' | 'done'
+  status: ReadStatus
   /** 0~100 (읽는 중일 때) */
   progress: number
-}
-
-/** 초대코드로 찾은 방 정보 */
-export type JoinableRoom = {
-  roomId: number
-  /** 하이픈 없이 대문자 (예: BDL8K2Q) */
-  code: string
-  password: string
-  name: string
-  bookTitle: string
-  author: string
-  totalPages: number
-  coverUrl?: string
-  memberCount: number
-  maxMembers: number
-}
-
-/** 방 만들기 입력값 */
-export type NewRoomInput = {
-  book: ShelfBook
-  name: string
-  totalPages: number
-  dailyGoal: number
-  password: string
 }
 
 /** 페이지별 이야기에 남긴 생각 (답글이면 parentId) */

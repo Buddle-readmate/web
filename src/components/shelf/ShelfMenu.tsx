@@ -15,9 +15,14 @@ type ShelfMenuProps = {
   label: string
 }
 
+// 표지 카드 메뉴 폭(172px) + 화면 끝 여백
+const ICON_MENU_WIDTH = 180
+
 /** ⋮ 버튼 → 책 정보 수정 · 독서 상태 변경 · 책장에서 삭제 같은 메뉴 (피그마 W/Menu/bookedit) */
 function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
+  // 표지 카드가 화면 오른쪽에 있으면 메뉴가 잘리지 않게 왼쪽으로 펼침
+  const [opensLeft, setOpensLeft] = useState(false)
   const menuId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -41,6 +46,12 @@ function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
     }
   }, [isOpen])
 
+  const toggle = () => {
+    const left = buttonRef.current?.getBoundingClientRect().left ?? 0
+    setOpensLeft(left + ICON_MENU_WIDTH > document.documentElement.clientWidth)
+    setIsOpen((open) => !open)
+  }
+
   // 고른 동작이 창을 띄우면 닫은 뒤 ⋮ 버튼으로 포커스가 돌아오도록 먼저 옮겨둠
   const choose = (action: () => void) => {
     buttonRef.current?.focus()
@@ -62,7 +73,7 @@ function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
         aria-label={label}
         aria-expanded={isOpen}
         aria-controls={menuId}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={toggle}
         className={
           variant === 'button'
             ? 'flex size-14 items-center justify-center rounded-2xl bg-action-white'
@@ -81,7 +92,7 @@ function ShelfMenu({ items, variant, label }: ShelfMenuProps) {
       {isOpen && (
         <ul
           id={menuId}
-          className={`absolute z-30 flex w-max flex-col rounded-2xl border border-border-strong bg-surface-white px-3 py-1 shadow-strong ${variant === 'icon' ? 'top-[calc(100%+4px)] left-0' : 'top-[calc(100%+8px)] right-0'} ${variant === 'mobileButton' ? 'min-w-[184px]' : 'min-w-[172px]'}`}
+          className={`absolute z-30 flex w-max flex-col rounded-2xl border border-border-strong bg-surface-white px-3 py-1 shadow-strong ${variant === 'icon' ? `top-[calc(100%+4px)] ${opensLeft ? 'right-0' : 'left-0'}` : 'top-[calc(100%+8px)] right-0'} ${variant === 'mobileButton' ? 'min-w-[184px]' : 'min-w-[172px]'}`}
         >
           {items.map((item, index) => (
             <li

@@ -1,19 +1,19 @@
-import type { RoomMember } from '@/types/room'
+import type { MemberProfile } from '@/types/room'
 
 type MemberAvatarsProps = {
-  members: RoomMember[]
-  /** 앞에 보여줄 사람 수, 나머지는 +N */
-  max?: number
+  /** 앞에 보여줄 멤버 */
+  members: MemberProfile[]
+  /** 전체 인원수 (못 보여준 사람은 +N) */
+  total: number
 }
 
 /** 생각을 남긴 멤버 (겹친 프로필 2개 + "+N") */
-function MemberAvatars({ members, max = 2 }: MemberAvatarsProps) {
-  const shown = members.slice(0, max)
-  const rest = members.length - shown.length
+function MemberAvatars({ members, total }: MemberAvatarsProps) {
+  const rest = total - members.length
 
   return (
     <ul className="flex shrink-0">
-      {shown.map((member) => (
+      {members.map((member) => (
         <li key={member.id} className="-mr-1 size-7 lg:size-6">
           {member.avatarUrl ? (
             <img

@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import icClose from '@/assets/icons/ic-close.svg'
 import icCoverCheck from '@/assets/icons/ic-cover-check.svg'
 import Button from '@/components/shared/Button'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { useModal } from '@/hooks/useModal'
 import type { ExchangeBook, NewReadingRecord } from '@/types/calendar'
 import { formatDateLabel, getTodayKey } from '@/utils/calendar'
@@ -54,6 +55,7 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
 
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
+  const backdropProps = useBackdropClose(onClose)
 
   const book = books.find((item) => item.id === bookId)
   const start = Number(startPage)
@@ -90,7 +92,7 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
   return (
     <div
       className="fixed inset-0 z-50 flex items-end bg-gray-900/50 lg:items-center lg:justify-center"
-      onClick={onClose}
+      {...backdropProps}
     >
       <div
         ref={dialogRef}
@@ -99,7 +101,6 @@ function RecordAddSheet({ dateKey, books, onSave, onClose }: RecordAddSheetProps
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
         className="flex max-h-[calc(100dvh-24px)] w-full flex-col outline-none gap-5 overflow-y-auto rounded-t-3xl bg-surface-page px-6 pt-3 pb-[52px] lg:max-h-[calc(100dvh-64px)] lg:w-[560px] lg:gap-6 lg:rounded-2xl lg:p-8 lg:shadow-[0_24px_60px_0_rgb(51_51_46/0.18)]"
       >
         <div className="flex justify-center lg:hidden">

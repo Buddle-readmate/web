@@ -20,21 +20,6 @@ export type HomeNotification = {
   avatarUrl?: string
 }
 
-export type ExchangeRoom = {
-  id: number
-  name: string
-  bookTitle: string
-  author: string
-  /** 책 전체 쪽수 */
-  totalPages: number
-  /** 마지막 활동 시각 (예: "1시간 전") */
-  lastActivityAgo: string
-  coverUrl?: string
-  memberAvatarUrls: (string | undefined)[]
-  /** 0~100 */
-  progress: number
-}
-
 export type RecentBook = {
   id: number
   title: string
@@ -42,10 +27,8 @@ export type RecentBook = {
 }
 
 export type HomeData = {
-  nickname: string
   hasUnreadNotification: boolean
   streak: ReadingStreak
   notifications: HomeNotification[]
-  exchanges: ExchangeRoom[]
   recentBooks: RecentBook[]
 }

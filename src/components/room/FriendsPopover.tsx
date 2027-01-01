@@ -1,21 +1,20 @@
-import { useEffect, useId, useRef, type RefObject } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import icCancel from '@/assets/icons/ic-cancel.svg'
-import InviteCodeBox from '@/components/room/InviteCodeBox'
 import MemberList from '@/components/room/MemberList'
-import { MAX_ROOM_MEMBERS } from '@/stores/createdRoomStore'
-import type { RoomDetail, RoomMember } from '@/types/room'
+import { MAX_ROOM_MEMBERS } from '@/utils/room'
+import type { RoomDetail } from '@/types/room'
 
 type FriendsPopoverProps = {
   room: RoomDetail
-  isHost: boolean
-  onRemove: (member: RoomMember) => void
+  /** 초대코드 (초대할 수 없으면 없음) */
+  invite?: ReactNode
   onClose: () => void
   /** 바깥 클릭으로 닫을 때 빼야 하는 여는 버튼 (버튼을 다시 누르면 토글되게) */
   triggerRef: RefObject<HTMLElement | null>
 }
 
-/** 웹: 멤버 아이콘 아래 뜨는 친구 목록 (초대코드 + 멤버, 방장은 내보내기) */
-function FriendsPopover({ room, isHost, onRemove, onClose, triggerRef }: FriendsPopoverProps) {
+/** 웹: 멤버 아이콘 아래 뜨는 친구 목록 (초대코드 + 멤버) */
+function FriendsPopover({ room, invite, onClose, triggerRef }: FriendsPopoverProps) {
   const titleId = useId()
   const rootRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
@@ -67,17 +66,12 @@ function FriendsPopover({ room, isHost, onRemove, onClose, triggerRef }: Friends
             인원이 가득 찼어요 (최대 {MAX_ROOM_MEMBERS}명)
           </p>
         ) : (
-          <InviteCodeBox
-            roomName={room.name}
-            inviteCode={room.inviteCode}
-            password={room.password}
-          />
+          invite
         )}
         <MemberList
           members={room.members}
-          hostId={room.hostId}
+          hostId={room.isHost ? room.myId : undefined}
           myId={room.myId}
-          onRemove={isHost ? onRemove : undefined}
         />
       </div>
     </section>

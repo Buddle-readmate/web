@@ -4,7 +4,8 @@ import type { RoomMember } from '@/types/room'
 
 type MemberListProps = {
   members: RoomMember[]
-  hostId: number
+  /** 방장 (방장이 누구인지는 방장에게만 알 수 있음) */
+  hostId?: number
   myId: number
   /** 방장만: 다른 멤버 내보내기 (없으면 버튼 안 보임) */
   onRemove?: (member: RoomMember) => void

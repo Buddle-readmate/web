@@ -1,15 +1,17 @@
-import type { ExchangeRoom } from '@/types/home'
+import { Link } from 'react-router-dom'
+import type { RoomSummary } from '@/types/room'
 
 type ExchangeCardProps = {
-  room: ExchangeRoom
+  room: RoomSummary
   className?: string
 }
 
 /** 진행 중인 교환독서 카드 (표지 + 방 이름 + 책 정보 + 멤버 + 진행률) */
 function ExchangeCard({ room, className = '' }: ExchangeCardProps) {
   return (
-    // TODO: 교환독서 방 상세 연결 (/rooms/:roomId)
-    <article
+    <Link
+      to={`/rooms/${room.id}`}
+      draggable={false}
       className={`flex h-32 shrink-0 items-center overflow-hidden rounded-2xl border-[1.5px] border-border-strong bg-surface-white shadow-weak lg:h-[195px] ${className}`}
     >
       {/* 아이패드 가로(1280px 미만)는 카드가 좁아 표지·여백을 줄여 방 이름 자리 확보 */}
@@ -38,30 +40,23 @@ function ExchangeCard({ room, className = '' }: ExchangeCardProps) {
                 <span className="shrink-0">{room.totalPages}쪽</span>
               </p>
             </div>
-            <ul aria-label={`멤버 ${room.memberAvatarUrls.length}명`} className="flex">
-              {room.memberAvatarUrls.map((url, index) => (
+            <ul aria-label={`멤버 ${room.memberCount}명`} className="flex">
+              {/* 목록 응답에 멤버 프로필이 없어 인원수만큼 기본 그림 */}
+              {Array.from({ length: room.memberCount }, (_, index) => (
                 <li
                   key={index}
                   className="-mr-1 size-5 last:mr-0 lg:-mr-1.5 lg:size-7 lg:last:mr-0"
                 >
-                  {url ? (
-                    <img src={url} alt="" className="size-full rounded-full" />
-                  ) : (
-                    <span className="block size-full rounded-full bg-gray-200" />
-                  )}
+                  <span className="block size-full rounded-full bg-gray-200" />
                 </li>
               ))}
             </ul>
           </div>
-          {/* 모바일: 방 이름 줄 가운데 정렬 (22px 줄에서 12px 글자) / 웹: 위쪽 정렬 */}
-          <span className="mt-[3px] shrink-0 text-m-caption font-medium text-text-weak lg:mt-0 lg:text-w-body-m lg:font-medium">
-            {room.lastActivityAgo}
-          </span>
         </div>
 
         <div className="flex items-center gap-1 lg:gap-2">
           <span className="min-w-7 shrink-0 text-m-caption font-medium text-text-green lg:min-w-[38px] lg:text-w-label-m">
-            {room.progress}%
+            {room.progress >= 100 ? '완독' : `${room.progress}%`}
           </span>
           <div
             role="progressbar"
@@ -75,7 +70,7 @@ function ExchangeCard({ room, className = '' }: ExchangeCardProps) {
           </div>
         </div>
       </div>
-    </article>
+    </Link>
   )
 }
 

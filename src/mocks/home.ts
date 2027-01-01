@@ -7,7 +7,6 @@ import type { HomeData } from '@/types/home'
 
 // TODO: 홈 API 나오면 교체 (피그마 "홈_교환독서 2개 이상" 기준 더미 데이터)
 export const HOME_MOCK: HomeData = {
-  nickname: '김버들',
   hasUnreadNotification: true,
   streak: {
     year: 2026,
@@ -41,38 +40,6 @@ export const HOME_MOCK: HomeData = {
       '“나는 오히려 그 선택이 가장 용감한 순간이라고 생각했어. 익숙한 세계를 깨고 나오는 느낌이었거든."',
     timeAgo: '5분 전',
   })),
-  exchanges: [
-    {
-      id: 1,
-      name: '혼모노들의 교환독서',
-      bookTitle: '혼모노',
-      author: '성해나',
-      totalPages: 268,
-      lastActivityAgo: '1시간 전',
-      memberAvatarUrls: Array(6).fill(undefined),
-      progress: 64,
-    },
-    {
-      id: 2,
-      name: '수요일 데미안 클럽',
-      bookTitle: '데미안',
-      author: '헤르만 헤세',
-      totalPages: 248,
-      lastActivityAgo: '3시간 전',
-      memberAvatarUrls: Array(5).fill(undefined),
-      progress: 64,
-    },
-    {
-      id: 3,
-      name: '한강 읽기 모임',
-      bookTitle: '소년이 온다',
-      author: '한강',
-      totalPages: 216,
-      lastActivityAgo: '어제',
-      memberAvatarUrls: Array(3).fill(undefined),
-      progress: 30,
-    },
-  ],
   recentBooks: [
     { id: 1, title: '데미안', coverUrl: demian },
     { id: 2, title: '소년이 온다', coverUrl: humanActs },
@@ -90,6 +57,5 @@ export const HOME_MOCK_EMPTY: HomeData = {
   hasUnreadNotification: false,
   streak: { ...HOME_MOCK.streak, levels: {}, days: 0, pages: 0, thoughts: 0 },
   notifications: [],
-  exchanges: [],
   recentBooks: [],
 }

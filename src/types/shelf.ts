@@ -47,5 +47,8 @@ export type ShelfExchangeRecord = {
 /** 책장 오른쪽 목록 필터 */
 export type ShelfListFilter = 'all' | 'reading' | 'want'
 
+/** 내 책장 상세 필터 칩 */
+export type ShelfBooksFilter = 'all' | ReadStatus
+
 /** 책 한 권에 띄우는 모달: 독서 기록 · 독서 상태 변경 · 책 정보 수정 · 삭제 확인 */
 export type ShelfBookAction = 'record' | 'status' | 'edit' | 'delete'

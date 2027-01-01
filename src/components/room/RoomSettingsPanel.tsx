@@ -4,25 +4,33 @@ import { SelectedBookCard } from '@/components/room/BookCards'
 import BookChangeDialog from '@/components/room/BookChangeDialog'
 import ConfirmDialog from '@/components/room/ConfirmDialog'
 import RoomInfoFields from '@/components/room/RoomInfoFields'
-import type { RoomInfoEdit } from '@/stores/roomEditStore'
-import type { RoomDetail, ShelfBook } from '@/types/room'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
+import type { RoomDetail, RoomInfoEdit, ShelfBook } from '@/types/room'
 import { toGoalPreset, validateRoomInfo, type DailyGoalPreset } from '@/utils/room'
 
 type RoomSettingsPanelProps = {
   room: RoomDetail
-  isHost: boolean
-  /** 책 변경에서 고를 내 책장 */
-  shelfBooks: ShelfBook[]
   onClose: () => void
+  /** 방 종료 (방장만) */
+  onEnd: () => Promise<void>
+  // 아래는 백엔드 API가 나오면 연결 (없으면 해당 버튼·수정이 안 보임)
+  /** 책 변경에서 고를 내 책장 */
+  shelfBooks?: ShelfBook[]
   /** 방장이 바꾼 값 (올바른 값만, 바뀔 때마다 바로 저장) */
-  onSave: (edit: RoomInfoEdit) => void
-  onDelete: () => void
-  onLeave: () => void
+  onSave?: (edit: RoomInfoEdit) => void
+  onDelete?: () => void
+  onLeave?: () => void
 }
 
-type Confirm = 'delete' | 'leave' | null
+type Confirm = 'end' | 'delete' | 'leave' | null
 
 const CONFIRM_TEXT = {
+  end: {
+    title: '교환독서를 종료하시겠어요?',
+    description:
+      '친구가 새로 참여하거나 이야기를 남길 수 없고, 지금까지의 기록은 읽기만 할 수 있어요. 다시 시작할 수 없어요',
+    confirmLabel: '종료하기',
+  },
   delete: {
     title: '독서방을 삭제하시겠어요?',
     description: '독서방에 관련된 모든 기록이 삭제되며, 복구할 수 없어요',
@@ -45,19 +53,22 @@ const bottomButtonClassName =
 
 /**
  * 교환독서방 설정 (모바일: 전체 화면 / 웹: 왼쪽 칸)
- * - 방장: 책·방 이름·총 쪽수·하루 목표 수정(바로 저장), 독서방 삭제
- * - 일반 멤버: 보기만 가능, 나가기
+ * - 방장: 책·방 이름·총 쪽수·하루 목표 수정(바로 저장), 교환독서 종료, 독서방 삭제
+ * - 일반 멤버·종료된 방: 보기만 가능, 나가기
  */
 function RoomSettingsPanel({
   room,
-  isHost,
-  shelfBooks,
   onClose,
+  onEnd,
+  shelfBooks = [],
   onSave,
   onDelete,
   onLeave,
 }: RoomSettingsPanelProps) {
   const titleId = useId()
+  const { isHost, isEnded } = room
+  const canEdit = isHost && !isEnded && onSave !== undefined
+  const ending = useAsyncAction()
   const [name, setName] = useState(room.name)
   const [pages, setPages] = useState(String(room.totalPages))
   const [goalPreset, setGoalPreset] = useState<DailyGoalPreset | null>(toGoalPreset(room.dailyGoal))
@@ -73,7 +84,8 @@ function RoomSettingsPanel({
   const myPercent =
     room.totalPages > 0 ? Math.min(100, Math.round((myPage / room.totalPages) * 100)) : 0
   const currentBook: ShelfBook = {
-    id: -1,
+    id: 'current',
+    bookId: -1,
     title: room.bookTitle,
     author: room.author,
     coverUrl: room.coverUrl,
@@ -103,7 +115,7 @@ function RoomSettingsPanel({
       edit.totalPages = result.totalPages
       edit.dailyGoal = result.dailyGoal
     }
-    onSave(edit)
+    onSave?.(edit)
   }
 
   const changeBook = (book: ShelfBook) => {
@@ -111,14 +123,14 @@ function RoomSettingsPanel({
     const nextPages = pages === bookPages ? String(book.totalPages) : pages
     setBookPages(String(book.totalPages))
     setPages(nextPages)
-    onSave({ book: { title: book.title, author: book.author, coverUrl: book.coverUrl } })
+    onSave?.({ book: { title: book.title, author: book.author, coverUrl: book.coverUrl } })
     save({ pages: nextPages })
     setIsBookDialogOpen(false)
   }
 
   const confirmText =
-    confirm === 'delete'
-      ? CONFIRM_TEXT.delete
+    confirm === 'end' || confirm === 'delete'
+      ? CONFIRM_TEXT[confirm]
       : confirm === 'leave'
         ? isHost
           ? CONFIRM_TEXT.hostLeave
@@ -140,7 +152,7 @@ function RoomSettingsPanel({
         <div className="flex flex-col gap-5">
           <SelectedBookCard
             book={currentBook}
-            onChange={isHost ? () => setIsBookDialogOpen(true) : undefined}
+            onChange={canEdit ? () => setIsBookDialogOpen(true) : undefined}
           />
           <RoomInfoFields
             name={name}
@@ -164,17 +176,33 @@ function RoomSettingsPanel({
               save({ customGoal: value })
             }}
             customLabel="직접"
-            disabled={!isHost}
+            disabled={!canEdit}
           />
-          {!isHost && (
+          {!canEdit && (
             <p className="text-m-caption text-text-weak lg:text-w-caption">
-              방 정보는 방장만 바꿀 수 있어요
+              {isEnded
+                ? '종료된 교환독서방이라 바꿀 수 없어요'
+                : isHost
+                  ? '방 정보 수정은 아직 준비 중이에요'
+                  : '방 정보는 방장만 바꿀 수 있어요'}
             </p>
           )}
         </div>
 
         <div className="flex flex-col gap-2">
-          {isHost && (
+          {isHost && !isEnded && (
+            <button
+              type="button"
+              onClick={() => {
+                ending.clearError()
+                setConfirm('end')
+              }}
+              className={`${bottomButtonClassName} text-text-error`}
+            >
+              교환독서 종료하기
+            </button>
+          )}
+          {isHost && onDelete && (
             <button
               type="button"
               onClick={() => setConfirm('delete')}
@@ -184,13 +212,15 @@ function RoomSettingsPanel({
               독서방 삭제하기
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setConfirm('leave')}
-            className={`${bottomButtonClassName} text-text-error ${isHost ? 'lg:hidden' : ''}`}
-          >
-            나가기
-          </button>
+          {onLeave && (
+            <button
+              type="button"
+              onClick={() => setConfirm('leave')}
+              className={`${bottomButtonClassName} text-text-error ${isHost ? 'lg:hidden' : ''}`}
+            >
+              나가기
+            </button>
+          )}
         </div>
       </div>
 
@@ -205,12 +235,18 @@ function RoomSettingsPanel({
       {confirmText && (
         <ConfirmDialog
           {...confirmText}
+          isPending={ending.isPending}
+          errorMessage={ending.errorMessage}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
+            if (confirm === 'end') {
+              void ending.run(onEnd, () => setConfirm(null))
+              return
+            }
             setConfirm(null)
             // 방장이 나가면 방 삭제와 같음
-            if (confirm === 'delete' || isHost) onDelete()
-            else onLeave()
+            if (confirm === 'delete' || isHost) onDelete?.()
+            else onLeave?.()
           }}
         />
       )}

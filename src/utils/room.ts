@@ -1,4 +1,5 @@
-import type { PageRange, Story } from '@/types/room'
+import type { PageRange, ShelfBook as RoomBook, Story } from '@/types/room'
+import type { ShelfBook } from '@/types/shelf'
 
 export type SortOrder = 'desc' | 'asc'
 
@@ -51,6 +52,8 @@ export function formatToday() {
   return `${today.getFullYear()}.${month}.${date}`
 }
 
+export const MAX_ROOM_MEMBERS = 6
+export const INVITE_CODE_LENGTH = 6
 export const ROOM_NAME_MAX = 20
 export const ROOM_PAGES_MAX = 9999
 export const DAILY_GOAL_PRESETS = [10, 20, 30] as const
@@ -89,5 +92,24 @@ export function validateRoomInfo(
     isPagesValid,
     isGoalValid,
     isValid: isNameValid && isPagesValid && isGoalValid,
+  }
+}
+
+/** 입력한 초대코드에서 하이픈·공백 빼고 대문자로 */
+export function normalizeInviteCode(code: string) {
+  return code.replace(/[^0-9a-z]/gi, '').toUpperCase()
+}
+
+/** 내 책장 책 → 방 만들기에서 고르는 책 */
+export function toRoomBook(book: ShelfBook): RoomBook {
+  return {
+    id: book.id,
+    bookId: book.bookId,
+    title: book.title,
+    author: book.author,
+    coverUrl: book.coverUrl,
+    totalPages: book.pageCount,
+    status: book.status,
+    progress: Math.min(100, Math.floor((book.currentPage / Math.max(1, book.pageCount)) * 100)),
   }
 }

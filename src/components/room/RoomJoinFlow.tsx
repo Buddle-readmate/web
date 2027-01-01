@@ -1,16 +1,26 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ApiError } from '@/api/client'
+import { joinRoom } from '@/api/rooms'
 import icCancel from '@/assets/icons/ic-cancel.svg'
-import { RoomInfoCard } from '@/components/room/BookCards'
 import PinInput, { PIN_LENGTH } from '@/components/room/PinInput'
 import RoomFlowModal from '@/components/room/RoomFlowModal'
-import { normalizeInviteCode } from '@/stores/createdRoomStore'
-import type { JoinableRoom } from '@/types/room'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
+import { useRoomStore } from '@/stores/roomStore'
+import { INVITE_CODE_LENGTH, MAX_ROOM_MEMBERS, normalizeInviteCode } from '@/utils/room'
 
 type RoomJoinFlowProps = {
-  /** 초대코드로 찾을 수 있는 방 목록 (API 연동 전 더미) */
-  rooms: JoinableRoom[]
   onClose: () => void
+}
+
+/** 초대코드를 바꿔야 하는 오류 */
+const CODE_ERRORS: Record<string, string> = {
+  ROOM_INVALID_INVITE_CODE: '초대코드를 다시 확인해주세요',
+  ROOM_FULL: `인원이 가득 찬 방이에요 (최대 ${MAX_ROOM_MEMBERS}명)`,
+  ROOM_ALREADY_ENDED: '이미 종료된 방이에요',
+  ROOM_ALREADY_MEMBER: '이미 참여 중인 방이에요',
+  ROOM_MEMBER_KICKED: '다시 참여할 수 없는 방이에요',
+  ROOM_BOOK_ACCESS_DENIED: '이 방의 책은 함께 읽을 수 없어요',
 }
 
 const secondaryButtonClassName =
@@ -20,48 +30,72 @@ const primaryButtonClassName =
 
 /**
  * 코드로 참가하기 (모바일: 가운데 카드 / 웹: 가운데 모달)
- * 1 초대코드 입력 → 2 방 정보 확인 + 비밀번호 4자리
+ * 1 초대코드 입력 → 2 비밀번호 4자리
+ * 시안의 방 정보 미리보기는 백엔드에 조회 API가 없어 뺌
  */
-function RoomJoinFlow({ rooms, onClose }: RoomJoinFlowProps) {
+function RoomJoinFlow({ onClose }: RoomJoinFlowProps) {
   const navigate = useNavigate()
   const titleId = useId()
 
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
-  const [room, setRoom] = useState<JoinableRoom | null>(null)
+  const [step, setStep] = useState<'code' | 'password'>('code')
   const [password, setPassword] = useState('')
   const [passwordError, setPasswordError] = useState('')
+  const { isPending, run } = useAsyncAction()
+  const inviteCode = normalizeInviteCode(code)
 
-  // TODO: 초대코드 확인·참가 API 연동 (지금은 더미 방 목록에서 찾기)
   const submitCode = (event: FormEvent) => {
     event.preventDefault()
-    const found = rooms.find((item) => item.code === normalizeInviteCode(code))
-    if (!found) {
-      setCodeError('초대코드를 다시 확인해주세요')
+    if (inviteCode.length !== INVITE_CODE_LENGTH) {
+      setCodeError(`초대코드 ${INVITE_CODE_LENGTH}자리를 입력해주세요`)
       return
     }
-    if (found.memberCount >= found.maxMembers) {
-      setCodeError(`인원이 가득 찬 방이에요 (최대 ${found.maxMembers}명)`)
-      return
-    }
-    setRoom(found)
+    setStep('password')
   }
 
-  const submitPassword = (event: FormEvent) => {
-    event.preventDefault()
-    if (!room) return
-    if (password !== room.password) {
+  const goBackToCode = () => {
+    setStep('code')
+    setPassword('')
+    setPasswordError('')
+  }
+
+  // 서버가 코드와 비밀번호를 한 번에 확인하므로, 오류에 따라 고칠 단계로 돌아가서 안내
+  const showError = (error: unknown) => {
+    const codeMessage = error instanceof ApiError && error.code && CODE_ERRORS[error.code]
+    if (codeMessage) {
+      goBackToCode()
+      setCodeError(codeMessage)
+      return
+    }
+    if (error instanceof ApiError && error.code === 'ROOM_INVALID_PASSWORD') {
       setPassword('')
       setPasswordError('비밀번호가 맞지 않아요. 다시 입력해주세요')
       return
     }
-    navigate(`/rooms/${room.roomId}`, { replace: true })
+    setPasswordError(
+      error instanceof Error ? error.message : '참가하지 못했어요. 다시 시도해주세요',
+    )
   }
 
-  const goBackToCode = () => {
-    setRoom(null)
-    setPassword('')
-    setPasswordError('')
+  const submitPassword = (event: FormEvent) => {
+    event.preventDefault()
+    let joinedRoomId: number | null = null
+    void run(
+      async () => {
+        try {
+          joinedRoomId = (await joinRoom(inviteCode, password)).roomId
+          // 창을 이미 닫았어도 목록에 보이게
+          void useRoomStore.getState().load()
+        } catch (error) {
+          showError(error)
+        }
+      },
+      // 참가하는 동안 창을 닫았으면 이동하지 않음
+      () => {
+        if (joinedRoomId !== null) navigate(`/rooms/${joinedRoomId}`, { replace: true })
+      },
+    )
   }
 
   return (
@@ -76,40 +110,37 @@ function RoomJoinFlow({ rooms, onClose }: RoomJoinFlowProps) {
           </button>
         </div>
 
-        {room ? (
-          <form onSubmit={submitPassword} className="flex flex-col gap-4 lg:gap-6">
-            <div className="flex flex-col gap-3 lg:gap-6">
-              <RoomInfoCard
-                name={room.name}
-                bookTitle={room.bookTitle}
-                author={room.author}
-                totalPages={room.totalPages}
-                coverUrl={room.coverUrl}
-                memberCount={room.memberCount}
-                maxMembers={room.maxMembers}
-              />
-              <PinInput
-                label="방 비밀번호 4자리"
-                value={password}
-                onChange={(next) => {
-                  setPassword(next)
-                  if (passwordError) setPasswordError('')
-                }}
-                error={passwordError}
-              />
-            </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={goBackToCode} className={secondaryButtonClassName}>
-                이전
-              </button>
-              <button
-                type="submit"
-                disabled={password.length !== PIN_LENGTH}
-                className={primaryButtonClassName}
-              >
-                확인
-              </button>
-            </div>
+        {step === 'password' ? (
+          <form onSubmit={submitPassword}>
+            {/* 요청 중에 바꾼 입력을 이전 응답이 덮어쓰지 않게 막음 */}
+            <fieldset disabled={isPending} className="flex min-w-0 flex-col gap-4 lg:gap-6">
+              <div className="flex flex-col gap-3 lg:gap-6">
+                <p className="text-m-body-m text-text-secondary lg:text-w-body-l">
+                  초대코드 <span className="font-semibold text-text-default">{inviteCode}</span>
+                </p>
+                <PinInput
+                  label="방 비밀번호 4자리"
+                  value={password}
+                  onChange={(next) => {
+                    setPassword(next)
+                    if (passwordError) setPasswordError('')
+                  }}
+                  error={passwordError}
+                />
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={goBackToCode} className={secondaryButtonClassName}>
+                  이전
+                </button>
+                <button
+                  type="submit"
+                  disabled={password.length !== PIN_LENGTH || isPending}
+                  className={primaryButtonClassName}
+                >
+                  {isPending ? '참가하고 있어요' : '확인'}
+                </button>
+              </div>
+            </fieldset>
           </form>
         ) : (
           <form onSubmit={submitCode} className="flex flex-col gap-4 lg:gap-6">
@@ -153,7 +184,7 @@ function RoomJoinFlow({ rooms, onClose }: RoomJoinFlowProps) {
               </button>
               <button
                 type="submit"
-                disabled={normalizeInviteCode(code).length === 0}
+                disabled={inviteCode.length === 0}
                 className={primaryButtonClassName}
               >
                 다음

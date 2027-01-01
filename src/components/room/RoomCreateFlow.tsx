@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { createRoom } from '@/api/rooms'
 import icBack from '@/assets/icons/ic-back.svg'
 import icCancel from '@/assets/icons/ic-cancel.svg'
 import icCheckOn from '@/assets/icons/ic-check-on.svg'
@@ -10,11 +11,14 @@ import PinInput, { PIN_LENGTH } from '@/components/room/PinInput'
 import RoomFlowModal from '@/components/room/RoomFlowModal'
 import RoomInfoFields from '@/components/room/RoomInfoFields'
 import Button from '@/components/shared/Button'
+import LoadState from '@/components/shared/LoadState'
 import MaskIcon from '@/components/shared/MaskIcon'
 import StepIndicator from '@/components/signup/StepIndicator'
-import { MAX_ROOM_MEMBERS, useCreatedRoomStore, type CreatedRoom } from '@/stores/createdRoomStore'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
+import { useShelf } from '@/hooks/useShelf'
+import { useRoomStore } from '@/stores/roomStore'
 import type { ShelfBook } from '@/types/room'
-import { validateRoomInfo, type DailyGoalPreset } from '@/utils/room'
+import { MAX_ROOM_MEMBERS, toRoomBook, validateRoomInfo, type DailyGoalPreset } from '@/utils/room'
 
 const INPUT_STEPS = 3
 
@@ -35,8 +39,17 @@ const ROOM_RULES = [
 
 const labelClassName = 'text-m-label-s font-semibold text-text-secondary lg:text-w-label-s'
 
+/** 만든 방 (요청할 때 보낸 값과 서버가 발급한 초대코드) */
+type CreatedRoom = {
+  id: number
+  inviteCode: string
+  book: ShelfBook
+  name: string
+  totalPages: number
+  password: string
+}
+
 type RoomCreateFlowProps = {
-  shelfBooks: ShelfBook[]
   onClose: () => void
 }
 
@@ -44,10 +57,12 @@ type RoomCreateFlowProps = {
  * 교환독서 방 만들기 (모바일: 전체 화면 / 웹: 가운데 모달)
  * 1 책 고르기 → 2 방 이름·총 쪽수·하루 목표 → 3 비밀번호 → 완료(초대코드)
  */
-function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
+function RoomCreateFlow({ onClose }: RoomCreateFlowProps) {
   const navigate = useNavigate()
   const titleId = useId()
-  const createRoom = useCreatedRoomStore((state) => state.createRoom)
+  const { books, status: shelfStatus, reload: reloadShelf } = useShelf()
+  const shelfBooks = books.map(toRoomBook)
+  const { isPending, errorMessage, run, clearError } = useAsyncAction()
 
   const [step, setStep] = useState(0)
   const [query, setQuery] = useState('')
@@ -64,7 +79,7 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
 
   const canGoNext = [book !== null, roomInfo.isValid, password.length === PIN_LENGTH][step]
 
-  // TODO: 책 검색 API 나오면 전체 책 검색으로 교체 (지금은 내 책장 안에서만 찾기)
+  // 내 책장 안에서만 찾기
   const trimmedQuery = query.trim()
   // 고른 책은 검색어와 안 맞아도 계속 보여줌 (안 보이는 책으로 다음 단계에 가지 않게)
   const visibleBooks = trimmedQuery
@@ -80,11 +95,23 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
       setStep(step + 1)
       return
     }
-    setCreatedRoom(createRoom({ book, name: name.trim(), totalPages, dailyGoal, password }))
-    setStep(INPUT_STEPS)
+    void run(async () => {
+      const { roomId, inviteCode } = await createRoom({
+        bookId: book.bookId,
+        name: name.trim(),
+        totalPages,
+        dailyGoal,
+        password,
+      })
+      setCreatedRoom({ id: roomId, inviteCode, book, name: name.trim(), totalPages, password })
+      setStep(INPUT_STEPS)
+      // 창을 닫으면 바로 보이게 목록도 새로 불러옴
+      void useRoomStore.getState().load()
+    })
   }
 
   const goPrev = () => {
+    clearError()
     if (step === 0) onClose()
     else setStep(step - 1)
   }
@@ -113,10 +140,10 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
           <div className="flex w-full flex-col rounded-3xl bg-green-50">
             <RoomInfoCard
               name={createdRoom.name}
-              bookTitle={createdRoom.bookTitle}
-              author={createdRoom.author}
+              bookTitle={createdRoom.book.title}
+              author={createdRoom.book.author}
               totalPages={createdRoom.totalPages}
-              coverUrl={createdRoom.coverUrl}
+              coverUrl={createdRoom.book.coverUrl}
               memberCount={1}
               maxMembers={MAX_ROOM_MEMBERS}
               className="px-5 pt-6 pb-5"
@@ -204,18 +231,33 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
                 <p id={`${titleId}-shelf`} className={labelClassName}>
                   내 책장에서 고르기
                 </p>
-                {visibleBooks.length === 0 ? (
+                {shelfStatus !== 'ready' ? (
+                  <LoadState
+                    status={shelfStatus}
+                    loadingMessage="책장을 불러오고 있어요"
+                    errorMessage="책장을 불러오지 못했어요"
+                    onRetry={reloadShelf}
+                    className="h-[160px] rounded-2xl bg-surface-gray-light"
+                  />
+                ) : visibleBooks.length === 0 ? (
                   <div className="flex h-[160px] flex-col items-center justify-center gap-1 rounded-2xl bg-surface-gray-light px-6 text-center">
                     <p className="text-m-body-l font-medium text-text-secondary lg:text-w-body-l-medium lg:font-medium">
                       {shelfBooks.length === 0
                         ? '내 책장에 아직 책이 없어요'
                         : `'${trimmedQuery}'에 맞는 책이 내 책장에 없어요`}
                     </p>
-                    <p className="text-m-body-m text-text-weak lg:text-w-body-m">
-                      {shelfBooks.length === 0
-                        ? '위 검색창에서 함께 읽을 책을 찾아보세요.'
-                        : '다른 제목이나 저자로 찾아보세요.'}
-                    </p>
+                    {shelfBooks.length === 0 ? (
+                      <Link
+                        to="/search"
+                        className="text-m-label-m text-text-green underline lg:text-w-label-m"
+                      >
+                        책을 찾아 책장에 먼저 담아주세요
+                      </Link>
+                    ) : (
+                      <p className="text-m-body-m text-text-weak lg:text-w-body-m">
+                        다른 제목이나 저자로 찾아보세요.
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div
@@ -284,6 +326,14 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
 
         <div className="flex flex-col gap-4 px-6 pt-4 pb-[52px] lg:gap-6 lg:px-0 lg:pt-0 lg:pb-0">
           <StepIndicator total={INPUT_STEPS} current={step} />
+          {errorMessage && (
+            <p
+              role="alert"
+              className="text-center text-m-caption text-text-error lg:text-w-caption"
+            >
+              {errorMessage}
+            </p>
+          )}
           <div className="flex gap-2">
             <button
               type="button"
@@ -292,8 +342,8 @@ function RoomCreateFlow({ shelfBooks, onClose }: RoomCreateFlowProps) {
             >
               {step === 0 ? '취소' : '이전'}
             </button>
-            <Button type="submit" disabled={!canGoNext} className="lg:flex-1">
-              다음
+            <Button type="submit" disabled={!canGoNext || isPending} className="lg:flex-1">
+              {isPending ? '만들고 있어요' : '다음'}
             </Button>
           </div>
         </div>

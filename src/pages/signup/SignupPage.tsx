@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { ApiError } from '@/api/client'
+import { completeOnboarding } from '@/api/users'
 import PolicyView from '@/components/policy/PolicyView'
 import Button from '@/components/shared/Button'
 import NicknameInput from '@/components/signup/NicknameInput'
@@ -11,13 +14,14 @@ import StepIndicator from '@/components/signup/StepIndicator'
 import StepTitle from '@/components/signup/StepTitle'
 import TermsAgreement from '@/components/signup/TermsAgreement'
 import { POLICIES } from '@/constants/policies'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useGoBack } from '@/hooks/useGoBack'
 import { usePolicyParam } from '@/hooks/usePolicyParam'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileStore } from '@/stores/profileStore'
 import signupCompleteCheck from '@/assets/illustrations/signup-complete-check.svg'
 
-const STEP = { TERMS: 0, NICKNAME: 1, PROFILE: 2, COMPLETE: 3 } as const
+const STEP = { TERMS: 0, NICKNAME: 1, PROFILE: 2 } as const
 const INPUT_STEP_COUNT = 3
 
 // PC 시안의 단계별 영역 높이 (위 콘텐츠와 아래 버튼 사이 간격이 이 높이로 정해짐)
@@ -25,7 +29,7 @@ const PC_HEIGHT = ['lg:h-[480px]', 'lg:h-[480px]', 'lg:h-[800px]']
 
 const parseStep = (value: string | null) => {
   const step = Number(value ?? STEP.TERMS)
-  return Number.isInteger(step) && step >= STEP.TERMS && step <= STEP.COMPLETE ? step : STEP.TERMS
+  return Number.isInteger(step) && step >= STEP.TERMS && step <= STEP.PROFILE ? step : STEP.TERMS
 }
 
 function SignupPage() {
@@ -39,43 +43,33 @@ function SignupPage() {
   const { openedPolicy, openPolicy, closePolicy } = usePolicyParam()
 
   const isSignedUp = useAuthStore((state) => state.isSignedUp)
-  const completeSignup = useAuthStore((state) => state.completeSignup)
-  const setProfileId = useProfileStore((state) => state.setProfileId)
+  const isSessionEnded = useAuthStore((state) => state.isSessionEnded)
+  const setOnboarded = useAuthStore((state) => state.setOnboarded)
+  const setProfile = useProfileStore((state) => state.setProfile)
 
   const [agreedTerms, setAgreedTerms] = useState<TermId[]>([])
   const [nickname, setNickname] = useState('')
-  const [profile, setProfile] = useState<ProfileId | null>(null)
+  const [profileId, setProfileId] = useState<ProfileId | null>(null)
+  // 방금 가입을 마쳤으면 완료 화면 (주소와 상관없이 보여줘서 뒤로가기로 입력 단계에 다시 못 들어감)
+  const [isCompleted, setIsCompleted] = useState(false)
+  const { isPending, errorMessage, run, clearError } = useAsyncAction()
 
   const trimmedNickname = nickname.trim()
   const isDone = [
     agreedTerms.length === TERMS.length,
     trimmedNickname.length >= NICKNAME_MIN,
-    profile !== null,
+    profileId !== null,
   ]
   const firstIncompleteStep = isDone.indexOf(false)
 
   // 가입을 마친 뒤 뒤로가기로 다시 들어온 경우
-  if (isSignedUp) return <Navigate to="/" replace />
+  if (isSignedUp && !isCompleted) return <Navigate to="/" replace />
+  // 로그인이 만료된 경우
+  if (isSessionEnded) return <Navigate to="/onboarding?step=login" replace />
 
-  // 새로고침 등으로 앞 단계 입력값이 없는 채로 뒤 단계에 들어온 경우
-  if (firstIncompleteStep !== -1 && step > firstIncompleteStep) {
-    const search = firstIncompleteStep === STEP.TERMS ? '' : `?step=${firstIncompleteStep}`
-    return <Navigate to={`/signup${search}`} replace />
-  }
+  const start = () => navigate('/', { replace: true })
 
-  // TODO: 백엔드 회원가입 API 나오면 프로필 단계에서 가입 요청 후 완료로 이동
-  const goNext = () =>
-    // 완료 화면은 프로필 단계 기록을 덮어써서, 뒤로가기로 프로필 선택에 다시 들어가지 않게 함
-    setSearchParams({ step: String(step + 1) }, { replace: step === STEP.PROFILE })
-
-  const start = () => {
-    // TODO: 회원가입 API 나오면 고른 책짹이도 같이 보냄 (지금은 이 기기에만 저장)
-    if (profile) setProfileId(profile)
-    completeSignup()
-    navigate('/', { replace: true })
-  }
-
-  if (step === STEP.COMPLETE) {
+  if (isCompleted) {
     return (
       <div className="flex min-h-dvh flex-col bg-surface-page lg:items-center lg:justify-center">
         <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col lg:w-[520px] lg:max-w-none lg:flex-none">
@@ -96,6 +90,44 @@ function SignupPage() {
         </div>
       </div>
     )
+  }
+
+  // 새로고침 등으로 앞 단계 입력값이 없는 채로 뒤 단계에 들어온 경우
+  if (firstIncompleteStep !== -1 && step > firstIncompleteStep) {
+    const search = firstIncompleteStep === STEP.TERMS ? '' : `?step=${firstIncompleteStep}`
+    return <Navigate to={`/signup${search}`} replace />
+  }
+
+  const submit = async () => {
+    if (!profileId) return
+    try {
+      const profile = await completeOnboarding({
+        agreements: {
+          ageOver14: agreedTerms.includes('age'),
+          termsOfService: agreedTerms.includes('service'),
+          privacyPolicy: agreedTerms.includes('privacy'),
+        },
+        nickname: trimmedNickname,
+        profileId,
+      })
+      setProfile(profile)
+      // 가입 완료로 바뀌는 순간 홈으로 넘어가지 않게 완료 화면 표시를 먼저 반영
+      flushSync(() => setIsCompleted(true))
+      setOnboarded(true)
+    } catch (error) {
+      // 다른 탭 등에서 이미 가입을 마친 회원은 홈으로
+      if (!(error instanceof ApiError && error.code === 'USER_ALREADY_ONBOARDED')) throw error
+      setOnboarded(true)
+    }
+  }
+
+  const goNext = () => {
+    if (step === STEP.PROFILE) {
+      void run(submit)
+      return
+    }
+    clearError()
+    setSearchParams({ step: String(step + 1) })
   }
 
   return (
@@ -133,8 +165,8 @@ function SignupPage() {
                 />
                 <ProfileSelector
                   nickname={trimmedNickname}
-                  selected={profile}
-                  onSelect={setProfile}
+                  selected={profileId}
+                  onSelect={setProfileId}
                 />
               </>
             )}
@@ -143,8 +175,16 @@ function SignupPage() {
 
         <footer className="flex flex-col gap-4 px-6 pt-4 pb-[52px]">
           <StepIndicator total={INPUT_STEP_COUNT} current={step} />
-          <Button disabled={!isDone[step]} onClick={goNext}>
-            다음
+          {step === STEP.PROFILE && errorMessage && (
+            <p
+              role="alert"
+              className="text-center text-m-caption text-text-error lg:text-w-caption"
+            >
+              {errorMessage}
+            </p>
+          )}
+          <Button disabled={!isDone[step] || isPending} onClick={goNext}>
+            {isPending ? '가입하고 있어요' : '다음'}
           </Button>
         </footer>
       </div>

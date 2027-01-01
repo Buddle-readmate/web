@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useBackdropClose } from '@/hooks/useBackdropClose'
 import { useModal } from '@/hooks/useModal'
 
 type RoomFlowModalProps = {
@@ -30,7 +31,7 @@ function RoomFlowModal({
 }: RoomFlowModalProps) {
   // 뒤 스크롤 막기, ESC 닫기, 포커스 이동·가두기·복귀
   const { dialogRef, trapFocus } = useModal(onClose)
-  const pressedOutsideRef = useRef(false)
+  const backdropProps = useBackdropClose(onClose)
 
   const isFullscreen = mobileVariant === 'fullscreen'
 
@@ -38,14 +39,7 @@ function RoomFlowModal({
     <div
       className={`fixed inset-0 z-50 flex lg:items-center lg:justify-center lg:bg-dim lg:p-6 ${isFullscreen ? 'bg-surface-page' : 'items-center justify-center bg-dim px-6'}`}
       // 모바일 전체 화면은 바깥 영역이 없어서 웹·카드일 때만 바깥 클릭으로 닫힘
-      // 누른 곳과 뗀 곳이 모두 바깥일 때만 닫기 (창 안에서 글자 드래그하다 밖에서 떼도 안 닫히게)
-      onPointerDown={(event) => {
-        pressedOutsideRef.current = event.target === event.currentTarget
-      }}
-      onClick={(event) => {
-        if (pressedOutsideRef.current && event.target === event.currentTarget) onClose()
-        pressedOutsideRef.current = false
-      }}
+      {...backdropProps}
     >
       <div
         ref={dialogRef}

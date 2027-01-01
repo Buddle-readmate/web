@@ -10,7 +10,7 @@ type CharacterAvatarProps = {
 
 /** 동그란 책짹이 프로필 */
 function CharacterAvatar({ profileId, className = '' }: CharacterAvatarProps) {
-  const myProfileId = useProfileStore((state) => state.profileId)
+  const myProfileId = useProfileStore((state) => state.profile?.profileId ?? 1)
   return (
     <img
       src={PROFILE_IMAGES[profileId ?? myProfileId].avatar}

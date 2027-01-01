@@ -1,20 +1,13 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import type { ProfileId } from '@/constants/profile'
+import type { UserProfile } from '@/types/user'
 
 type ProfileState = {
-  /** 내가 고른 책짹이 (헤더·마이페이지 프로필) */
-  profileId: ProfileId
-  setProfileId: (profileId: ProfileId) => void
+  /** 내 프로필 (로그인 확인 때 RequireAuth가 불러옴) */
+  profile: UserProfile | null
+  setProfile: (profile: UserProfile) => void
 }
 
-// TODO: 프로필 API 나오면 서버 값으로 교체 (지금은 이 기기에만 저장, 기본 1번)
-export const useProfileStore = create<ProfileState>()(
-  persist(
-    (set) => ({
-      profileId: 1,
-      setProfileId: (profileId) => set({ profileId }),
-    }),
-    { name: 'buddle-profile' },
-  ),
-)
+export const useProfileStore = create<ProfileState>()((set) => ({
+  profile: null,
+  setProfile: (profile) => set({ profile }),
+}))

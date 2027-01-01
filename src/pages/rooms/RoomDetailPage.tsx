@@ -1,64 +1,55 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { endRoom, getRoomInvite } from '@/api/rooms'
+import { createStory, type NewStory } from '@/api/stories'
 import icBack from '@/assets/icons/ic-back.svg'
 import icMembers from '@/assets/icons/ic-members.svg'
 import icPlus from '@/assets/icons/ic-plus.svg'
 import icSetting from '@/assets/icons/ic-setting.svg'
 import icChevronRight16 from '@/assets/icons/ic-chevron-right-16.svg'
-import ConfirmDialog from '@/components/room/ConfirmDialog'
 import FriendsPopover from '@/components/room/FriendsPopover'
 import InviteCodeBox from '@/components/room/InviteCodeBox'
 import MemberList from '@/components/room/MemberList'
 import ReadingProgress from '@/components/room/ReadingProgress'
 import RoomBookInfo from '@/components/room/RoomBookInfo'
 import RoomEmptyState from '@/components/room/RoomEmptyState'
+import RoomLoad from '@/components/room/RoomLoad'
 import RoomSettingsPanel from '@/components/room/RoomSettingsPanel'
 import StoryBubble from '@/components/room/StoryBubble'
 import StoryCreateSheet from '@/components/room/StoryCreateSheet'
 import StoryToolbar from '@/components/room/StoryToolbar'
 import GroupIcon from '@/components/shared/GroupIcon'
 import MaskIcon from '@/components/shared/MaskIcon'
-import NotFound from '@/components/shared/NotFound'
+import LoadState from '@/components/shared/LoadState'
 import SheetModal from '@/components/shared/SheetModal'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
-import { useRoom, useRoomStories } from '@/hooks/useRoom'
-import { MY_SHELF_BOOKS_MOCK } from '@/mocks/rooms'
-import { MAX_ROOM_MEMBERS } from '@/stores/createdRoomStore'
-import { useRoomEditStore } from '@/stores/roomEditStore'
-import { useRoomStoryStore } from '@/stores/roomStoryStore'
-import type { PageRange, RoomDetail, RoomMember, Story } from '@/types/room'
+import { useApiData } from '@/hooks/useApiData'
+import { useRoomStories } from '@/hooks/useRoomStories'
+import { useRoomStore } from '@/stores/roomStore'
+import type { PageRange, RoomDetail, Story } from '@/types/room'
 import {
   findCurrentRange,
   formatPageRange,
-  formatToday,
   getStoriesInRange,
   isInRange,
+  MAX_ROOM_MEMBERS,
   sortRanges,
   type SortOrder,
 } from '@/utils/room'
 
 function RoomDetailPage() {
-  const { roomId } = useParams()
-  const { room, isClosed } = useRoom(Number(roomId))
-
-  // 삭제했거나 나간 방 (뒤로가기로 다시 온 경우 포함) → 목록으로
-  if (isClosed) return <Navigate to="/rooms" replace />
-
-  if (!room) {
-    return <NotFound message="교환독서방을 찾을 수 없어요" to="/rooms" label="교환독서 목록으로" />
-  }
-
-  // 방이 바뀌면 상태(펼친 구간 등)를 새로 시작
-  return <RoomDetailView key={room.id} room={room} />
+  return (
+    <RoomLoad>{(room, markEnded) => <RoomDetailView room={room} onEnded={markEnded} />}</RoomLoad>
+  )
 }
 
 type RoomDetailViewProps = {
   room: RoomDetail
+  onEnded: () => void
 }
 
-function RoomDetailView({ room }: RoomDetailViewProps) {
-  const navigate = useNavigate()
+function RoomDetailView({ room, onEnded }: RoomDetailViewProps) {
   // 주소로 바로 들어와 앱 안 이전 기록이 없으면 목록으로
   const goBack = useGoBack('/rooms')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -67,24 +58,44 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
   // 설정은 ?panel=settings 로 띄움 (모바일 전체 화면 / 웹 왼쪽 칸)
   const panel = useOverlayParam('panel')
   const tab = searchParams.get('tab') === 'members' ? 'members' : 'stories'
-  const isHost = room.hostId === room.myId
   const isFull = room.members.length >= MAX_ROOM_MEMBERS
 
-  const editRoom = useRoomEditStore((state) => state.editRoom)
-  const removeMember = useRoomEditStore((state) => state.removeMember)
-  const closeRoom = useRoomEditStore((state) => state.closeRoom)
-  // 웹: 멤버 아이콘 아래 친구 목록 / 모바일: 초대하기 바텀시트 / 내보낼 멤버 확인
+  // 초대코드는 방장만, 진행 중인 방에서만 볼 수 있음
+  const canInvite = room.isHost && !room.isEnded
+  const loadInvite = useCallback(
+    () => (canInvite ? getRoomInvite(room.id) : Promise.resolve(null)),
+    [canInvite, room.id],
+  )
+  const invite = useApiData(loadInvite)
+  const inviteBox =
+    canInvite &&
+    (invite.data ? (
+      <InviteCodeBox roomName={room.name} {...invite.data} />
+    ) : (
+      <LoadState
+        status={invite.status === 'error' ? 'error' : 'loading'}
+        loadingMessage="초대코드를 불러오고 있어요"
+        errorMessage="초대코드를 불러오지 못했어요"
+        onRetry={invite.reload}
+        className="min-h-16"
+      />
+    ))
+  // 웹: 멤버 아이콘 아래 친구 목록 / 모바일: 초대하기 바텀시트
   const [isFriendsOpen, setIsFriendsOpen] = useState(false)
   const [isInviteOpen, setIsInviteOpen] = useState(false)
-  const [removeTarget, setRemoveTarget] = useState<RoomMember | null>(null)
   const friendsButtonRef = useRef<HTMLButtonElement>(null)
 
   const myPage = room.members.find((member) => member.id === room.myId)?.readPage ?? 0
   const currentRange = findCurrentRange(room.pageRanges, myPage)
 
-  // TODO: 이야기 등록 API 연동 (지금은 더미 데이터 + 이번 접속에서 등록한 이야기)
-  const saveStory = useRoomStoryStore((state) => state.addStory)
-  const stories = useRoomStories(room)
+  const {
+    stories,
+    status: storiesStatus,
+    hasReloadFailed,
+    reload: reloadStories,
+  } = useRoomStories(room.id)
+  // 응답에 작성자가 없어서, 이번 접속에서 내가 쓴 이야기만 따로 기억 (안 읽은 쪽이어도 바로 보임)
+  const [myStoryIds, setMyStoryIds] = useState<Set<number>>(() => new Set())
   const [showUnread, setShowUnread] = useState(true)
   const [sort, setSort] = useState<SortOrder>('desc')
   const [revealedIds, setRevealedIds] = useState<Set<number>>(() => new Set())
@@ -109,8 +120,7 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
     members: null,
   })
 
-  const membersById = new Map(room.members.map((member) => [member.id, member]))
-  const isUnread = (story: Story) => story.authorId !== room.myId && story.page > myPage
+  const isUnread = (story: Story) => story.page > myPage && !myStoryIds.has(story.id)
   const visibleStories = showUnread ? stories : stories.filter((story) => !isUnread(story))
   const ranges = sortRanges(room.pageRanges, sort)
   const selectedRange =
@@ -140,28 +150,18 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
     setRevealedIds((prev) => new Set(prev).add(storyId))
   }
 
-  // 방 삭제·나가기: 목록으로 (이 방 주소로 되돌아오지 않게 replace)
-  const leaveRoom = () => {
-    closeRoom(room.id)
-    navigate('/rooms', { replace: true })
+  const finishRoom = async () => {
+    await endRoom(room.id)
+    onEnded()
+    setStatusMessage('교환독서를 종료했어요')
+    void useRoomStore.getState().load()
   }
 
-  const confirmRemove = () => {
-    if (!removeTarget) return
-    removeMember(room.id, removeTarget.id)
-    setStatusMessage(`${removeTarget.nickname}님을 내보냈어요`)
-    setRemoveTarget(null)
-  }
-
-  const addStory = ({ page, content }: { page: number; content: string }) => {
-    saveStory(room.id, {
-      id: Math.max(0, ...stories.map((story) => story.id)) + 1,
-      page,
-      content,
-      authorId: room.myId,
-      replierIds: [],
-      myRepliedAt: formatToday(),
-    })
+  const addStory = async (story: NewStory) => {
+    const { page } = story
+    const { storyId } = await createStory(room.id, story)
+    setMyStoryIds((prev) => new Set(prev).add(storyId))
+    reloadStories()
     // 방금 쓴 이야기가 보이도록 해당 구간 열기 (ALL을 보고 있으면 그대로)
     const range = room.pageRanges.find((item) => isInRange(page, item))
     if (range) {
@@ -171,7 +171,6 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
     // 같은 문구가 연달아 와도 스크린리더가 다시 읽도록 비웠다가 채우기
     setStatusMessage('')
     window.setTimeout(() => setStatusMessage(`P. ${page} 이야기를 등록했어요`), 100)
-    sheet.close()
   }
 
   // 탭: 좌우 방향키로 이동 (탭이 2개라 서로 바꾸기)
@@ -188,18 +187,32 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
       <StoryBubble
         roomId={room.id}
         story={story}
-        author={membersById.get(story.authorId)}
-        repliers={story.replierIds
-          .map((id) => membersById.get(id))
-          .filter((member): member is RoomMember => member !== undefined)}
-        isMine={story.authorId === room.myId}
         isHidden={isUnread(story) && !revealedIds.has(story.id)}
         onReveal={() => reveal(story.id)}
       />
     </li>
   )
 
-  const createButton = (
+  const reloadError = hasReloadFailed && (
+    <p role="alert" className="text-m-caption text-text-error lg:text-w-caption">
+      최신 이야기를 불러오지 못했어요.{' '}
+      <button type="button" onClick={reloadStories} className="font-semibold underline">
+        다시 시도
+      </button>
+    </p>
+  )
+
+  const storiesLoadState = storiesStatus !== 'ready' && (
+    <LoadState
+      status={storiesStatus}
+      loadingMessage="이야기를 불러오고 있어요"
+      errorMessage="이야기를 불러오지 못했어요"
+      onRetry={reloadStories}
+      className="min-h-[300px]"
+    />
+  )
+
+  const createButton = !room.isEnded && (
     <button
       type="button"
       onClick={() => sheet.open('story')}
@@ -210,12 +223,15 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
   )
 
   const toolbar = (
-    <StoryToolbar
-      showUnread={showUnread}
-      onShowUnreadChange={setShowUnread}
-      sort={sort}
-      onSortChange={setSort}
-    />
+    <>
+      <StoryToolbar
+        showUnread={showUnread}
+        onShowUnreadChange={setShowUnread}
+        sort={sort}
+        onSortChange={setSort}
+      />
+      {reloadError}
+    </>
   )
 
   const settingButton = (
@@ -307,23 +323,24 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
                   </h2>
                   <div className="flex flex-col">
                     {/* 최대 인원이면 더 초대할 수 없음 */}
-                    <button
-                      type="button"
-                      disabled={isFull}
-                      onClick={() => setIsInviteOpen(true)}
-                      className="flex items-center gap-2 rounded-2xl bg-green-50 py-3 pl-3 text-m-body-l font-medium text-text-green disabled:bg-surface-gray-light disabled:text-text-weak"
-                    >
-                      <MaskIcon
-                        src={icPlus}
-                        className={`size-5 ${isFull ? 'bg-text-weak' : 'bg-text-green'}`}
-                      />
-                      {isFull ? `인원이 가득 찼어요 (최대 ${MAX_ROOM_MEMBERS}명)` : '초대하기'}
-                    </button>
+                    {canInvite && (
+                      <button
+                        type="button"
+                        disabled={isFull}
+                        onClick={() => setIsInviteOpen(true)}
+                        className="flex items-center gap-2 rounded-2xl bg-green-50 py-3 pl-3 text-m-body-l font-medium text-text-green disabled:bg-surface-gray-light disabled:text-text-weak"
+                      >
+                        <MaskIcon
+                          src={icPlus}
+                          className={`size-5 ${isFull ? 'bg-text-weak' : 'bg-text-green'}`}
+                        />
+                        {isFull ? `인원이 가득 찼어요 (최대 ${MAX_ROOM_MEMBERS}명)` : '초대하기'}
+                      </button>
+                    )}
                     <MemberList
                       members={room.members}
-                      hostId={room.hostId}
+                      hostId={room.isHost ? room.myId : undefined}
                       myId={room.myId}
-                      onRemove={isHost ? setRemoveTarget : undefined}
                     />
                   </div>
                 </div>
@@ -335,25 +352,27 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
               aria-labelledby="room-tab-stories"
               hidden={tab !== 'stories'}
             >
-              {!hasStories ? (
-                <RoomEmptyState
-                  title="페이지별 이야기"
-                  description="책 속 장면에 대해 이야기할 수 있어요"
-                  action={createButton}
-                  className="py-[88px]"
-                />
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {toolbar}
-                  <MobileRangeList
-                    ranges={ranges}
-                    openStarts={openStarts}
-                    onToggle={toggleRange}
-                    getStories={(range) => getStoriesInRange(visibleStories, range, sort)}
-                    renderBubble={renderBubble}
+              {!hasStories && reloadError}
+              {storiesLoadState ||
+                (!hasStories ? (
+                  <RoomEmptyState
+                    title="페이지별 이야기"
+                    description="책 속 장면에 대해 이야기할 수 있어요"
+                    action={createButton}
+                    className="py-[88px]"
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {toolbar}
+                    <MobileRangeList
+                      ranges={ranges}
+                      openStarts={openStarts}
+                      onToggle={toggleRange}
+                      getStories={(range) => getStoriesInRange(visibleStories, range, sort)}
+                      renderBubble={renderBubble}
+                    />
+                  </div>
+                ))}
             </div>
           </div>
         </div>
@@ -392,8 +411,7 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
             {isFriendsOpen && (
               <FriendsPopover
                 room={room}
-                isHost={isHost}
-                onRemove={setRemoveTarget}
+                invite={inviteBox}
                 onClose={() => setIsFriendsOpen(false)}
                 triggerRef={friendsButtonRef}
               />
@@ -435,62 +453,44 @@ function RoomDetailView({ room }: RoomDetailViewProps) {
       <main className="hidden min-w-0 flex-1 flex-col gap-6 px-10 pt-[52px] pb-[180px] lg:flex desktop:pr-[100px] desktop:pl-[72px]">
         <ReadingProgress totalPages={room.totalPages} members={room.members} myId={room.myId} />
         {toolbar}
-        <WebStoryList
-          hasStories={hasStories}
-          range={selectedStart === 'all' ? undefined : selectedRange}
-          stories={selectedRange ? getStoriesInRange(visibleStories, selectedRange, sort) : []}
-          renderBubble={renderBubble}
-          createButton={createButton}
-        />
+        {storiesLoadState || (
+          <WebStoryList
+            hasStories={hasStories}
+            range={selectedStart === 'all' ? undefined : selectedRange}
+            stories={selectedRange ? getStoriesInRange(visibleStories, selectedRange, sort) : []}
+            renderBubble={renderBubble}
+            createButton={createButton}
+          />
+        )}
       </main>
 
-      <button
-        type="button"
-        aria-label="새로운 이야기 생성"
-        onClick={() => sheet.open('story')}
-        // 모바일 멤버 탭에서는 숨김 (웹은 오른쪽이 늘 이야기 목록)
-        className={`fixed right-6 bottom-[52px] z-30 size-[74px] items-center justify-center rounded-full bg-action-green shadow-strong lg:right-10 lg:bottom-[72px] lg:flex lg:size-[72px] desktop:right-[100px] ${tab === 'members' ? 'hidden' : 'flex'}`}
-      >
-        <MaskIcon src={icPlus} className="size-[44.4px] bg-surface-white" />
-      </button>
+      {!room.isEnded && (
+        <button
+          type="button"
+          aria-label="새로운 이야기 생성"
+          onClick={() => sheet.open('story')}
+          // 모바일 멤버 탭에서는 숨김 (웹은 오른쪽이 늘 이야기 목록)
+          className={`fixed right-6 bottom-[52px] z-30 size-[74px] items-center justify-center rounded-full bg-action-green shadow-strong lg:right-10 lg:bottom-[72px] lg:flex lg:size-[72px] desktop:right-[100px] ${tab === 'members' ? 'hidden' : 'flex'}`}
+        >
+          <MaskIcon src={icPlus} className="size-[44.4px] bg-surface-white" />
+        </button>
+      )}
 
-      {sheet.value === 'story' && (
+      {sheet.value === 'story' && !room.isEnded && (
         <StoryCreateSheet totalPages={room.totalPages} onClose={sheet.close} onSubmit={addStory} />
       )}
 
       {/* 모바일: 화면 전체 / 웹: 왼쪽 칸 자리에 겹쳐서 */}
       {panel.value === 'settings' && (
         <div className="fixed inset-0 z-40 flex flex-col bg-surface-page lg:right-auto lg:w-[360px] lg:pt-[52px] lg:pr-10 lg:pl-10 desktop:w-[482px] desktop:pl-[100px]">
-          <RoomSettingsPanel
-            room={room}
-            isHost={isHost}
-            shelfBooks={MY_SHELF_BOOKS_MOCK}
-            onClose={panel.close}
-            onSave={(next) => editRoom(room.id, next)}
-            onDelete={leaveRoom}
-            onLeave={leaveRoom}
-          />
+          <RoomSettingsPanel room={room} onClose={panel.close} onEnd={finishRoom} />
         </div>
       )}
 
       {isInviteOpen && (
         <SheetModal title="친구 초대" onClose={() => setIsInviteOpen(false)}>
-          <InviteCodeBox
-            roomName={room.name}
-            inviteCode={room.inviteCode}
-            password={room.password}
-          />
+          {inviteBox}
         </SheetModal>
-      )}
-
-      {removeTarget && (
-        <ConfirmDialog
-          title="친구를 내보낼까요?"
-          description={`${removeTarget.nickname}님이 작성한 모든 기록이 삭제되며, 복구할 수 없어요`}
-          confirmLabel="내보내기"
-          onConfirm={confirmRemove}
-          onCancel={() => setRemoveTarget(null)}
-        />
       )}
     </div>
   )

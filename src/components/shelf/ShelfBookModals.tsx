@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/room/ConfirmDialog'
+import { useAsyncAction } from '@/hooks/useAsyncAction'
 import { useShelfStore } from '@/stores/shelfStore'
-import type { ReadingInfo, ShelfBook, ShelfBookAction } from '@/types/shelf'
+import type { ShelfBook, ShelfBookAction } from '@/types/shelf'
 import ChangeStatusModal from './ChangeStatusModal'
 import EditBookModal from './EditBookModal'
 import PageRecordModal from './PageRecordModal'
@@ -17,16 +18,18 @@ type ShelfBookModalsProps = {
 function ShelfBookModals({ book, action, onClose, onDeleted }: ShelfBookModalsProps) {
   const updateBook = useShelfStore((state) => state.updateBook)
   const removeBook = useShelfStore((state) => state.removeBook)
+  const setLocalInfo = useShelfStore((state) => state.setLocalInfo)
+  const deletion = useAsyncAction()
 
   if (action === 'record') {
     if (book.status === 'done') return null
     return (
       <PageRecordModal
-        startPage={(book.currentPage ?? 0) + 1}
+        startPage={book.currentPage + 1}
         pageCount={book.pageCount}
         onSave={({ endPage }) => {
-          // TODO: 기록 저장 API·캘린더 기록 연동 전까지 읽은 쪽수만 반영 (끝까지 읽어도 상태는 그대로)
-          updateBook(book.id, { currentPage: Math.max(book.currentPage ?? 0, endPage) })
+          // TODO: 기록 저장 API가 없어 이번 접속에서만 반영 (새로고침하면 사라짐). API 나오면 교체
+          setLocalInfo(book.id, { currentPage: Math.max(book.currentPage, endPage) })
           onClose()
         }}
         onClose={onClose}
@@ -35,25 +38,10 @@ function ShelfBookModals({ book, action, onClose, onDeleted }: ShelfBookModalsPr
   }
 
   if (action === 'status') {
-    const initial: ReadingInfo = {
-      status: book.status,
-      startDate: book.startDate,
-      endDate: book.endDate,
-    }
     return (
       <ChangeStatusModal
-        initial={initial}
-        onApply={(info) => {
-          updateBook(book.id, {
-            // 읽고 싶은 책으로 바꾸면 날짜가 undefined로 덮여 지워짐
-            startDate: undefined,
-            endDate: undefined,
-            ...info,
-            // 완독으로 바꾸면 다 읽은 것으로 맞춤
-            currentPage: info.status === 'done' ? book.pageCount : book.currentPage,
-          })
-          onClose()
-        }}
+        initial={{ status: book.status, startDate: book.startDate, endDate: book.endDate }}
+        onApply={({ status }) => updateBook(book.id, { status })}
         onClose={onClose}
       />
     )
@@ -63,17 +51,10 @@ function ShelfBookModals({ book, action, onClose, onDeleted }: ShelfBookModalsPr
     return (
       <EditBookModal
         initial={{ title: book.title, author: book.author, pageCount: book.pageCount }}
-        onApply={(value) => {
-          updateBook(book.id, {
-            ...value,
-            // 총 쪽수를 줄이면 읽은 쪽수가 넘치지 않게 맞춤
-            currentPage:
-              book.currentPage === undefined
-                ? undefined
-                : Math.min(book.currentPage, value.pageCount),
-          })
-          onClose()
-        }}
+        pagesOnly={!book.isCustom}
+        onApply={({ title, author, pageCount }) =>
+          updateBook(book.id, book.isCustom ? { title, author, pageCount } : { pageCount })
+        }
         onClose={onClose}
       />
     )
@@ -85,11 +66,9 @@ function ShelfBookModals({ book, action, onClose, onDeleted }: ShelfBookModalsPr
       description="내가 작성한 모든 기록이 삭제되며, 복구할 수 없어요"
       confirmLabel="삭제하기"
       compact
-      onConfirm={() => {
-        removeBook(book.id)
-        if (onDeleted) onDeleted()
-        else onClose()
-      }}
+      isPending={deletion.isPending}
+      errorMessage={deletion.errorMessage}
+      onConfirm={() => void deletion.run(() => removeBook(book.id), onDeleted ?? onClose)}
       onCancel={onClose}
     />
   )

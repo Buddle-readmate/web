@@ -7,18 +7,21 @@ type YearSelectSheetProps = {
   selected: number
   onSelect: (year: number) => void
   onClose: () => void
+  /** 제목 아래 안내 (없으면 생략) */
+  description?: string
 }
 
 // 웹 연도 선택 시안은 없어서 모바일 시트 내용을 웹 모달 틀로 보여줌
 /** 연도 선택 (기록이 없는 연도는 흐리게) */
-function YearSelectSheet({ years, selected, onSelect, onClose }: YearSelectSheetProps) {
+function YearSelectSheet({
+  years,
+  selected,
+  onSelect,
+  onClose,
+  description,
+}: YearSelectSheetProps) {
   return (
-    <SheetModal
-      title="연도 선택"
-      smallTitle
-      description="선택한 연도의 독서 통계를 보여줘요"
-      onClose={onClose}
-    >
+    <SheetModal title="연도 선택" smallTitle description={description} onClose={onClose}>
       <ul className="flex flex-col gap-2">
         {years.map(({ year, hasRecords }) => {
           const isSelected = year === selected

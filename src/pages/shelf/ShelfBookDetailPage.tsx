@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getShelfBookMeta } from '@/api/shelf'
 import icBack from '@/assets/icons/ic-back.svg'
 import icBook20 from '@/assets/icons/ic-book-20.svg'
 import icBookEdit from '@/assets/icons/ic-book-edit.svg'
@@ -17,14 +18,15 @@ import ShelfBookModals from '@/components/shelf/ShelfBookModals'
 import { isShelfBookAction } from '@/utils/shelf'
 import ShelfDetailTabs, { type ShelfDetailTab } from '@/components/shelf/ShelfDetailTabs'
 import ShelfMenu from '@/components/shelf/ShelfMenu'
+import LoadState from '@/components/shared/LoadState'
 import MaskIcon from '@/components/shared/MaskIcon'
 import NotFound from '@/components/shared/NotFound'
 import { READ_STATUS_OPTIONS } from '@/constants/shelf'
 import { useGoBack } from '@/hooks/useGoBack'
 import { useOverlayParam } from '@/hooks/useOverlayParam'
-import { SEARCH_BOOKS_MOCK } from '@/mocks/search'
-import { SHELF_EXCHANGE_MOCK } from '@/mocks/shelf'
+import { useShelf } from '@/hooks/useShelf'
 import { useShelfStore } from '@/stores/shelfStore'
+import type { ShelfExchangeRecord } from '@/types/shelf'
 
 /** 책장 상세: 표지·제목 + 내 독서(진행·독서 상태·좋아요·메뉴·책 소개·책 정보) / 교환독서 탭 */
 function ShelfBookDetailPage() {
@@ -34,8 +36,35 @@ function ShelfBookDetailPage() {
   const modal = useOverlayParam('modal')
   const [searchParams, setSearchParams] = useSearchParams()
   const panelId = useId()
-  const book = useShelfStore((state) => state.books.find((item) => item.id === bookId))
-  const updateBook = useShelfStore((state) => state.updateBook)
+  const { books, status, reload } = useShelf()
+  const book = books.find((item) => item.id === bookId)
+  const setLocalInfo = useShelfStore((state) => state.setLocalInfo)
+  // 출판사·ISBN은 상세 API에만 있음 (못 불러오면 쪽수만 보여줌)
+  const [meta, setMeta] = useState<{ publisher?: string; isbn?: string }>({})
+
+  useEffect(() => {
+    if (!bookId || !/^\d+$/.test(bookId)) return
+    let ignore = false
+    getShelfBookMeta(bookId)
+      .then((value) => {
+        if (!ignore) setMeta(value)
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [bookId])
+
+  if (status !== 'ready') {
+    return (
+      <LoadState
+        status={status}
+        loadingMessage="책장을 불러오고 있어요"
+        errorMessage="책장을 불러오지 못했어요"
+        onRetry={() => void reload()}
+      />
+    )
+  }
 
   if (!book) return <NotFound message="책을 찾을 수 없어요" to="/shelf" label="책장으로 돌아가기" />
 
@@ -47,14 +76,13 @@ function ShelfBookDetailPage() {
     setSearchParams(params, { replace: true })
   }
 
-  // 검색해서 추가한 책이면 책 소개·출판 정보도 보여줌 (직접 추가한 책은 쪽수만)
-  const searchBook = SEARCH_BOOKS_MOCK.find((item) => item.id === book.searchBookId)
-  // TODO: 교환독서 기록 API 연동되면 서버 데이터로 교체
-  const exchangeRecords = SHELF_EXCHANGE_MOCK[book.id] ?? []
+  // TODO: 교환독서 기록 API 나오면 연결 (지금은 항상 빈 안내)
+  const exchangeRecords: ShelfExchangeRecord[] = []
   const statusLabel = READ_STATUS_OPTIONS.find((option) => option.value === book.status)?.label
 
   const isDone = book.status === 'done'
-  const toggleLike = () => updateBook(book.id, { isLiked: !book.isLiked })
+  // TODO: 좋아요 API가 없어 이번 접속에서만 켜고 끔
+  const toggleLike = () => setLocalInfo(book.id, { isLiked: !book.isLiked })
   const heartIcon = <img src={book.isLiked ? icHeartOn : icHeartOff} alt="" className="size-6" />
   // 모바일 좋아요: 시안 20px, 꺼진 하트는 진한 회색
   const mobileHeartIcon = book.isLiked ? (
@@ -174,23 +202,7 @@ function ShelfBookDetailPage() {
                     </div>
                   </div>
 
-                  {searchBook && (
-                    <section
-                      aria-labelledby="shelf-book-description"
-                      className="flex flex-col gap-2 lg:gap-6"
-                    >
-                      <h2
-                        id="shelf-book-description"
-                        className="text-m-label-l tracking-[-0.4px] text-text-default lg:text-w-head-m lg:tracking-normal"
-                      >
-                        책 소개
-                      </h2>
-                      <p className="text-m-body-l/6 whitespace-pre-line text-text-secondary lg:text-w-body-l">
-                        {searchBook.description}
-                      </p>
-                    </section>
-                  )}
-
+                  {/* TODO: 책 소개는 책장 API에 없어 뺌 (백엔드에서 주면 시안대로 추가) */}
                   {/* TODO: 모바일 시안에 책 정보가 없어 모바일에선 숨김 (시안 나오면 반영) */}
                   <section
                     aria-labelledby="shelf-book-meta"
@@ -199,7 +211,7 @@ function ShelfBookDetailPage() {
                     <h2 id="shelf-book-meta" className="text-w-head-m text-text-default">
                       책 정보
                     </h2>
-                    <BookMetaList book={{ ...searchBook, pageCount: book.pageCount }} />
+                    <BookMetaList book={{ ...meta, pageCount: book.pageCount }} />
                   </section>
                 </div>
               )}

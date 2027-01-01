@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom'
+import onboardingLogin from '@/assets/illustrations/onboarding-login.svg'
+import OnboardingBrand from '@/components/onboarding/OnboardingBrand'
 import SocialLoginButton from '@/components/onboarding/SocialLoginButton'
 import type { PolicyId } from '@/types/policy'
 import { startGoogleLogin } from '@/utils/oauth'
@@ -17,17 +19,27 @@ function OnboardingLogin({ onOpenPolicy }: OnboardingLoginProps) {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-16 lg:flex-none lg:items-stretch lg:gap-16 lg:p-0">
-      {/* 모바일 로고·일러스트 자리 (PC는 왼쪽 큰 박스) */}
-      <div className="h-12 w-[140px] shrink-0 rounded-2xl bg-surface-white lg:hidden" />
-      <div className="h-60 w-full shrink-0 rounded-2xl bg-surface-white lg:hidden" />
+    <main className="flex flex-1 flex-col lg:flex-none lg:gap-16">
+      {/* 모바일: 위쪽 문구·로고, 아래쪽 일러스트 (PC는 왼쪽 큰 칸에 같은 그림) */}
+      <div className="mt-9 flex justify-center lg:hidden">
+        <OnboardingBrand size="mobile" />
+      </div>
+      <div aria-hidden className="min-h-8 flex-1 lg:hidden" />
+      {/* 그림 아래 그림자가 버튼 영역 위에 살짝 걸침 */}
+      <img
+        src={onboardingLogin}
+        alt=""
+        width={299}
+        height={181}
+        className="relative z-10 mx-auto -mb-[49px] w-[299px] lg:hidden"
+      />
 
       <h1 className="hidden text-w-head-l text-text-default lg:block">
         <span className="block">카카오·구글로</span>
         <span className="block">3초 만에 시작해요</span>
       </h1>
 
-      <div className="flex w-full flex-col items-center gap-2">
+      <div className="flex w-full flex-col items-center gap-2 rounded-t-3xl bg-linear-to-b from-[#f2f2e2] to-gray-100 px-6 pt-[72px] pb-[69px] lg:rounded-none lg:bg-none lg:p-0">
         <p className="flex gap-0.5 text-caption whitespace-nowrap text-icon-secondary">
           <button type="button" onClick={() => onOpenPolicy('terms')} className="underline">
             이용약관

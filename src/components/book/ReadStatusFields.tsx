@@ -1,6 +1,20 @@
+import readstateDone from '@/assets/illustrations/readstate-done.svg'
+import readstateDoneSelected from '@/assets/illustrations/readstate-done-selected.svg'
+import readstateReading from '@/assets/illustrations/readstate-reading.svg'
+import readstateReadingSelected from '@/assets/illustrations/readstate-reading-selected.svg'
+import readstateWant from '@/assets/illustrations/readstate-want.svg'
+import readstateWantSelected from '@/assets/illustrations/readstate-want-selected.svg'
 import { READ_STATUS_OPTIONS } from '@/constants/shelf'
 import type { useReadingInfo } from '@/hooks/useReadingInfo'
+import type { ReadStatus } from '@/types/shelf'
 import DateField from './DateField'
+
+/** 상태 카드 그림 (선택 전 회색 / 선택 후 색) */
+const STATUS_IMAGES: Record<ReadStatus, { default: string; selected: string }> = {
+  want: { default: readstateWant, selected: readstateWantSelected },
+  reading: { default: readstateReading, selected: readstateReadingSelected },
+  done: { default: readstateDone, selected: readstateDoneSelected },
+}
 
 type ReadStatusFieldsProps = ReturnType<typeof useReadingInfo>
 
@@ -35,8 +49,13 @@ function ReadStatusFields({
               onChange={() => setStatus(option.value)}
               className="sr-only"
             />
-            {/* TODO: 상태별 그림 시안이 아직 회색 자리표시라 같은 크기의 빈 칸으로 둠 */}
-            <span aria-hidden className="size-12 shrink-0 bg-surface-gray lg:size-16" />
+            <img
+              src={STATUS_IMAGES[option.value][status === option.value ? 'selected' : 'default']}
+              alt=""
+              width={64}
+              height={64}
+              className="size-12 shrink-0 lg:size-16"
+            />
             <span className="text-m-label-m text-text-secondary lg:text-w-label-m">
               {option.label}
             </span>

@@ -7,6 +7,7 @@ import icRight from '@/assets/icons/ic-right.svg'
 import CharacterAvatar from '@/components/my/CharacterAvatar'
 import NotificationSettingsFields from '@/components/my/NotificationSettingsFields'
 import { NICKNAME_MAX, NICKNAME_MIN, PROFILE_OPTIONS, type ProfileId } from '@/constants/profile'
+import { useProfileStore } from '@/stores/profileStore'
 import { useModal } from '@/hooks/useModal'
 import type { NotificationSettings } from '@/types/my'
 import { getNotificationSummary } from '@/utils/my'
@@ -63,13 +64,16 @@ function AppSettingsSheet({
   const [nickname, setNickname] = useState(initialNickname)
   const [goal, setGoal] = useState(String(initialGoal))
   const [notificationSettings, setNotificationSettings] = useState(initialNotificationSettings)
-  // TODO: 책짹이 캐릭터 이미지·프로필 API 나오면 선택한 캐릭터 저장·표시 (지금은 1번만 이미지)
-  const [profileId, setProfileId] = useState<ProfileId>(1)
-  const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(1)
+  const savedProfileId = useProfileStore((state) => state.profileId)
+  const saveProfileId = useProfileStore((state) => state.setProfileId)
+  const [profileId, setProfileId] = useState<ProfileId>(savedProfileId)
+  const [pendingProfileId, setPendingProfileId] = useState<ProfileId>(savedProfileId)
 
   const handleSave = () => {
     // TODO: 닉네임·목표 검사 안내 시안 나오면 추가 (지금은 저장만 막음)
     if (nickname.trim().length < NICKNAME_MIN || Number(goal) < 1) return
+    // TODO: 프로필 API 나오면 캐릭터도 같이 저장 요청
+    saveProfileId(profileId)
     onSave({ nickname: nickname.trim(), yearlyGoal: Number(goal), notificationSettings })
   }
 
@@ -156,7 +160,7 @@ function AppSettingsSheet({
         >
           {/* 모바일: 가운데 세로 / 웹: 왼쪽 가로 */}
           <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-5">
-            <CharacterAvatar className="size-24 bg-brown-100" />
+            <CharacterAvatar profileId={profileId} className="size-24" />
             <p className="text-m-head-m font-medium text-text-default lg:font-semibold">
               {nickname.trim() || initialNickname}
             </p>
@@ -190,7 +194,7 @@ function AppSettingsSheet({
           <div className="flex flex-col gap-2">
             <h3 className={sectionLabelClass}>프로필 캐릭터 변경</h3>
             <button type="button" onClick={() => openStep('character')} className={rowClass}>
-              <CharacterAvatar className="size-6 bg-brown-100 lg:size-[26px]" />
+              <CharacterAvatar profileId={profileId} className="size-6 lg:size-[26px]" />
               <span className={rowTextClass}>캐릭터 선택하기</span>
               <img src={icRight} alt="" className="size-4 lg:size-[18px]" />
             </button>
@@ -348,16 +352,10 @@ function CharacterGrid({ selected, onSelect }: CharacterGridProps) {
             onClick={() => onSelect(id)}
             className="relative size-[76px] lg:size-24"
           >
-            {/* TODO: 책짹이 이미지 나오면 2~6번에도 이미지 (지금은 시안처럼 회색 원) */}
-            {id === 1 ? (
-              <CharacterAvatar
-                className={`size-full bg-brown-100 ${isSelected ? 'border-2 border-action-green lg:border-[3px]' : ''}`}
-              />
-            ) : (
-              <span
-                className={`block size-full rounded-full bg-[#d9d9d9] ${isSelected ? 'border-2 border-action-green lg:border-[3px]' : ''}`}
-              />
-            )}
+            <CharacterAvatar
+              profileId={id}
+              className={`size-full ${isSelected ? 'border-2 border-action-green lg:border-[3px]' : ''}`}
+            />
             {isSelected && (
               <span className="absolute right-0 bottom-0 flex size-[25px] items-center justify-center rounded-full border border-surface-white bg-action-green lg:size-[27px] lg:border-2">
                 <img src={icCheckWhite} alt="" className="size-[15px] lg:size-4" />

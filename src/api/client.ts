@@ -76,6 +76,11 @@ export function reissueAccessToken() {
       useAuthStore.getState().setAccessToken(accessToken)
       return accessToken
     })
+    .catch((error: unknown) => {
+      // 401이면 로그인이 끝난 것이므로 정리 (RequireAuth가 로그인 화면으로 보냄). 연결 실패·서버 오류면 로그인 유지
+      if (error instanceof ApiError && error.status === 401) useAuthStore.getState().clearSession()
+      throw error
+    })
     .finally(() => {
       reissuePromise = null
     })
@@ -93,16 +98,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const isPublic = PUBLIC_PATHS.some((publicPath) => path.startsWith(publicPath))
     if (!(error instanceof ApiError) || error.status !== 401 || isPublic) throw error
 
-    try {
-      await reissueAccessToken()
-    } catch (reissueError) {
-      // 재발급도 401이면 로그인이 끝난 것이므로 다시 로그인하게 함 (연결 실패·서버 오류면 로그인 유지)
-      if (reissueError instanceof ApiError && reissueError.status === 401) {
-        useAuthStore.getState().clearSession()
-        window.location.assign('/onboarding?step=login')
-      }
-      throw reissueError
-    }
+    await reissueAccessToken()
     return send<T>(path, options)
   }
 }
